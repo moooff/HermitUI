@@ -617,7 +617,20 @@ Three fixes from a review of the agent against a misbehaving/prompt-injected mod
   (turning it on afterwards means export and reload), and worker code may still reach
   the endpoint, because the worker never has the API key.
 - **An IPv6 endpoint isn't locked:** CSP host sources have no syntax for one. The debug
-  console says so; the JS guard still applies.
+  console says so; the JS guard still applies. Since v0.3.38 a banner says it too. The
+  alternative, a lock on scheme and port only (`http://*:8080`), was not built: whether
+  browsers match an IPv6 host against `*` is unmeasured, and it would still allow every
+  host on that port.
+- **The package window (v0.3.38), for review: keep the CDN build?** The guard hole found
+  in `network_security.md` existed only because the standalone build downloads packages
+  while agent state is alive. It is closed and tested, but the standalone build keeps two
+  things the offline builds don't have: a second allowed destination in the lock (the
+  pinned jsDelivr path) and a guard mode that lets requests through. The README and the
+  project page already link the offline build first, and `network_security.md` names it
+  as the safest. Dropping the standalone build would remove both leftovers; the cost is
+  the 11 MB download and the packages outside the offline set (sympy, scikit-learn and
+  the like), which load nowhere else. The tests (`e2e_agent.py`, `e2e_reference.py`) run
+  on the standalone build and would have to move.
 - **`<output>` tags, not a random nonce:** the escaping (`quoteOutput`) is what makes the
   tags unforgeable, so a nonce would add nothing but a format that changes with each
   session (and breaks prompt-cache reuse across an import).

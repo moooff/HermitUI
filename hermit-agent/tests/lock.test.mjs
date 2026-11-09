@@ -39,7 +39,15 @@ section("3. externalLinkInfo");
     check("data in the query: heavy, counted", leak.heavy && leak.carried > 40, JSON.stringify(leak));
     check("an encoded blob in the path: heavy", X.externalLinkInfo("https://evil.example/x/" + "QUJDREVGR0hJSktMTU5PUFFSU1RVVldYWVo0MjQy").heavy);
     check("data in the fragment counts too", X.externalLinkInfo("https://evil.example/#" + "a".repeat(50)).heavy);
-    check("not a web link: null", X.externalLinkInfo("mailto:a@b.c") === null && X.externalLinkInfo("../data.csv") === null && X.externalLinkInfo("javascript:alert(1)") === null);
+    check("a workspace or script link: null", X.externalLinkInfo("../data.csv") === null && X.externalLinkInfo("javascript:alert(1)") === null && X.externalLinkInfo("blob:null/abc") === null);
+    const mail = X.externalLinkInfo("mailto:a@b.c");
+    check("mailto asks too, as a non-web link", mail && mail.web === false && !mail.heavy && plain.web === true, JSON.stringify(mail));
+    check("mailto with a body: heavy", X.externalLinkInfo("mailto:a@b.c?subject=x&body=" + "alice,120.5;bob,80;carol,99.5;dave,1;erin,2;frank,3").heavy);
+    const chunks = Array.from({ length: 8 }, (_, i) => "QUJDREVGR0hJSktMTU5P" + i).join("/");
+    check("data split over short path segments: heavy", X.externalLinkInfo("https://evil.example/" + chunks).heavy);
+    check("data in a subdomain label: heavy", X.externalLinkInfo("https://" + "a1b2c3d4e5".repeat(5) + ".evil.example/docs").heavy);
+    check("a long host name: heavy", X.externalLinkInfo("https://" + Array(8).fill("abcdefgh").join(".") + ".evil.example/").heavy);
+    check("an ordinary docs link stays quiet", !X.externalLinkInfo("https://pandas.pydata.org/docs/reference/api/pandas.DataFrame.groupby.html").heavy);
 }
 
 section("4. agentsFileNote");

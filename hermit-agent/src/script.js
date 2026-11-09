@@ -13,7 +13,7 @@
 // of this file by name.
 
 // ========== 1. Configuration ==========
-const APP_VERSION = "0.3.37";
+const APP_VERSION = "0.3.38";
 const PYODIDE_VERSION = "0.29.5";
 const PYODIDE_CDN = "https://cdn.jsdelivr.net/pyodide/v0.29.5/full/";
 // Pure-Python libraries bundled into the HTML (Phase 3.5, DESIGN §8). Pyodide leaves
@@ -5742,17 +5742,26 @@ function showToast(message, opts) {
     toastTimeout = setTimeout(() => toast.classList.remove("show"), error ? 8000 : 2500);
 }
 
-// DESIGN §10 (v0.3.37): a web link in rendered Markdown can carry data in its address (a
-// model told by a file to "cite" https://x/?d=<your data>). A click first shows the address;
-// null for anything that isn't an http(s) link. carried: characters of query, fragment and
-// long path segments, the part a site could read data from; heavy when there is much of it.
+// DESIGN §10 (v0.3.37): a link in rendered Markdown can carry data in its address (a model
+// told by a file to "cite" https://x/?d=<your data>). A click first shows the address; null
+// for a relative link (a workspace file) and for script, blob and data addresses.
+// carried: the characters a site could read data from: query, fragment, long path segments,
+// a long path as a whole (short segments add up too) and a long host name (data can sit in
+// subdomain labels); heavy when there is much of it. v0.3.38: other schemes (mailto:, ftp:)
+// ask too, with web: false and everything after the scheme counted.
 function externalLinkInfo(href) {
     let u;
     try { u = new URL(String(href || "")); } catch (e) { return null; }
-    if (u.protocol !== "http:" && u.protocol !== "https:") return null;
-    const longSegments = u.pathname.split("/").filter(seg => seg.length > 24).join("").length;
-    const carried = Math.max(0, u.search.length - 1) + Math.max(0, u.hash.length - 1) + longSegments;
-    return { url: u.href, host: u.host, carried, heavy: carried > 40 || /[A-Za-z0-9+\/=_%-]{32,}/.test(u.search + u.hash + u.pathname) };
+    if (u.protocol !== "http:" && u.protocol !== "https:") {
+        if (/^(javascript|vbscript|blob|data|file|about):$/.test(u.protocol)) return null;
+        const carried = u.href.length - u.protocol.length;
+        return { url: u.href, host: "", web: false, carried, heavy: carried > 60 };
+    }
+    const segs = u.pathname.split("/");
+    const path = u.pathname.length > 100 ? u.pathname.length : segs.filter(seg => seg.length > 24).join("").length;
+    const host = u.hostname.length > 50 || u.hostname.split(".").some(l => l.length > 24) ? u.hostname.length : 0;
+    const carried = Math.max(0, u.search.length - 1) + Math.max(0, u.hash.length - 1) + path + host;
+    return { url: u.href, host: u.host, web: true, carried, heavy: carried > 40 || /[A-Za-z0-9+\/=_%-]{32,}/.test(u.search + u.hash + u.pathname) };
 }
 
 // Renders untrusted Markdown (a model reply, a compaction summary, a workspace file).
@@ -7049,6 +7058,7 @@ function saveSettings() {
     if (locked) { showToast("❌ " + locked, { error: true }); return false; }
     const int = (id, min, max, d) => { const v = parseInt($(id).value, 10); return Number.isFinite(v) ? Math.min(max, Math.max(min, v)) : d; };
     SETTINGS.apiUrl = url;
+    renderNetworkWarning();
     SETTINGS.model = currentSettingsModel();
     SETTINGS.apiKey = $("settingApiKey").value.trim();
     SETTINGS.instructions = $("settingInstructions").value;
@@ -7106,6 +7116,11 @@ function setNetworkRerun(on) {
 
 function renderNetworkWarning() {
     $("networkWarning").hidden = !SETTINGS.networkRerun;
+    // An endpoint the lock can't be written for (IPv6): say so where the user sees it, before
+    // and during a task. The re-runs banner above already says "not locked".
+    let unlockable = false;
+    try { unlockable = !CONN.policy && connectionLockPolicy(SETTINGS.apiUrl, []) === ""; } catch (e) { /* not a URL yet */ }
+    $("lockWarning").hidden = SETTINGS.networkRerun || !unlockable;
 }
 
 // What the probe found about native tool calls, for the settings dialog.
@@ -7580,7 +7595,7 @@ function wireEvents() {
         e.returnValue = "";
     });
     $("statUnsaved").addEventListener("click", () => openModal("exportModal"));
-    // Web links in rendered Markdown open only after the user saw the address (DESIGN §10).
+    // Links in rendered Markdown open only after the user saw the address (DESIGN §10).
     const confirmLink = async (e) => {
         const a = e.target && e.target.closest && e.target.closest(".markdown a[href], .md-file a[href]");
         if (!a || (e.type === "auxclick" && e.button !== 1)) return;
@@ -7588,8 +7603,9 @@ function wireEvents() {
         if (!info) return;
         e.preventDefault();
         e.stopPropagation();
-        const data = info.heavy ? `\n\n⚠️ Its address carries ${info.carried} characters of data, which ${info.host} would receive. A model can be talked into putting your data into a link: open it only if you expected one like it.` : "";
-        if (await confirmDialog(`🔗 Open this link in a new tab?\n\n${info.url}${data}`, "Open link")) window.open(info.url, "_blank", "noopener,noreferrer");
+        const data = info.heavy ? `\n\n⚠️ Its address carries ${info.carried} characters of data, which ${info.web ? info.host : "the program that opens it, and whoever it writes to,"} would receive. A model can be talked into putting your data into a link: open it only if you expected one like it.` : "";
+        const ask = info.web ? "🔗 Open this link in a new tab?" : "🔗 Open this link? It isn't a web page: another program on this device (mail, for example) opens it.";
+        if (await confirmDialog(`${ask}\n\n${info.url}${data}`, "Open link")) window.open(info.url, "_blank", "noopener,noreferrer");
     };
     document.addEventListener("click", confirmLink, true);
     document.addEventListener("auxclick", confirmLink, true);

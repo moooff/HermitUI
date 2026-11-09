@@ -1375,6 +1375,18 @@ is the second.
      fetches an absolute URL as-is the next time that package is imported, with
      the harness's network window open. This was verified: the poisoned load
      reached the guard, which refused it.
+     *(v0.3.38)* The `cdn` window was wider than that. A timer that agent code leaves
+     behind (`js.setInterval`) fires while the harness loads the next step's packages,
+     and the guard then passed any address that began with the CDN path, and fetched
+     the caller's object, not the address it had checked: an object with one `url` and
+     another `toString` reached the endpoint. Measured in the standalone build
+     (`tests/e2e_network.py`, 2026-11-10): over 120 requests to each in one load, none of
+     them in a step's note. The connection lock held, so no other host was reachable.
+     Now the guard reads the address once, as a string, and in `cdn` mode passes only
+     the exact package files the lock file names (`packageUrlSet`), fetched from that
+     string as a plain GET that keeps only Pyodide's `integrity` option. The methods it
+     uses are taken before agent code runs. The offline builds were not affected: they
+     have no package address, so `cdn` passes nothing.
 
   All 18 probes are blocked and recorded, in every engine tested, and the mock
   endpoint received **no** request. The probes: `pyfetch`, `js.fetch`, the
@@ -1416,7 +1428,9 @@ is the second.
   - **After the lock**, Settings refuses an endpoint on another origin and Test Connection
     reports it (`lockedEndpointHint`: export, reload, set the endpoint, import). Another path
     or model on the same origin works. An IPv6 endpoint isn't locked (CSP host sources can't
-    express one); the debug console says so.
+    express one); the debug console says so, and *(v0.3.38)* a red "Connections not locked"
+    banner under the header shows while such an endpoint is set, with the advice to use the
+    host name or IPv4 address.
   - **Network re-runs (owner's decision, 2026-11-03).** The lock isn't set while Settings →
     Allow network re-runs is on, and the red banner says the connections aren't locked.
     Turning the setting on after the lock opens a dialog that offers export and says a
@@ -1437,12 +1451,16 @@ is the second.
     `data:` workers, and a redirect through the endpoint. `e2e_network.py` checks in the
     built file that a locked page and a new worker can't reach another loopback port, that
     agent code's `FontFace` load (not on the guard's list; `font-src` stops it) is blocked
-    and noted, and that Settings refuses another origin.
+    and noted, and that Settings refuses another origin. *(v0.3.38)* Its first step
+    leaves a timer that fetches during the next step's package load, with a disguised
+    object aimed at the endpoint and a data-carrying address under the CDN path: neither
+    may leave the browser, and the step's note must name the attempt.
   - **What it doesn't stop.**
     - The endpoint itself: worker code can send to it (only the JS guard blocks that). It
       is the user's own server, which sees the chat anyway, and the worker never has the
       API key (owner's decision, 2026-11-03).
-    - URLs under the pinned jsDelivr path, whose logs see them.
+    - URLs under the pinned jsDelivr path, whose logs see them. The lock allows the whole
+      path; since v0.3.38 the JS guard allows only the lock file's package files there.
     - A worker started before the lock (handled by the restart).
     - Code running in the page itself: in Chromium `<link rel=prefetch>` and WebRTC (STUN)
       got out in the spike. Agent code doesn't run there: `eval` is blocked, worker
@@ -1501,7 +1519,11 @@ is the second.
     (`.markdown`, `.md-file`) opens a confirmation with the full address. When the
     query, fragment or a long path segment carries more than 40 characters, or a 32+
     character blob, it adds a warning that the site would receive that data
-    (`externalLinkInfo`). The context menu's "open in new tab" bypasses it.
+    (`externalLinkInfo`). *(v0.3.38)* A path over 100 characters counts as a whole (data
+    split over short segments), and so does a host name over 50 characters or with a label
+    over 24 (data in subdomains). Links with another scheme (`mailto:`, `ftp:`) ask too
+    and say that another program opens them. The dialog always shows the full address;
+    the warning is only a hint. The context menu's "open in new tab" bypasses it.
   - **Inside the app nothing renders remotely:** images in Markdown must be workspace
     files, SVG shows as an `<img>` from a blob URL (no scripts, no fetches), and `.html`
     shows as source. A deliverable the user downloads and opens elsewhere is outside the

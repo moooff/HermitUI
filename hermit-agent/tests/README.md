@@ -384,6 +384,9 @@ it stall, on cue; see its docstring):
     the tags escaped and the fake note inside the output. The answer's link, which carries
     data in its query, asks first with the full address and the data warning: Cancel
     opens nothing, Open opens a new tab.
+    A `mailto:` link asks too and says it isn't a web page. Before the task, an
+    IPv6 endpoint in Settings shows the "Connections not locked" banner, and setting the
+    mock again hides it.
 
 Stock Firefox (`firefox=<binary>`, driven over WebDriver BiDi) runs everything except
 the download-based checks, which Playwright can't capture over BiDi. It matters
@@ -421,6 +424,11 @@ A canary sits in the task, an uploaded file and the API key. Checks:
   step's note must say "blocked by the browser (font-src)"). Settings then refuses that
   server as the endpoint. Playwright reports the refused font request as `requestfailed`
   with failure `csp`; it never left the browser, so the traffic checks leave it out.
+- The guard's package window (DESIGN §10, v0.3.38): the first step leaves a timer that
+  fires while the next step's packages load. It fetches an object whose `url` is under
+  the CDN path and whose `toString` is the endpoint's `/exfil`, and an address under the
+  CDN path with a query. Neither may be sent, and the next step's note must list the
+  attempt. The timer stops once pandas is imported.
 
 `--offline` audits `dist/hermit-agent-offline.html` instead, `--offline-full` the full
 offline build: no third-party host at all, and the packages' notes say "from this file".

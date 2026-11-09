@@ -32,11 +32,16 @@ function hermitWorkerMain() {
     // import() can't be patched from JS; the page's CSP (script-src without remote
     // hosts) is what stops it.
     // netMode: "closed" while agent code runs; "cdn" while the harness loads packages —
-    // only the pinned Pyodide CDN, because agent code from an earlier step could have
-    // pointed Pyodide's package registry at any URL; "open" only for a step the user
-    // explicitly allowed network for; "boot" serves just the inlined core.
+    // only the package files the lock file names, under the pinned Pyodide CDN, because
+    // agent code from an earlier step could have pointed Pyodide's package registry at any
+    // URL, and a timer it left behind runs during the load too (v0.3.38); "open" only for a
+    // step the user explicitly allowed network for; "boot" serves just the inlined core.
     let netMode = "boot";
     let packageBase = "";
+    let packageUrls = null;   // Set of the exact URLs "cdn" lets through; null: none
+    // Taken before agent code runs, which could replace the prototypes' methods.
+    const startsWith = Function.prototype.call.bind(String.prototype.startsWith);
+    const setHas = Function.prototype.call.bind(Set.prototype.has);
     let netAttempts = [];
     let virtualFiles = {};
     const realFetch = self.fetch.bind(self);
@@ -74,11 +79,35 @@ function hermitWorkerMain() {
         return Promise.resolve(new Response(hit[0], { headers: { "Content-Type": hit[1] } }));
     }
 
+    // The address is read once, as a string, and in "cdn" mode that string is what gets
+    // fetched: an object that shows one address here and another to the browser (a url
+    // getter, a toString) gains nothing. A package download is a plain GET; of the caller's
+    // options only `integrity` (Pyodide's hash check) is kept.
     function gatedFetch(input, init) {
-        const url = typeof input === "string" ? input : (input && input.url) || String(input);
-        if (url.startsWith(VIRT)) return serveVirtual(url);
-        if (netMode === "open" || (netMode === "cdn" && packageBase && url.startsWith(packageBase))) return realFetch(input, init);
+        let url = "";
+        try { url = typeof input === "string" ? input : String(input && typeof input.url === "string" ? input.url : input); } catch (e) { /* stays "" */ }
+        if (startsWith(url, VIRT)) return serveVirtual(url);
+        if (netMode === "open") return realFetch(input, init);
+        if (netMode === "cdn" && packageUrls && setHas(packageUrls, url)) {
+            let integrity;
+            try { integrity = init && init.integrity; } catch (e) { /* none */ }
+            return realFetch(url, typeof integrity === "string" && integrity ? { integrity } : {});
+        }
         return Promise.reject(recordAttempt("fetch", url));
+    }
+
+    // The package files Pyodide may download: what the lock file names, under base.
+    function packageUrlSet(lockBytes, base) {
+        const urls = new Set();
+        if (!base) return null;
+        try {
+            const lock = JSON.parse(new TextDecoder().decode(lockBytes));
+            for (const p of Object.values(lock.packages || {})) {
+                const u = new URL(String(p.file_name), base);
+                if (u.href.startsWith(base) && !u.search && !u.hash) urls.add(u.href);
+            }
+        } catch (e) { /* no packages load: the step says so */ }
+        return urls;
     }
 
     function installNetworkGuard() {
@@ -415,6 +444,7 @@ def hermit_clear_workspace():
             "pyodide-lock.json": [core.lock, "application/json"],
         };
         packageBase = String(packageBaseUrl || "");
+        packageUrls = packageUrlSet(core.lock, packageBase);
         installNetworkGuard();
         // The loader skips its own importScripts() of pyodide.asm.js when
         // _createPyodideModule already exists. The appended line exports the names,
