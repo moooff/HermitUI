@@ -53,7 +53,11 @@ DESIGN.md §11. Checks that the core build carries none of the in-tab code, then
 ## Showcase with a real model: `showcase.py`
 
 ```bash
-../benchmark/.venv/bin/python -W ignore tests/showcase.py --url http://127.0.0.1:9931/v1 [--model NAME] [--task primes,git,sqlite] [--headed]
+../benchmark/.venv/bin/python -W ignore tests/showcase.py --url http://127.0.0.1:9931/v1 [--model NAME] [--task primes,git,sqlite,make] [--headed]
+    [--frames --viewport 1600x1000 --zoom 1.12 --dark]
+python3 tests/showcase_video.py <run>/<task>-frames out.mp4 [--ffmpeg PATH] [--max 30]
 ```
 
-Three tasks that need Linux, run on Autopilot against a real endpoint: `primes` (a sieve in C with tcc against the same in Python, timed, into report.md), `git` (a small package with unittest tests, committed to a new repository) and `sqlite` (a CSV loaded with the sqlite3 tool, revenue queries, report.md). Each is checked in the workspace afterwards. Screenshots of the timeline and the Linux panel, and results.json (steps, times, answers), go to `tests/results/showcase-<time>/`. Results depend on the model; a run takes minutes per task.
+Four tasks that need Linux, run on Autopilot against a real endpoint: `primes` (a sieve in C with tcc against the same in Python, timed, into report.md), `git` (a small package with unittest tests, committed to a new repository), `sqlite` (a CSV loaded with the sqlite3 tool, revenue queries, report.md) and `make` (a C tool in three files with a Makefile, built with make and tested against wc by a bash script, committed to git). Each is checked in the workspace afterwards. Screenshots of the timeline and the Linux panel, and results.json (steps, times, answers), go to `tests/results/showcase-<time>/`. Results depend on the model; a run takes minutes per task.
+
+The project page's videos come from here. `--frames` records every task as JPEG frames (a CDP screencast, sent only when the page changes) with a log of the agent's state; `--zoom` enlarges the UI with CSS zoom, since a device scale factor makes the screencast send CSS-pixel frames. `showcase_video.py` cuts a recording into an H.264 MP4 at 30 fps: typing plays at 3x, the model writing at 1.5x and a running command at 2.5x, each step's span capped, and `--max` squeezes a cut that is still too long. It writes the last frame as the poster (`out.jpg`) and prints the chapter list (video second, step, what it did) for `CHAPTERS` in `index.html`. It needs an ffmpeg with libx264; `pip install imageio-ffmpeg` brings one (Playwright's only encodes VP8).
