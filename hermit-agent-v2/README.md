@@ -2,7 +2,7 @@
 
 A supervised AI agent with a real Linux system inside your browser tab. The agent writes Python and shell commands; a Linux kernel compiled to WebAssembly runs them, with Alpine Linux programs, Python 3.14, bash, git, sqlite3 and a C compiler. You approve what changes your files. Nothing is installed on your computer, nothing is uploaded except the requests to the model endpoint you choose, and nothing is kept when you close the tab.
 
-Status: v0.1.1, a prototype (2026-11-28). It is the sibling of [HermitUI Agent](../hermit-agent/README.md) (v1), which runs Python with Pyodide and remains the stable one.
+Status: v0.1.2, a prototype (2026-11-28). It is the sibling of [HermitUI Agent](../hermit-agent/README.md) (v1), which runs Python with Pyodide and remains the stable one.
 
 ![A real model (Qwen3-8B) writes a prime sieve in C, compiles it with tcc and times it, all inside the tab](site/demo-tcc.webp)
 

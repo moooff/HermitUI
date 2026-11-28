@@ -242,6 +242,7 @@ pre.term { background: #0b1020; color: #a7f3d0; border: 1px solid rgba(94, 234, 
     <div class="wrap">
         <a class="brand" href="./"><img src="../hermit-agent/site/logo.svg" alt="">HermitUI Agent <span class="badge-v2">v2</span></a>
         <nav aria-label="Project">
+            <a href="#runs">Real runs</a>
             <a href="#in-tab">Model in the tab</a>
             <a href="https://github.com/moooff/HermitUI/tree/main/hermit-agent-v2">Source</a>
             <a href="https://github.com/moooff/HermitUI/blob/main/hermit-agent-v2/DESIGN.md">Design notes</a>
@@ -262,10 +263,72 @@ pre.term { background: #0b1020; color: #a7f3d0; border: 1px solid rgba(94, 234, 
         </div>
     </div>
 
-    <figure class="shot">
-        <img src="site/demo-tcc.webp" alt="The agent's step: time tcc -run primes.c, which prints 664579 primes in 0.271 s" width="1400" height="1000" loading="lazy">
-        <figcaption>A real run with Qwen3-8B on a local llama.cpp server: the agent writes a prime sieve in C, compiles it with tcc and times it, all inside the tab.</figcaption>
+    <figure class="stage" style="margin-bottom:0">
+        <div class="screen">
+            <video id="v-primes" src="site/demo-primes.mp4" poster="site/demo-primes.jpg" muted loop playsinline preload="metadata" aria-describedby="cap-primes"></video>
+            <button class="toggle" type="button" data-video="v-primes">Pause</button>
+        </div>
+        <ul class="steps" data-video="v-primes" aria-label="Steps in this run"></ul>
+        <figcaption class="caption" id="cap-primes">A real run with Gemma 4 12B on a local llama.cpp server, sped up: a prime sieve in C, compiled with tcc and timed (0.44 s), then the same in Python (9.3 s), all inside the tab.</figcaption>
     </figure>
+
+    <section class="wrap" id="runs">
+        <h2>Real runs with local models</h2>
+        <p class="prose">Every video on this page is a recorded run on Autopilot, nothing staged: the model on a llama.cpp server on a desktop GPU, the Linux in the tab. Each task ran three times per model; a run passes when the result is really in the workspace.</p>
+        <div class="speed-wrap"><table class="speed">
+            <thead><tr><th>Task</th><th>Qwen3.5 9B</th><th>Gemma 4 12B</th></tr></thead>
+            <tbody>
+                <tr><td>C against Python, timed</td><td class="num">3 of 3</td><td class="num">3 of 3</td></tr>
+                <tr><td>Python package, tests, git</td><td class="num">3 of 3</td><td class="num">3 of 3</td></tr>
+                <tr><td>CSV into SQLite, report</td><td class="num">3 of 3</td><td class="num">2 of 3</td></tr>
+                <tr><td>C tool with make, tested against wc, git</td><td class="num">1 of 3</td><td class="num">2 of 3</td></tr>
+            </tbody>
+        </table></div>
+        <p class="prose fineprint" style="margin-top: 1rem">Both models Q4_K_M, 32k context, measured on 2026-11-28. The failed runs reached the 25-step limit while the model kept fixing its own mistakes; every command ran as written. The first three tasks take 20 to 70 seconds.</p>
+        <div class="split" style="margin-top: 3rem">
+            <div>
+                <h3>It finds its own bugs</h3>
+                <p>A word counter in C, split into three files with a Makefile. The model writes a bash test that compares it with <code>wc</code>. The test fails, the model rewrites the counter, it fails again, and after the second fix all three files match. Then it commits.</p>
+                <p class="held-note">make, tcc, bash, wc and git are the real programs, running in the tab.</p>
+            </div>
+            <figure style="margin:0">
+                <div class="screen">
+                    <video id="v-make" src="site/demo-make.mp4" poster="site/demo-make.jpg" muted loop playsinline preload="metadata" aria-describedby="cap-make"></video>
+                    <button class="toggle" type="button" data-video="v-make">Pause</button>
+                </div>
+                <ul class="steps" data-video="v-make" aria-label="Steps in this run"></ul>
+                <figcaption class="caption" id="cap-make">Qwen3.5 9B, 21 steps in 72 seconds, sped up.</figcaption>
+            </figure>
+        </div>
+        <div class="split" style="margin-top: 3rem">
+            <div>
+                <h3>Tests and history</h3>
+                <p>A small Python package with unittest tests, run, then put under git with a commit. <code>git log</code> at the end is the real log of a real repository in the workspace.</p>
+            </div>
+            <figure style="margin:0">
+                <div class="screen">
+                    <video id="v-git" src="site/demo-git.mp4" poster="site/demo-git.jpg" muted loop playsinline preload="metadata" aria-describedby="cap-git"></video>
+                    <button class="toggle" type="button" data-video="v-git">Pause</button>
+                </div>
+                <ul class="steps" data-video="v-git" aria-label="Steps in this run"></ul>
+                <figcaption class="caption" id="cap-git">Qwen3.5 9B, 8 steps in 19 seconds.</figcaption>
+            </figure>
+        </div>
+        <div class="split" style="margin-top: 3rem">
+            <div>
+                <h3>SQL on your data</h3>
+                <p>A CSV goes into a database with the <code>sqlite3</code> tool. The model looks at the file first, then answers with SQL: revenue per region and month, and the best month, written to a report.</p>
+            </div>
+            <figure style="margin:0">
+                <div class="screen">
+                    <video id="v-sqlite" src="site/demo-sqlite.mp4" poster="site/demo-sqlite.jpg" muted loop playsinline preload="metadata" aria-describedby="cap-sqlite"></video>
+                    <button class="toggle" type="button" data-video="v-sqlite">Pause</button>
+                </div>
+                <ul class="steps" data-video="v-sqlite" aria-label="Steps in this run"></ul>
+                <figcaption class="caption" id="cap-sqlite">Gemma 4 12B, 7 steps in 71 seconds, sped up.</figcaption>
+            </figure>
+        </div>
+    </section>
 
     <section class="wrap" id="in-tab">
         <div class="intab">
@@ -353,7 +416,7 @@ $ which bash git sqlite3 jq make tcc lua5.4 pip
         <h2>The price</h2>
         <div class="prose">
             <p>The processor is emulated. Plain Python runs about ten times slower than on a normal computer, and the first import of a big library takes seconds. Compiled C is the fast lane. The file is large (49 MB), and for now it needs a Chromium-based browser: Firefox only runs it behind a setting, and slower.</p>
-            <p>The model needs to read errors and fix its own mistakes. A small model (Qwen3-8B) completes simple tasks; a bigger one does better.</p>
+            <p>The model needs to read errors and fix its own mistakes. Models of 9 to 12 billion parameters (Qwen3.5 9B, Gemma 4 12B) complete the tasks above reliably; a multi-file program with tests takes them several tries (see the table).</p>
         </div>
     </section>
 
@@ -397,5 +460,48 @@ $ which bash git sqlite3 jq make tcc lua5.4 pip
         </nav>
     </div>
 </footer>
+<script>
+// Chapter lists: [seconds into the video, label] (from tests/showcase_video.py)
+const CHAPTERS = {
+    "v-primes": [[2.03, "Plans"], [7.03, "Writes primes.c"], [11.36, "Compiles with tcc, runs: 0.44 s"], [13.25, "Writes primes.py"],
+        [16.1, "Python: 9.3 s"], [22.08, "Writes report.md"], [24.95, "Sums it up"]],
+    "v-make": [[1.83, "Writes src/ and the Makefile"], [9.01, "make builds it"], [9.44, "Three sample files, test.sh"], [12.78, "The test fails"],
+        [13.21, "Rewrites count.c"], [21.5, "Fails again"], [22.05, "Fixes it"], [26.96, "All tests pass"], [27.32, "git commit"], [27.75, "Sums it up"]],
+    "v-git": [[1.64, "Creates the package"], [4.49, "Writes the tests"], [7.91, "Runs them"], [8.75, "git init and commit"], [10.37, "git log"], [10.74, "Sums it up"]],
+    "v-sqlite": [[1.57, "Looks at the files"], [6.4, "Imports into sqlite3"], [11.52, "Revenue per region and month"], [16.66, "The best month"],
+        [18.16, "Writes report.md"], [23.16, "Sums it up"]],
+};
+
+for (const video of document.querySelectorAll("video")) {
+    const toggle = document.querySelector(`.toggle[data-video="${video.id}"]`);
+    const list = document.querySelector(`.steps[data-video="${video.id}"]`);
+    const chapters = CHAPTERS[video.id] || [];
+    const buttons = chapters.map(([t, label], i) => {
+        const li = document.createElement("li");
+        const b = document.createElement("button");
+        b.type = "button";
+        const n = document.createElement("span");
+        n.className = "n";
+        n.textContent = String(i + 1);
+        b.append(n, document.createTextNode(label));
+        b.addEventListener("click", () => { video.currentTime = t; video.play(); });
+        li.append(b);
+        list.append(li);
+        return b;
+    });
+    video.addEventListener("timeupdate", () => {
+        let cur = -1;
+        chapters.forEach(([t], i) => { if (video.currentTime >= t - 0.05) cur = i; });
+        buttons.forEach((b, i) => b.setAttribute("aria-current", String(i === cur)));
+    });
+    const label = () => { toggle.textContent = video.paused ? "Play" : "Pause"; };
+    video.addEventListener("play", label);
+    video.addEventListener("pause", label);
+    toggle.addEventListener("click", () => (video.paused ? video.play() : video.pause()));
+    // Play only while on screen; the Pause button stops it.
+    new IntersectionObserver(([e]) => (e.isIntersecting ? video.play().catch(() => {}) : video.pause()), { threshold: 0.35 }).observe(video);
+    label();
+}
+</script>
 </body>
 </html>

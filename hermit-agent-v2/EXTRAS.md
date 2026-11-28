@@ -60,7 +60,9 @@ Right after boot, a build that has pandas imports numpy, pandas and matplotlib.p
 
 `index.html` is a hand-written project page for v2 (like v1's), for GitHub Pages: what Linux in the tab adds, what is in the file, the price (speed, size, Chromium only), how to start, what leaves the computer. It reuses v1's styles and links v1's logo and font (`../hermit-agent/site/`), and shows the three screenshots in `site/` (WebP, 200 KB together): the tcc run with a real model, the terminal, the Linux panel. Every number on it was measured on 2026-11-28 (boot 1.3 s, 49 MB, tcc 0.27 s); the README shows the same screenshots. Its "model in the tab" section (added later on 2026-11-28, at the owner's request) shows `site/demo-intab.webp`, a screenshot from tests/e2e_wllama.py with Qwen3-4B, and the CPU timings of those runs.
 
-- Files: `index.html`, `site/demo-tcc.webp`, `site/demo-terminal.webp`, `site/demo-linux-panel.webp`, `site/demo-intab.webp`, the image lines at the top of README.md.
+Since v0.1.2 the page opens with recorded runs instead of the tcc screenshot: four MP4s with clickable step chapters (`site/demo-primes|make|git|sqlite.mp4` and their `.jpg` posters, 10.7 MB together), cut by `tests/showcase_video.py` from `tests/showcase.py --frames` runs with Qwen3.5-9B and Gemma-4-12B (2026-11-28, 3 runs per task and model), and a table of those pass rates. `demo-tcc.webp` stays for the README.
+
+- Files: `index.html`, `site/demo-*.mp4`, `site/demo-*.jpg`, `site/demo-tcc.webp`, `site/demo-terminal.webp`, `site/demo-linux-panel.webp`, `site/demo-intab.webp`, the image lines at the top of README.md.
 - Not tested automatically; check it in a browser after changes.
 
 ## Not extras, for the record

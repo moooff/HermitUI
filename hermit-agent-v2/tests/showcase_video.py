@@ -90,7 +90,7 @@ def main():
                         "-vf", "scale=1600:1000:flags=lanczos,format=yuv420p", "-r", str(FPS), "-c:v", "libx264",
                         "-preset", "slow", "-crf", arg("--crf", "26"), "-tune", "stillimage", "-movflags", "+faststart",
                         str(out)], check=True)
-    shutil.copy(src / frames[-1][0], out.with_suffix(".jpg"))
+    shutil.copyfile(src / frames[-1][0], out.with_suffix(".jpg"))  # copyfile: the 9p mount refuses chmod
     # Chapters: the first moment of each step number, labelled by what the step did.
     results = json.loads((src.parent / "results.json").read_text())
     task = src.name.removesuffix("-frames")
