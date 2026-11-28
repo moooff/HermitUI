@@ -65,7 +65,7 @@ A Playwright harness that runs GGUF ladders (Qwen3, Gemma-4, gpt-oss-20b) throug
 - After bumping `WLLAMA_CDN_BASE`, rerun and compare against the reference results.
 
 ## Sibling apps
-`hermit-agent/` (a supervised agent that writes and runs Python in the tab via Pyodide) and `hermit-cleaner/` (cleans AI-written text down to Latin-1 and can reword it) have their own `src/`, `build.py`, `tests/` and an `AGENTS.md` that extends this file; read it before working there. They never touch the root `src/`, and the root build doesn't build them. Both keep copies of some root functions, listed with their source commit (hermit-agent: `DESIGN.md` §9; hermit-cleaner: its `AGENTS.md`): when you fix one of those here, say whether the copies need the fix too.
+`hermit-agent/` (a supervised agent that writes and runs Python in the tab via Pyodide), `hermit-agent-v2/` (the same agent on a Linux kernel compiled to WebAssembly, unkernel, with a shell; a prototype copied from hermit-agent) and `hermit-cleaner/` (cleans AI-written text down to Latin-1 and can reword it) have their own `src/`, `build.py`, `tests/` and an `AGENTS.md` that extends this file; read it before working there. They never touch the root `src/`, and the root build doesn't build them. They keep copies of some root functions, listed with their source commit (hermit-agent and hermit-agent-v2: `DESIGN.md` §9; hermit-cleaner: its `AGENTS.md`): when you fix one of those here, say whether the copies need the fix too.
 
 ## Git & workflow
 - Always check origin for new changes before starting a task.

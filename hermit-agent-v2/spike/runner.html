@@ -1,0 +1,145 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>hermit-agent-v2 spike: unkernel runner</title>
+<style>
+  body { font: 14px/1.4 system-ui, sans-serif; margin: 1rem; max-width: 60rem; }
+  pre { background: #111; color: #ddd; padding: .6rem; white-space: pre-wrap; max-height: 24rem; overflow: auto; }
+  textarea { width: 100%; height: 6rem; font-family: ui-monospace, monospace; }
+</style>
+</head>
+<body>
+<h1>unkernel runner (spike)</h1>
+<p id="status">not booted</p>
+<button id="bootBtn" type="button">Boot</button>
+<p><textarea id="code">import sys, platform
+print(sys.version)
+print(platform.machine(), platform.platform())</textarea></p>
+<button id="runBtn" type="button">Run Python</button>
+<pre id="out"></pre>
+<!--ASSETS-->
+<script>
+"use strict";
+// Served mode: assets come from URLs next to the page (?assets=<base>).
+// Single-file mode: build_single.py puts them in <script type="application/gzip-base64">
+// tags above, and the SDK and worker sources in them too.
+const ASSET_BASE = new URLSearchParams(location.search).get("assets") || "assets/";
+
+function embedded(id) {
+  const el = document.getElementById("asset-" + id);
+  return el ? el.textContent.trim() : null;
+}
+
+async function gunzip(b64) {
+  const bin = Uint8Array.from(atob(b64), (c) => c.charCodeAt(0));
+  const stream = new Blob([bin]).stream().pipeThrough(new DecompressionStream("gzip"));
+  return new Uint8Array(await new Response(stream).arrayBuffer());
+}
+
+async function bytesOf(id, file) {
+  const b64 = embedded(id);
+  if (b64) return gunzip(b64);
+  const r = await fetch(ASSET_BASE + file);
+  if (!r.ok) throw new Error(file + ": " + r.status);
+  return new Uint8Array(await r.arrayBuffer());
+}
+
+async function textOf(id, file) {
+  return new TextDecoder().decode(await bytesOf(id, file));
+}
+
+function blobUrl(text, type = "text/javascript") {
+  return URL.createObjectURL(new Blob([text], { type }));
+}
+
+let worker = null;
+let workerFailure = null; // an error before any call (the script failed to load) fails every later call
+let nextId = 1;
+const pending = new Map();
+
+function call(msg, transfer = []) {
+  const id = nextId++;
+  return new Promise((resolve, reject) => {
+    if (workerFailure) return reject(workerFailure);
+    pending.set(id, { resolve, reject });
+    worker.postMessage({ id, ...msg }, transfer);
+  });
+}
+
+async function startWorker() {
+  const single = embedded("worker") !== null;
+  let sdkUrl;
+  if (single) {
+    // One classic script: the SDK (converted by assemble.py) and the worker.
+    // Chromium on file:// runs no module worker and no import() from blob URLs.
+    sdkUrl = null;
+    worker = new Worker(blobUrl(await textOf("worker")));
+  } else {
+    sdkUrl = new URL(ASSET_BASE + "sdk/web.mjs", location.href).href;
+    worker = new Worker("guest-worker.js", { type: "module" });
+  }
+  worker.onmessage = ({ data }) => {
+    const p = pending.get(data.id);
+    if (!p) return;
+    pending.delete(data.id);
+    if (data.t === "error") p.reject(new Error(data.message));
+    else p.resolve(data);
+  };
+  worker.onerror = (e) => {
+    workerFailure = new Error("worker error: " + (e.message || e));
+    for (const p of pending.values()) p.reject(new Error("worker error: " + (e.message || e)));
+    pending.clear();
+  };
+  return sdkUrl;
+}
+
+window.spike = {
+  async boot({ memoryMiB = 1024, jit = true, pypi = false } = {}) {
+    const t0 = performance.now();
+    const sdkUrl = await startWorker();
+    const [kernel, distro, layer] = await Promise.all([
+      bytesOf("kernel", "unkernel.wasm"),
+      bytesOf("distro", "alpine.erofs"),
+      bytesOf("layer", "pylayer.img"),
+    ]);
+    const tLoaded = performance.now();
+    const r = await call(
+      { t: "boot", sdkUrl, kernel: kernel.buffer, distro: distro.buffer, layer: layer.buffer, memoryMiB, jit, pypi },
+      [kernel.buffer, distro.buffer, layer.buffer],
+    );
+    return { ...r, loadMs: Math.round(tLoaded - t0), totalMs: Math.round(performance.now() - t0) };
+  },
+  exec: (file, args, opts = {}) => call({ t: "exec", file, args, ...opts }),
+  python: (code, opts = {}) => call({ t: "exec", file: "python3", args: ["-c", code], ...opts }),
+  repl: (code, opts = {}) => call({ t: "repl", code, ...opts }),
+  put: (path, text) => {
+    const bytes = new TextEncoder().encode(text);
+    return call({ t: "put", path, bytes: bytes.buffer }, [bytes.buffer]);
+  },
+  get: async (path) => new TextDecoder().decode((await call({ t: "get", path })).bytes),
+  list: (path) => call({ t: "list", path }),
+  stats: () => call({ t: "stats" }),
+  netlog: () => call({ t: "netlog" }),
+};
+
+const statusEl = document.getElementById("status");
+const outEl = document.getElementById("out");
+document.getElementById("bootBtn").onclick = async () => {
+  statusEl.textContent = "booting...";
+  try {
+    const r = await spike.boot();
+    statusEl.textContent = `booted in ${r.totalMs} ms (load ${r.loadMs}, kernel ${r.kernelMs}, setup ${r.setupMs}), ${r.cpus} CPU`;
+  } catch (e) {
+    statusEl.textContent = "boot failed: " + e.message;
+  }
+};
+document.getElementById("runBtn").onclick = async () => {
+  const r = await spike.python(document.getElementById("code").value, { timeoutMs: 60000 });
+  outEl.textContent = (r.stdout || "") + (r.stderr || "") + (r.error ? "\n" + r.error : "") +
+    `\n[exit ${r.exitCode}, ${r.ms} ms, changes ${JSON.stringify(r.changes)}]`;
+};
+</script>
+</body>
+</html>

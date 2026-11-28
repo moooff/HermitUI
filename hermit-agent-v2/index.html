@@ -1,0 +1,401 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>HermitUI Agent v2: Linux in the tab</title>
+<meta name="description" content="A supervised AI agent with a real Linux system inside your browser tab: a kernel compiled to WebAssembly, Python, bash, git and a C compiler. Bring your own model server, or run the model in the same tab. Nothing installed, nothing kept.">
+<link rel="icon" href="../hermit-agent/site/logo.svg">
+<meta name="color-scheme" content="dark">
+<style>
+@font-face {
+    font-family: "Inter";
+    font-style: normal;
+    font-weight: 100 900;
+    font-display: swap;
+    src: url(../hermit-agent/site/inter-latin.woff2) format("woff2");
+}
+
+:root {
+    --night: #0c1124;
+    --dusk: #1c1a48;
+    --text: #e6e8f2;
+    --muted: #a0a6c0;
+    --faint: rgba(230, 232, 242, 0.1);
+    --blue: #60a5fa;
+    --violet: #8b5cf6;
+    --held: #fbbf24;
+    --code: #141a36;
+    --measure: 40rem;
+    --wide: 74rem;
+    --gutter: clamp(1rem, 4vw, 2.5rem);
+}
+
+* { box-sizing: border-box; }
+
+html { -webkit-text-size-adjust: 100%; }
+
+body {
+    margin: 0;
+    background: var(--night);
+    background-image:
+        radial-gradient(70rem 40rem at 85% -10%, rgba(139, 92, 246, 0.22), transparent 70%),
+        radial-gradient(50rem 30rem at -10% 30%, rgba(96, 165, 250, 0.08), transparent 70%),
+        linear-gradient(180deg, var(--night) 0%, var(--dusk) 140rem, var(--night) 100%);
+    background-repeat: no-repeat;
+    color: var(--text);
+    font: 400 1.0625rem/1.65 "Inter", system-ui, -apple-system, "Segoe UI", sans-serif;
+    font-feature-settings: "cv11", "ss01";
+    -webkit-font-smoothing: antialiased;
+}
+
+a { color: var(--blue); text-underline-offset: 0.18em; text-decoration-thickness: 1px; }
+a:hover { color: #93c5fd; }
+:focus-visible { outline: 2px solid var(--blue); outline-offset: 3px; border-radius: 4px; }
+
+code, kbd {
+    font-family: ui-monospace, "SF Mono", "Cascadia Mono", Menlo, Consolas, monospace;
+    font-size: 0.88em;
+}
+
+.wrap { max-width: var(--wide); margin: 0 auto; padding: 0 var(--gutter); }
+.prose { max-width: var(--measure); }
+
+/* Top bar: the one glass surface, as in the app */
+.bar {
+    position: sticky;
+    top: 0;
+    z-index: 10;
+    backdrop-filter: blur(14px) saturate(140%);
+    -webkit-backdrop-filter: blur(14px) saturate(140%);
+    background: rgba(12, 17, 36, 0.62);
+    border-bottom: 1px solid var(--faint);
+}
+.bar .wrap { display: flex; align-items: center; gap: 1.5rem; min-height: 3.75rem; flex-wrap: wrap; }
+.brand { display: flex; align-items: center; gap: 0.6rem; color: var(--text); text-decoration: none; font-weight: 600; letter-spacing: -0.01em; }
+.brand img { width: 1.9rem; height: 1.9rem; }
+.bar nav { margin-left: auto; display: flex; gap: 1.4rem; flex-wrap: wrap; font-size: 0.94rem; }
+.bar nav a { color: var(--muted); text-decoration: none; }
+.bar nav a:hover { color: var(--text); }
+
+/* Hero */
+.hero { padding-top: clamp(3.5rem, 9vw, 7rem); padding-bottom: 2.5rem; }
+h1 {
+    margin: 0;
+    max-width: 15ch;
+    font-size: clamp(2.5rem, 6.4vw, 4.9rem);
+    line-height: 1.02;
+    font-weight: 650;
+    letter-spacing: -0.04em;
+    text-wrap: balance;
+}
+.lede { margin: 1.6rem 0 0; font-size: clamp(1.125rem, 1.6vw, 1.3rem); line-height: 1.6; color: #cdd1e4; }
+.actions { display: flex; flex-wrap: wrap; align-items: center; gap: 0.85rem 1.25rem; margin-top: 2.2rem; }
+.btn {
+    display: inline-flex;
+    align-items: center;
+    min-height: 2.9rem;
+    padding: 0 1.3rem;
+    border-radius: 10px;
+    font-weight: 600;
+    font-size: 1rem;
+    text-decoration: none;
+    transition: background-color 0.15s, border-color 0.15s;
+}
+.btn-primary { background: linear-gradient(90deg, #2563eb, var(--violet)); color: #fff; }
+.btn-primary:hover { color: #fff; background: linear-gradient(90deg, #3b74f0, #9a72f8); }
+.btn-plain { color: var(--text); border: 1px solid rgba(230, 232, 242, 0.22); }
+.btn-plain:hover { color: var(--text); border-color: rgba(230, 232, 242, 0.5); }
+.fineprint { font-size: 0.9rem; color: var(--muted); }
+
+/* Video stage: the one loud element */
+.stage { margin: clamp(2.5rem, 6vw, 4rem) auto 0; max-width: calc(var(--wide) + 6rem); padding: 0 var(--gutter); }
+.screen {
+    position: relative;
+    border-radius: 14px;
+    overflow: hidden;
+    background: #0b1020;
+    border: 1px solid rgba(255, 255, 255, 0.09);
+    box-shadow: 0 2.5rem 7rem -2rem rgba(76, 52, 190, 0.55), 0 0 0 1px rgba(0, 0, 0, 0.4);
+    aspect-ratio: 16 / 10;
+}
+.screen video { display: block; width: 100%; height: 100%; object-fit: cover; }
+.toggle {
+    position: absolute;
+    right: 0.9rem;
+    bottom: 0.9rem;
+    min-height: 2.25rem;
+    padding: 0 0.85rem;
+    border: 1px solid rgba(255, 255, 255, 0.18);
+    border-radius: 8px;
+    background: rgba(11, 16, 32, 0.72);
+    color: var(--text);
+    font: 500 0.85rem/1 "Inter", system-ui, sans-serif;
+    cursor: pointer;
+    backdrop-filter: blur(6px);
+}
+.toggle:hover { border-color: rgba(255, 255, 255, 0.4); }
+
+/* Steps under a video: click to jump there */
+.steps { list-style: none; margin: 1.1rem 0 0; padding: 0; display: flex; flex-wrap: wrap; gap: 0.5rem; }
+.steps button {
+    display: flex;
+    gap: 0.55rem;
+    align-items: baseline;
+    min-height: 2.4rem;
+    padding: 0.45rem 0.85rem;
+    border: 1px solid var(--faint);
+    border-radius: 8px;
+    background: transparent;
+    color: var(--muted);
+    font: 400 0.92rem/1.35 "Inter", system-ui, sans-serif;
+    text-align: left;
+    cursor: pointer;
+    transition: color 0.15s, border-color 0.15s, background-color 0.15s;
+}
+.steps button:hover { color: var(--text); border-color: rgba(230, 232, 242, 0.3); }
+.steps button .n { font-variant-numeric: tabular-nums; color: rgba(160, 166, 192, 0.7); }
+.steps button[aria-current="true"] { color: var(--text); border-color: rgba(96, 165, 250, 0.55); background: rgba(96, 165, 250, 0.08); }
+.steps button.held .n { color: var(--held); }
+.steps button.held[aria-current="true"] { border-color: rgba(251, 191, 36, 0.6); background: rgba(251, 191, 36, 0.08); }
+.caption { margin: 0.9rem 0 0; font-size: 0.9rem; color: var(--muted); }
+
+/* Sections */
+section.wrap { margin-top: clamp(5rem, 11vw, 8.5rem); }
+h2 {
+    margin: 0 0 1.1rem;
+    font-size: clamp(1.75rem, 3.2vw, 2.5rem);
+    line-height: 1.12;
+    font-weight: 620;
+    letter-spacing: -0.03em;
+    max-width: 22ch;
+    text-wrap: balance;
+}
+h3 { margin: 0 0 0.35rem; font-size: 1.0625rem; font-weight: 600; letter-spacing: -0.01em; }
+p { margin: 0 0 1rem; }
+.split { display: grid; grid-template-columns: minmax(0, 1fr); gap: 2rem 4rem; align-items: start; }
+@media (min-width: 60rem) {
+    .split { grid-template-columns: minmax(0, 22rem) minmax(0, 1fr); }
+}
+.held-note { border-left: 2px solid var(--held); padding-left: 1rem; color: #e8dcc0; }
+
+.facts { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 24rem), 1fr)); gap: 2.25rem 3rem; margin: 2.5rem 0 0; }
+.facts div { max-width: 34rem; }
+.facts p { color: #c6cadd; margin: 0; }
+
+.formats { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 15rem), 1fr)); gap: 0; margin: 2rem 0 0; border-top: 1px solid var(--faint); }
+.formats div { padding: 1rem 1rem 1rem 0; border-bottom: 1px solid var(--faint); }
+.formats dt { font-weight: 600; }
+.formats dd { margin: 0.15rem 0 0; color: var(--muted); font-size: 0.94rem; }
+
+ol.start { list-style: none; counter-reset: s; margin: 2rem 0 0; padding: 0; display: grid; gap: 1.75rem; max-width: var(--measure); }
+ol.start li { counter-increment: s; display: grid; grid-template-columns: 2.25rem minmax(0, 1fr); }
+ol.start li::before { content: counter(s); font-weight: 650; font-size: 1.25rem; line-height: 1.3; color: var(--violet); }
+ol.start p { margin: 0.2rem 0 0; color: #c6cadd; }
+pre {
+    margin: 0.7rem 0 0;
+    padding: 0.85rem 1rem;
+    background: var(--code);
+    border: 1px solid var(--faint);
+    border-radius: 8px;
+    overflow-x: auto;
+    font-size: 0.95rem;
+}
+
+footer { margin-top: clamp(5rem, 12vw, 9rem); padding: 2rem 0 3rem; border-top: 1px solid var(--faint); color: var(--muted); font-size: 0.92rem; }
+footer .wrap { display: flex; flex-wrap: wrap; gap: 0.75rem 2rem; justify-content: space-between; }
+footer nav { display: flex; flex-wrap: wrap; gap: 0.5rem 1.5rem; }
+footer a { color: var(--muted); }
+footer a:hover { color: var(--text); }
+
+@media (prefers-reduced-motion: reduce) {
+    * { transition: none !important; }
+}
+
+.shot { margin: 0 auto 2.5rem; max-width: var(--wide); padding: 0 var(--gutter); }
+.shot img { display: block; width: 100%; height: auto; border-radius: 14px; border: 1px solid var(--faint); box-shadow: 0 24px 60px rgba(0, 0, 0, 0.45); }
+.shot figcaption { color: var(--muted); font-size: 0.9rem; margin-top: 0.7rem; }
+.badge-v2 { display: inline-block; font-size: 0.8rem; font-weight: 700; padding: 0.1rem 0.5rem; border-radius: 0.5rem; background: linear-gradient(135deg, #16a34a, #0d9488); color: #fff; vertical-align: middle; margin-left: 0.4rem; }
+.btn-tab { color: #fff; background: linear-gradient(90deg, #0d9488, #16a34a); }
+.btn-tab:hover { color: #fff; background: linear-gradient(90deg, #14a89a, #1fb556); }
+.eyebrow { display: inline-block; margin: 0 0 0.9rem; padding: 0.2rem 0.7rem; border-radius: 999px; font-size: 0.82rem; font-weight: 600; letter-spacing: 0.02em; color: #a7f3d0; background: rgba(13, 148, 136, 0.16); border: 1px solid rgba(94, 234, 212, 0.3); }
+.intab { position: relative; padding: clamp(1.5rem, 4vw, 2.75rem); border-radius: 18px; border: 1px solid rgba(94, 234, 212, 0.22);
+    background: radial-gradient(40rem 22rem at 100% 0%, rgba(13, 148, 136, 0.18), transparent 70%), rgba(12, 17, 36, 0.55); }
+.intab .shot { padding: 0; margin: 2rem 0 0; }
+.stack { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 13rem), 1fr)); gap: 0.75rem; margin: 2rem 0 0; }
+.stack div { padding: 1rem 1.1rem; border-radius: 12px; border: 1px solid var(--faint); background: rgba(255, 255, 255, 0.02); }
+.stack b { display: block; font-size: 0.8rem; letter-spacing: 0.06em; text-transform: uppercase; color: var(--muted); font-weight: 600; }
+.stack span { display: block; margin-top: 0.3rem; font-weight: 600; }
+.stack small { display: block; margin-top: 0.2rem; color: var(--muted); font-size: 0.86rem; }
+table.speed { width: 100%; max-width: 44rem; border-collapse: collapse; margin: 1.5rem 0 0; font-size: 0.95rem; }
+table.speed th, table.speed td { text-align: left; padding: 0.55rem 0.75rem 0.55rem 0; border-bottom: 1px solid var(--faint); }
+table.speed th { color: var(--muted); font-weight: 600; font-size: 0.85rem; }
+table.speed td.num { font-variant-numeric: tabular-nums; white-space: nowrap; }
+table.speed td:first-child { white-space: nowrap; }
+.speed-wrap { overflow-x: auto; }
+pre.term { background: #0b1020; color: #a7f3d0; border: 1px solid rgba(94, 234, 212, 0.25); border-radius: 10px; padding: 0.9rem 1.1rem; overflow-x: auto; font-size: 0.85rem; line-height: 1.5; }
+</style>
+</head>
+<body>
+
+<header class="bar">
+    <div class="wrap">
+        <a class="brand" href="./"><img src="../hermit-agent/site/logo.svg" alt="">HermitUI Agent <span class="badge-v2">v2</span></a>
+        <nav aria-label="Project">
+            <a href="#in-tab">Model in the tab</a>
+            <a href="https://github.com/moooff/HermitUI/tree/main/hermit-agent-v2">Source</a>
+            <a href="https://github.com/moooff/HermitUI/blob/main/hermit-agent-v2/DESIGN.md">Design notes</a>
+            <a href="../hermit-agent/">v1 (Pyodide)</a>
+        </nav>
+    </div>
+</header>
+
+<main>
+    <div class="wrap hero">
+        <h1>A real Linux in your browser tab, with an agent that works in it.</h1>
+        <p class="lede prose">The agent writes Python and shell commands. A Linux kernel compiled to WebAssembly runs them, with unmodified Alpine Linux programs: Python 3.14, bash, git, sqlite3 and a C compiler. You open a terminal into the same system whenever you like. It uses your own model server, or a model that runs in the same tab, asks before it changes your files, and keeps nothing when you close the tab.</p>
+        <div class="actions">
+            <a class="btn btn-primary" href="dist/hermit-agent-v2.html">Open the agent</a>
+            <a class="btn btn-tab" href="dist/hermit-agent-v2-wllama.html">Open with the model in the tab</a>
+            <a class="btn btn-plain" href="dist/hermit-agent-v2.html" download>Download the file</a>
+            <span class="fineprint">One HTML file of 49 MB: the kernel, the system and the agent (52 MB with the inference engine). Chrome or Edge 137 or newer. A prototype; <a href="../hermit-agent/">v1</a> is the stable agent.</span>
+        </div>
+    </div>
+
+    <figure class="shot">
+        <img src="site/demo-tcc.webp" alt="The agent's step: time tcc -run primes.c, which prints 664579 primes in 0.271 s" width="1400" height="1000" loading="lazy">
+        <figcaption>A real run with Qwen3-8B on a local llama.cpp server: the agent writes a prime sieve in C, compiles it with tcc and times it, all inside the tab.</figcaption>
+    </figure>
+
+    <section class="wrap" id="in-tab">
+        <div class="intab">
+            <span class="eyebrow">New: no server at all</span>
+            <h2>The model can live in the tab too.</h2>
+            <div class="prose">
+                <p>One build also carries an inference engine: <a href="https://github.com/ngxson/wllama">wllama</a>, which is llama.cpp compiled to WebAssembly. Pick a <code>.gguf</code> file, or paste a Hugging Face link, and the model loads into the same browser tab as the Linux system. The agent then thinks, calls its tools and reads the results without a single request leaving your computer.</p>
+                <p>When the first task starts, the page locks its own connections to nothing at all (<code>connect-src blob: data:</code>). The test suite checks it: a request to the internet from the tab is refused.</p>
+            </div>
+            <div class="stack">
+                <div><b>Model</b><span>GGUF in WebAssembly</span><small>llama.cpp via wllama, WebGPU or CPU</small></div>
+                <div><b>Computer</b><span>Linux in WebAssembly</span><small>Python, bash, git, tcc, sqlite3</small></div>
+                <div><b>Glue</b><span>One HTML file</span><small>Native tool calls from the model's own chat template</small></div>
+                <div><b>Network</b><span>None</span><small>Locked once the task starts</small></div>
+            </div>
+            <figure class="shot">
+                <img src="site/demo-intab.webp" alt="HermitUI Agent v2 with Qwen3-4B loaded in the tab: the model writes Python that writes 2**100 into result.txt, with per-step speed, prompt cache and context numbers" width="1400" height="1000" loading="lazy">
+                <figcaption>Qwen3-4B (Q4_K_M) running in the tab on the CPU, no server: it writes the Python, Linux runs it, the file lands in the workspace. Most of the prompt comes from the engine's cache after the first step.</figcaption>
+            </figure>
+            <h3 style="margin-top: 2rem">What we measured</h3>
+            <p class="prose fineprint">Headless Chromium, CPU only (this test machine has no WebGPU device), page served with cross-origin isolation so the engine gets all 16 threads. The agent's first prompt is about 3,700 tokens; later steps reuse it from the cache.</p>
+            <div class="speed-wrap"><table class="speed">
+                <thead><tr><th>Model</th><th>First step</th><th>Writing</th><th>Test tasks</th></tr></thead>
+                <tbody>
+                    <tr><td>Qwen3-4B Q4_K_M</td><td class="num">4.5 min</td><td class="num">2 tok/s</td><td>passed</td></tr>
+                    <tr><td>Qwen3-1.7B Q4_K_M</td><td class="num">1.8 min</td><td class="num">5 tok/s</td><td>passed with reasoning on; one file mistake with it off</td></tr>
+                    <tr><td>Qwen3-0.6B Q4_K_M</td><td class="num">4 min, one thread</td><td class="num">1.3 tok/s</td><td>answered without running anything</td></tr>
+                </tbody>
+            </table></div>
+            <p class="prose" style="margin-top: 1.25rem">WebGPU is the fast path for bigger models and is not measured here yet. Use a model whose chat template knows tool calls, Qwen3 4B or larger, or Gemma 4; its memory comes on top of Linux's 1 GB.</p>
+            <div class="actions">
+                <a class="btn btn-tab" href="dist/hermit-agent-v2-wllama.html">Open with the model in the tab</a>
+                <a class="btn btn-plain" href="dist/hermit-agent-v2-wllama.html" download>Download it (52 MB)</a>
+            </div>
+        </div>
+    </section>
+
+    <section class="wrap" id="what">
+        <h2>What a real system adds</h2>
+        <div class="facts">
+            <div>
+                <h3>A shell and real programs</h3>
+                <p>Processes, pipes and threads work. The agent runs bash, compiles C with tcc, keeps history with git and queries with sqlite3 and jq. subprocess, test suites and build scripts just run.</p>
+            </div>
+            <div>
+                <h3>Your own terminal</h3>
+                <p>The Terminal button opens bash on a real pty in the same system: vi, less, the Python REPL and Ctrl-C work. Files you change there count as yours, and the agent is told.</p>
+            </div>
+            <div>
+                <h3>A sandbox with walls</h3>
+                <p>The agent's code is a Linux process in a kernel in WebAssembly. It can't reach the page's JavaScript, and the system has no network: no host name resolves. With your permission, one step at a time, pip may reach PyPI and nothing else.</p>
+            </div>
+            <div>
+                <h3>Timeouts that keep your work</h3>
+                <p>A step that runs too long gets Ctrl-C (SIGINT): Python stops with a KeyboardInterrupt and keeps its variables. Only a step that ignores it loses its Python process, never the system.</p>
+            </div>
+        </div>
+    </section>
+
+    <figure class="shot">
+        <img src="site/demo-terminal.webp" alt="The terminal drawer: ls -la /, a C program compiled with tcc, Python 3.14.10, git 2.54.1 and sqlite 3.53.4" width="1400" height="900" loading="lazy">
+        <figcaption>The terminal and the start page's demo tasks. A file written in the shell (h.c) appears in the workspace as yours, with a button to run it.</figcaption>
+    </figure>
+
+    <section class="wrap" id="inside">
+        <h2>What is in the file</h2>
+        <pre class="term">$ uname -sr
+Linux 7.3.4+
+$ cat /etc/alpine-release
+3.24.4
+$ python3 --version
+Python 3.14.10
+$ which bash git sqlite3 jq make tcc lua5.4 pip
+/bin/bash /usr/bin/git /usr/bin/sqlite3 /usr/bin/jq
+/usr/bin/make /usr/bin/tcc /usr/bin/lua5.4 /usr/bin/pip</pre>
+        <p class="prose">The kernel is <a href="https://github.com/pithings/unkernel">unkernel</a> 0.2.0 (Linux compiled to WebAssembly, emulating 64-bit ARM). It boots in about 1.3 seconds. Python libraries for documents and data come along: openpyxl, XlsxWriter, python-docx, python-pptx, lxml, Pillow, Markdown, markdownify, Beautiful Soup, Jinja2, PyYAML, qrcode and tabulate. A larger build of 96 MB, meant as a release download, adds numpy, pandas, matplotlib and seaborn.</p>
+    </section>
+
+    <figure class="shot">
+        <img src="site/demo-linux-panel.webp" alt="The Linux panel: kernel 7.3.4, boot in 1.26 s, programs, Python packages and live numbers such as 231 blocks of ARM code compiled to WebAssembly" width="1400" height="1000" loading="lazy">
+        <figcaption>Click the penguin for the kernel, the boot times, what is installed and live numbers, down to how much ARM code the kernel's JIT has turned into WebAssembly.</figcaption>
+    </figure>
+
+    <section class="wrap" id="cost">
+        <h2>The price</h2>
+        <div class="prose">
+            <p>The processor is emulated. Plain Python runs about ten times slower than on a normal computer, and the first import of a big library takes seconds. Compiled C is the fast lane. The file is large (49 MB), and for now it needs a Chromium-based browser: Firefox only runs it behind a setting, and slower.</p>
+            <p>The model needs to read errors and fix its own mistakes. A small model (Qwen3-8B) completes simple tasks; a bigger one does better.</p>
+        </div>
+    </section>
+
+    <section class="wrap" id="start">
+        <h2>Get started</h2>
+        <ol class="start">
+            <li><div>
+                <h3>Start a model server, or skip it</h3>
+                <p>It must accept requests from a browser. With llama.cpp:</p>
+                <pre><code>llama-server -m model.gguf --jinja --port 9931</code></pre>
+                <p>No server? Open the build with the model in the tab, go to Settings, set "Model runs" to "In this tab" and pick a <code>.gguf</code>, or paste <code>hf:Qwen/Qwen3-4B-GGUF/Qwen3-4B-Q4_K_M.gguf</code>.</p>
+            </div></li>
+            <li><div>
+                <h3>Open the file in Chrome or Edge</h3>
+                <p>Double-clicking it works. Linux boots in about two seconds. Set the server address in Settings if it isn't on port 9931.</p>
+            </div></li>
+            <li><div>
+                <h3>Pick a demo or describe a task</h3>
+                <p>Try "C vs Python" or "git + tests" from the start page, or drop in your own files. Open the Terminal to look around yourself.</p>
+            </div></li>
+        </ol>
+    </section>
+
+    <section class="wrap" id="leaves">
+        <h2>What leaves your computer</h2>
+        <div class="prose">
+            <p>Opening the file triggers no network request. Your task, the parts of your files the agent reads, and what its code prints go to the model server you set, along with the API key if you set one. Nothing else goes anywhere, unless you allow a step to install a package from PyPI.</p>
+            <p>With the model in the tab, nothing goes anywhere: the only download is the model, if you load it by link, and once a task starts the tab can't connect to any host.</p>
+        </div>
+    </section>
+</main>
+
+<footer>
+    <div class="wrap">
+        <span>HermitUI Agent is free software under the AGPL-3.0. The file contains the Linux kernel and Alpine Linux (GPL-2.0 and others); their notices and sources are listed inside it.</span>
+        <nav aria-label="More">
+            <a href="https://github.com/moooff/HermitUI">GitHub</a>
+            <a href="https://github.com/moooff/HermitUI/blob/main/hermit-agent-v2/README.md">README</a>
+            <a href="../hermit-agent/">HermitUI Agent v1</a>
+            <a href="../">HermitUI chat</a>
+        </nav>
+    </div>
+</footer>
+</body>
+</html>

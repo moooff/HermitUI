@@ -21,6 +21,9 @@
   <a href="https://moooff.github.io/HermitUI/hermit-agent/dist/hermit-agent-offline.html">
     <img src="https://img.shields.io/badge/🤖_Try_HermitUI_Agent-1f6feb?style=for-the-badge" alt="Try HermitUI Agent" />
   </a>
+  <a href="https://moooff.github.io/HermitUI/hermit-agent-v2/">
+    <img src="https://img.shields.io/badge/🐧_HermitUI_Agent_v2%3A_Linux_%2B_model_in_one_tab-0d9488?style=for-the-badge" alt="HermitUI Agent v2: Linux and the model in one tab" />
+  </a>
   <a href="https://moooff.github.io/HermitUI/hermit-cleaner/dist/hermit-cleaner-standalone.html">
     <img src="https://img.shields.io/badge/🧹_Try_HermitUI_Cleaner-d97706?style=for-the-badge" alt="Try HermitUI Cleaner" />
   </a>
@@ -30,7 +33,7 @@ HermitUI is a chat interface that comes as one `.html` file. There is nothing to
 
 It was made for machines where nothing else fits: air-gapped computers, locked-down company networks, shared desks.
 
-## The four apps
+## The five apps
 
 Each one is a single HTML file that you can open from GitHub Pages or download and double-click.
 
@@ -39,6 +42,7 @@ Each one is a single HTML file that you can open from GitHub Pages or download a
 | **HermitUI** | Chat client for your own model server | [Open](https://moooff.github.io/HermitUI) | [`dist/hermit-ui-standalone.html`](dist/hermit-ui-standalone.html) (3 MB) |
 | **HermitUI in-browser** | The same chat, plus a model that runs in the tab: no server at all | [Open with Qwen3-0.6B](https://moooff.github.io/HermitUI/dist/hermit-ui-wllama.html#gguf=hf:unsloth/Qwen3-0.6B-GGUF/Qwen3-0.6B-Q4_K_M.gguf) | [`dist/hermit-ui-wllama.html`](dist/hermit-ui-wllama.html) (6.5 MB) |
 | **[HermitUI Agent](#hermitui-agent)** | Hands a task to your model, which writes and runs Python in the tab while you watch and approve | [Open](https://moooff.github.io/HermitUI/hermit-agent/dist/hermit-agent-offline.html) | [`hermit-agent/dist/hermit-agent-offline.html`](hermit-agent/dist/hermit-agent-offline.html) (38 MB, numpy, pandas and matplotlib included), or [`hermit-agent-standalone.html`](hermit-agent/dist/hermit-agent-standalone.html) (11 MB, packages from a CDN) |
+| **[HermitUI Agent v2](#hermitui-agent-v2)** | The agent on a real Linux in the tab (kernel compiled to WebAssembly): bash, git, a C compiler, a terminal for you; optionally the model runs in the same tab, with no server at all | [Project page](https://moooff.github.io/HermitUI/hermit-agent-v2/) | [`hermit-agent-v2/dist/hermit-agent-v2.html`](hermit-agent-v2/dist/hermit-agent-v2.html) (49 MB), or [`hermit-agent-v2-wllama.html`](hermit-agent-v2/dist/hermit-agent-v2-wllama.html) (52 MB, with the in-tab model) |
 | **[HermitUI Cleaner](#hermitui-cleaner)** | Cleans AI-written text: hidden characters, typography, rewording with your model | [Open](https://moooff.github.io/HermitUI/hermit-cleaner/dist/hermit-cleaner-standalone.html) | [`hermit-cleaner/dist/`](hermit-cleaner/dist/) (0.4 MB, or 3.7 MB with an in-tab model) |
 
 GitHub shows raw `.html` files as text, so to download one, right-click the link and choose *Save link as…*.
@@ -138,6 +142,10 @@ Downloaded models go into an in-memory `Blob`. wllama's own URL loader would sav
 Give [HermitUI Agent](hermit-agent/) a task, like *"clean up these CSVs and chart the monthly totals"*. It writes Python and runs it in the tab with Pyodide, on the files you dropped in. Then it reads the output and picks the next step. You see what it thinks, the code it ran, what came out, and a diff of each file it changed. If a step wants to overwrite or delete a file, or go online, it waits for you to say yes. You can undo any step. The files live only in the tab, but you can export a session as a `.zip`.
 
 You need an OpenAI-compatible server and a model that can fix its own mistakes. The reference tasks pass with Qwen3.8-27B. The sandbox blocks the network with a denylist: 17 known ways out are closed, but there may be more, so don't put secrets in the workspace. See the [agent README](hermit-agent/README.md) and the [design doc](hermit-agent/DESIGN.md).
+
+## HermitUI Agent v2
+
+[HermitUI Agent v2](hermit-agent-v2/) is the same agent on a real Linux system inside the tab: a kernel compiled to WebAssembly ([unkernel](https://github.com/pithings/unkernel)) runs unmodified Alpine Linux programs, Python 3.14, bash, git, sqlite3 and a C compiler. Subprocesses, threads and shell scripts work, you get a terminal into the same system, and the agent's code can't reach the page's JavaScript or the network. One build also carries the in-browser engine: load a GGUF in Settings and the model runs in the same tab as Linux, and once a task starts the tab can't connect anywhere. With Qwen3-4B on the CPU the test tasks pass, slowly (about 2 tokens a second); WebGPU is the fast path. It is a prototype; see the [project page](https://moooff.github.io/HermitUI/hermit-agent-v2/), the [v2 README](hermit-agent-v2/README.md) and the [design doc](hermit-agent-v2/DESIGN.md).
 
 ## HermitUI Cleaner
 

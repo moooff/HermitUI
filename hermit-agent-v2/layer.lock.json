@@ -1,0 +1,1248 @@
+{
+ "alpine": "v3.24",
+ "arch": "aarch64",
+ "sets": {
+  "core": [
+   "bash",
+   "bc",
+   "brotli-libs",
+   "freetype",
+   "git",
+   "jq",
+   "lcms2",
+   "libbsd",
+   "libbz2",
+   "libcrypto3",
+   "libexpat",
+   "libffi",
+   "libgcc",
+   "libimagequant",
+   "libjpeg-turbo",
+   "libmd",
+   "libncursesw",
+   "libpanelw",
+   "libpng",
+   "libsharpyuv",
+   "libssl3",
+   "libwebp",
+   "libwebpdemux",
+   "libwebpmux",
+   "libxau",
+   "libxcb",
+   "libxdmcp",
+   "libxml2",
+   "libxslt",
+   "lua5.4",
+   "lua5.4-libs",
+   "make",
+   "mpdecimal",
+   "musl-dev",
+   "ncurses-terminfo-base",
+   "oniguruma",
+   "openjpeg",
+   "pcre2",
+   "pkgconf",
+   "py3-beautifulsoup4",
+   "py3-beautifulsoup4-pyc",
+   "py3-defusedxml",
+   "py3-defusedxml-pyc",
+   "py3-jinja2",
+   "py3-jinja2-pyc",
+   "py3-lxml",
+   "py3-lxml-pyc",
+   "py3-markdown",
+   "py3-markdown-pyc",
+   "py3-markupsafe",
+   "py3-markupsafe-pyc",
+   "py3-openpyxl",
+   "py3-openpyxl-pyc",
+   "py3-pillow",
+   "py3-pillow-pyc",
+   "py3-pip",
+   "py3-pypng",
+   "py3-pypng-pyc",
+   "py3-qrcode",
+   "py3-qrcode-pyc",
+   "py3-six",
+   "py3-six-pyc",
+   "py3-soupsieve",
+   "py3-soupsieve-pyc",
+   "py3-tabulate",
+   "py3-tabulate-pyc",
+   "py3-typing-extensions",
+   "py3-typing-extensions-pyc",
+   "py3-wcwidth",
+   "py3-wcwidth-pyc",
+   "py3-xlsxwriter",
+   "py3-xlsxwriter-pyc",
+   "py3-xmltodict",
+   "py3-xmltodict-pyc",
+   "py3-yaml",
+   "py3-yaml-pyc",
+   "pyc",
+   "python3",
+   "python3-pyc",
+   "python3-pycache-pyc0",
+   "readline",
+   "sqlite",
+   "sqlite-libs",
+   "tcc",
+   "tcc-dev",
+   "tcc-libs",
+   "tcc-libs-static",
+   "tiff",
+   "tree",
+   "xz-libs",
+   "yaml",
+   "zlib",
+   "zstd-libs"
+  ],
+  "sci": [
+   "bash",
+   "bc",
+   "brotli-libs",
+   "freetype",
+   "git",
+   "jq",
+   "lcms2",
+   "libbsd",
+   "libbz2",
+   "libcrypto3",
+   "libexpat",
+   "libffi",
+   "libgcc",
+   "libgfortran",
+   "libimagequant",
+   "libjpeg-turbo",
+   "libmd",
+   "libncursesw",
+   "libpanelw",
+   "libpng",
+   "libsharpyuv",
+   "libssl3",
+   "libstdc++",
+   "libwebp",
+   "libwebpdemux",
+   "libwebpmux",
+   "libxau",
+   "libxcb",
+   "libxdmcp",
+   "libxml2",
+   "libxslt",
+   "lua5.4",
+   "lua5.4-libs",
+   "make",
+   "mpdecimal",
+   "musl-dev",
+   "ncurses-terminfo-base",
+   "oniguruma",
+   "openblas",
+   "openjpeg",
+   "pcre2",
+   "pkgconf",
+   "py3-attrs",
+   "py3-attrs-pyc",
+   "py3-beautifulsoup4",
+   "py3-beautifulsoup4-pyc",
+   "py3-contourpy",
+   "py3-contourpy-pyc",
+   "py3-cycler",
+   "py3-cycler-pyc",
+   "py3-dateutil",
+   "py3-dateutil-pyc",
+   "py3-defusedxml",
+   "py3-defusedxml-pyc",
+   "py3-fonttools",
+   "py3-fonttools-pyc",
+   "py3-jinja2",
+   "py3-jinja2-pyc",
+   "py3-kiwisolver",
+   "py3-kiwisolver-pyc",
+   "py3-lxml",
+   "py3-lxml-pyc",
+   "py3-markdown",
+   "py3-markdown-pyc",
+   "py3-markupsafe",
+   "py3-markupsafe-pyc",
+   "py3-matplotlib",
+   "py3-matplotlib-data",
+   "py3-matplotlib-fonts",
+   "py3-matplotlib-pyc",
+   "py3-numpy",
+   "py3-numpy-pyc",
+   "py3-openpyxl",
+   "py3-openpyxl-pyc",
+   "py3-packaging",
+   "py3-packaging-pyc",
+   "py3-pandas",
+   "py3-pandas-pyc",
+   "py3-parsing",
+   "py3-parsing-pyc",
+   "py3-pillow",
+   "py3-pillow-pyc",
+   "py3-pip",
+   "py3-pypng",
+   "py3-pypng-pyc",
+   "py3-qrcode",
+   "py3-qrcode-pyc",
+   "py3-seaborn",
+   "py3-seaborn-pyc",
+   "py3-six",
+   "py3-six-pyc",
+   "py3-soupsieve",
+   "py3-soupsieve-pyc",
+   "py3-tabulate",
+   "py3-tabulate-pyc",
+   "py3-typing-extensions",
+   "py3-typing-extensions-pyc",
+   "py3-tz",
+   "py3-tz-pyc",
+   "py3-tzdata",
+   "py3-tzdata-pyc",
+   "py3-wcwidth",
+   "py3-wcwidth-pyc",
+   "py3-xlsxwriter",
+   "py3-xlsxwriter-pyc",
+   "py3-xmltodict",
+   "py3-xmltodict-pyc",
+   "py3-yaml",
+   "py3-yaml-pyc",
+   "pyc",
+   "python3",
+   "python3-pyc",
+   "python3-pycache-pyc0",
+   "qhull",
+   "readline",
+   "sqlite",
+   "sqlite-libs",
+   "tcc",
+   "tcc-dev",
+   "tcc-libs",
+   "tcc-libs-static",
+   "tiff",
+   "tree",
+   "xz-libs",
+   "yaml",
+   "zlib",
+   "zstd-libs"
+  ]
+ },
+ "packages": {
+  "bash": {
+   "version": "5.3.9-r1",
+   "repo": "main",
+   "license": "GPL-3.0-or-later",
+   "origin": "bash",
+   "url": "https://www.gnu.org/software/bash/bash.html",
+   "sha256": "95f4f976bdf2f4ca18ff41c32916eb6d7b12a0dae12504d55d04427460d6542f"
+  },
+  "bc": {
+   "version": "1.08.2-r1",
+   "repo": "main",
+   "license": "GPL-3.0-or-later",
+   "origin": "bc",
+   "url": "https://www.gnu.org/software/bc/bc.html",
+   "sha256": "89586b6a8e1b2a5c6e48bd4fd168ee881ccaac21595e794dffd3312f7ea9dd3e"
+  },
+  "brotli-libs": {
+   "version": "1.2.1-r0",
+   "repo": "main",
+   "license": "MIT",
+   "origin": "brotli",
+   "url": "https://github.com/google/brotli",
+   "sha256": "f802b9d5a329c216f02e73607cb8f662c434767e41686367ac0afcf6d0d45d64"
+  },
+  "freetype": {
+   "version": "2.14.3-r0",
+   "repo": "main",
+   "license": "FTL OR GPL-2.0-or-later",
+   "origin": "freetype",
+   "url": "https://www.freetype.org/",
+   "sha256": "8f36a4b4b6c75574f2f51d62c3df27d23ec7054ae1cae97d54adad72e725e027"
+  },
+  "git": {
+   "version": "2.54.1-r0",
+   "repo": "main",
+   "license": "GPL-2.0-only",
+   "origin": "git",
+   "url": "https://www.git-scm.com/",
+   "sha256": "6a9dc5e00013a8daecedd1c2951ec16fc69f0e5ade6847db81e86a9e658323b7"
+  },
+  "jq": {
+   "version": "1.8.2-r0",
+   "repo": "main",
+   "license": "MIT",
+   "origin": "jq",
+   "url": "https://jqlang.github.io/jq/",
+   "sha256": "1c146410d19ea643e81414352bc259ef9d2bf75d8c7208334614cca124a13f43"
+  },
+  "lcms2": {
+   "version": "2.19-r0",
+   "repo": "main",
+   "license": "MIT",
+   "origin": "lcms2",
+   "url": "https://www.littlecms.com",
+   "sha256": "05c9e865ac443b8ff467c8e7c176ef323fac6c34f710410ef4f26c94478be7cd"
+  },
+  "libbsd": {
+   "version": "0.12.2-r0",
+   "repo": "main",
+   "license": "BSD-3-Clause",
+   "origin": "libbsd",
+   "url": "https://libbsd.freedesktop.org/",
+   "sha256": "1c4129bef0862afa2a7414217e8c3a50609abfe2e264b6f7ba6a5452ed6c3b35"
+  },
+  "libbz2": {
+   "version": "1.0.8-r6",
+   "repo": "main",
+   "license": "bzip2-1.0.6",
+   "origin": "bzip2",
+   "url": "https://sourceware.org/bzip2/",
+   "sha256": "28cb76bb6d11d2a55c3061b5fcb2ab84996412a248b2c9fe52bb710d0a2a84e7"
+  },
+  "libcrypto3": {
+   "version": "3.5.9-r1",
+   "repo": "main",
+   "license": "Apache-2.0",
+   "origin": "openssl",
+   "url": "https://www.openssl.org/",
+   "sha256": "58ea027d8bd64fffac7d2106a9034341d6735387298a5e01b551429c73a13c71"
+  },
+  "libexpat": {
+   "version": "2.11.0-r0",
+   "repo": "main",
+   "license": "MIT",
+   "origin": "expat",
+   "url": "https://libexpat.github.io/",
+   "sha256": "cf19455af9c5c9dcd3915294d299f743553855519431bba38577b8c4a23c4373"
+  },
+  "libffi": {
+   "version": "3.8.2-r0",
+   "repo": "main",
+   "license": "MIT",
+   "origin": "libffi",
+   "url": "https://sourceware.org/libffi/",
+   "sha256": "231d78957b26072bee17deab6cfc26c6ad3336ab52435f479ad63a2af1e6d1d4"
+  },
+  "libgcc": {
+   "version": "15.2.0-r5",
+   "repo": "main",
+   "license": "GPL-2.0-or-later AND LGPL-2.1-or-later",
+   "origin": "gcc",
+   "url": "https://gcc.gnu.org",
+   "sha256": "369aaa6e9d099a737bad6dd3e6c2fe7bb1547ca26d22b94ee0411228f709b403"
+  },
+  "libgfortran": {
+   "version": "15.2.0-r5",
+   "repo": "main",
+   "license": "GPL-2.0-or-later AND LGPL-2.1-or-later",
+   "origin": "gcc",
+   "url": "https://gcc.gnu.org",
+   "sha256": "a1980abe31404dd7b71c40e2cf9b1cc38b74deb5e69c222f932086422fee0dc4"
+  },
+  "libimagequant": {
+   "version": "4.2.2-r0",
+   "repo": "community",
+   "license": "GPL-3.0-or-later",
+   "origin": "libimagequant",
+   "url": "https://pngquant.org/lib/",
+   "sha256": "68a6357b8b729ff0d793fd2475a5d554ec0138e9f9c8668f7ab1a9f64652a9d0"
+  },
+  "libjpeg-turbo": {
+   "version": "3.1.3-r0",
+   "repo": "main",
+   "license": "BSD-3-Clause AND IJG AND Zlib",
+   "origin": "libjpeg-turbo",
+   "url": "https://libjpeg-turbo.org/",
+   "sha256": "0e82bb8d0abad143d9a84ee32152707e5a71176bd803b070b6179e85e11bf2be"
+  },
+  "libmd": {
+   "version": "1.2.0-r0",
+   "repo": "main",
+   "license": "BSD-3-Clause AND BSD-2-Clause AND ISC AND Beerware AND Public Domain",
+   "origin": "libmd",
+   "url": "https://www.hadrons.org/software/libmd/",
+   "sha256": "cb94430ebc45dbd5dd6882bfd296bb73ea3c337691f469bd1438e696a6e867eb"
+  },
+  "libncursesw": {
+   "version": "6.6_p20260516-r0",
+   "repo": "main",
+   "license": "X11",
+   "origin": "ncurses",
+   "url": "https://invisible-island.net/ncurses/",
+   "sha256": "51a7aa4b3ec40b144d0801c0544e0a9f62e2a41d04b6067bb5e95786040741c6"
+  },
+  "libpanelw": {
+   "version": "6.6_p20260516-r0",
+   "repo": "main",
+   "license": "X11",
+   "origin": "ncurses",
+   "url": "https://invisible-island.net/ncurses/",
+   "sha256": "a6912c654c821db4f8a801321709205bd482b0e515b862f2d02045e21b73d97d"
+  },
+  "libpng": {
+   "version": "1.6.59-r0",
+   "repo": "main",
+   "license": "Libpng",
+   "origin": "libpng",
+   "url": "http://www.libpng.org",
+   "sha256": "bccd127f8c42bc5c21c018b6b1dc977128f3bad64c3412e541c09e96e8b227a4"
+  },
+  "libsharpyuv": {
+   "version": "1.6.0-r0",
+   "repo": "main",
+   "license": "BSD-3-Clause",
+   "origin": "libwebp",
+   "url": "https://developers.google.com/speed/webp",
+   "sha256": "c21fbafab87b1a5a105f4ede43e2fc78a221cb0a093502b8cb1e1ca55d48ab41"
+  },
+  "libssl3": {
+   "version": "3.5.9-r1",
+   "repo": "main",
+   "license": "Apache-2.0",
+   "origin": "openssl",
+   "url": "https://www.openssl.org/",
+   "sha256": "4aff30f84e7ac922b026f8b2dd574d91bb3bb01d22767a8a9a0a10c5ef64a44b"
+  },
+  "libstdc++": {
+   "version": "15.2.0-r5",
+   "repo": "main",
+   "license": "GPL-2.0-or-later AND LGPL-2.1-or-later",
+   "origin": "gcc",
+   "url": "https://gcc.gnu.org",
+   "sha256": "2302e766d4e4926038ec166ecb85837ee884576115236ddb565e3a5fca4a11d7"
+  },
+  "libwebp": {
+   "version": "1.6.0-r0",
+   "repo": "main",
+   "license": "BSD-3-Clause",
+   "origin": "libwebp",
+   "url": "https://developers.google.com/speed/webp",
+   "sha256": "6bb4ac037094bdd70537fdfa90fc5f71eb4efc0d0b94e392bce7557fb0a6a208"
+  },
+  "libwebpdemux": {
+   "version": "1.6.0-r0",
+   "repo": "main",
+   "license": "BSD-3-Clause",
+   "origin": "libwebp",
+   "url": "https://developers.google.com/speed/webp",
+   "sha256": "1cc90b2aea99f49fbee094b4ecdb8c4c789a1390ffe91b2a76e22a81f5ae5e0a"
+  },
+  "libwebpmux": {
+   "version": "1.6.0-r0",
+   "repo": "main",
+   "license": "BSD-3-Clause",
+   "origin": "libwebp",
+   "url": "https://developers.google.com/speed/webp",
+   "sha256": "3448d2dcad3604dd46299be72ea3fe0b6bba16403fae487ecbf672d71305414c"
+  },
+  "libxau": {
+   "version": "1.0.12-r0",
+   "repo": "main",
+   "license": "MIT",
+   "origin": "libxau",
+   "url": "https://xorg.freedesktop.org/",
+   "sha256": "179a76248d0eea545f3affafc1275358dc671547a2ab76ff3e93edecb612864b"
+  },
+  "libxcb": {
+   "version": "1.17.0-r2",
+   "repo": "main",
+   "license": "MIT",
+   "origin": "libxcb",
+   "url": "https://xcb.freedesktop.org/",
+   "sha256": "21dbe6dfbc477baa1bad13b82b8e61b83e34e1c474d3913f33ad5fc5b890afa0"
+  },
+  "libxdmcp": {
+   "version": "1.1.5-r1",
+   "repo": "main",
+   "license": "MIT",
+   "origin": "libxdmcp",
+   "url": "https://xorg.freedesktop.org/",
+   "sha256": "4f6fe6269deadf99d2cd69b0a77cdaae1cab414738edf59df4ae79f4871c7adb"
+  },
+  "libxml2": {
+   "version": "2.13.9-r5",
+   "repo": "main",
+   "license": "MIT",
+   "origin": "libxml2",
+   "url": "https://gitlab.gnome.org/GNOME/libxml2",
+   "sha256": "1b955e97abfb07f24a1d6d4b7699be8f4f55fc180fd1f8191408335c36bf603c"
+  },
+  "libxslt": {
+   "version": "1.1.43-r4",
+   "repo": "main",
+   "license": "X11",
+   "origin": "libxslt",
+   "url": "http://xmlsoft.org/XSLT/",
+   "sha256": "1c67e25df3dd6b69d4dd1782428b98751d80ba4223167f4caac044d4d91d0666"
+  },
+  "lua5.4": {
+   "version": "5.4.8-r0",
+   "repo": "main",
+   "license": "MIT",
+   "origin": "lua5.4",
+   "url": "https://www.lua.org/",
+   "sha256": "d7111b38a7b67c32c57cc47018b2628b1957df311a35c4c9e0bdbc7510051143"
+  },
+  "lua5.4-libs": {
+   "version": "5.4.8-r0",
+   "repo": "main",
+   "license": "MIT",
+   "origin": "lua5.4",
+   "url": "https://www.lua.org/",
+   "sha256": "8c8c3a0bcf83a14068f6c6fe5cd6f05304ba194b561fd93353cf3ba7255024fa"
+  },
+  "make": {
+   "version": "4.4.1-r4",
+   "repo": "main",
+   "license": "GPL-3.0-or-later",
+   "origin": "make",
+   "url": "https://www.gnu.org/software/make",
+   "sha256": "0a2c6c3fa0d90b652bbaeac362d1bfe54b75aae57631a6b448826f8b51c85170"
+  },
+  "mpdecimal": {
+   "version": "4.0.1-r0",
+   "repo": "main",
+   "license": "BSD-2-Clause",
+   "origin": "mpdecimal",
+   "url": "https://www.bytereef.org/mpdecimal/index.html",
+   "sha256": "358959600f99f58deee30ca9089c7f6f0f1bd73cc0021e321a7dbf6f735935c6"
+  },
+  "musl-dev": {
+   "version": "1.2.6-r3",
+   "repo": "main",
+   "license": "MIT",
+   "origin": "musl",
+   "url": "https://musl.libc.org/",
+   "sha256": "45afe0a9f78de3402b6b5d11f5153ed955bf59d59b45344d9c3fed9f4bbf2f66"
+  },
+  "ncurses-terminfo-base": {
+   "version": "6.6_p20260516-r0",
+   "repo": "main",
+   "license": "X11",
+   "origin": "ncurses",
+   "url": "https://invisible-island.net/ncurses/",
+   "sha256": "e0c546b9461bdce206a90bc720cb69aa4628b5a5b8d908c3e5084e00f28f6a9d"
+  },
+  "oniguruma": {
+   "version": "6.9.10-r0",
+   "repo": "main",
+   "license": "BSD-2-Clause",
+   "origin": "oniguruma",
+   "url": "https://github.com/kkos/oniguruma",
+   "sha256": "df2b17f23b16edb362db6cc4750c4e51afe91573616c2c123365b94fdec29036"
+  },
+  "openblas": {
+   "version": "0.3.30-r2",
+   "repo": "community",
+   "license": "BSD-3-Clause",
+   "origin": "openblas",
+   "url": "https://www.openblas.net/",
+   "sha256": "ed19e3c1f0242b21462f551116a87a90bb24e4d440b4938dcf36e24e0b71ade4"
+  },
+  "openjpeg": {
+   "version": "2.5.4-r2",
+   "repo": "main",
+   "license": "BSD-2-Clause",
+   "origin": "openjpeg",
+   "url": "https://www.openjpeg.org/",
+   "sha256": "6b6ecb511082f5881ef359d7bab7d1e44f0405fc41e165065659927121065eea"
+  },
+  "pcre2": {
+   "version": "10.49-r0",
+   "repo": "main",
+   "license": "BSD-3-Clause",
+   "origin": "pcre2",
+   "url": "https://pcre.org/",
+   "sha256": "03efd0b29f7f38deb10a9ccb54f56e19683eb7ac27eb1f347e6dbd2e59ea000d"
+  },
+  "pkgconf": {
+   "version": "2.5.1-r0",
+   "repo": "main",
+   "license": "ISC",
+   "origin": "pkgconf",
+   "url": "https://gitea.treehouse.systems/ariadne/pkgconf",
+   "sha256": "6b716719ac9457bd35c8ea5373da1dc33ae86863bbb0f411aed0cb5e71b9cf2d"
+  },
+  "py3-attrs": {
+   "version": "26.1.0-r0",
+   "repo": "main",
+   "license": "MIT",
+   "origin": "py3-attrs",
+   "url": "http://www.attrs.org",
+   "sha256": "a32b9ad7948fdff1c1905edd77392db0a747214f34137a789c0a0e2f4fdd49a8"
+  },
+  "py3-attrs-pyc": {
+   "version": "26.1.0-r0",
+   "repo": "main",
+   "license": "MIT",
+   "origin": "py3-attrs",
+   "url": "http://www.attrs.org",
+   "sha256": "44f386d9b29627953717c9c6f22c4e5fc217d381f18b7d62416568c24d62b7a3"
+  },
+  "py3-beautifulsoup4": {
+   "version": "4.15.0-r0",
+   "repo": "community",
+   "license": "MIT",
+   "origin": "py3-beautifulsoup4",
+   "url": "https://www.crummy.com/software/BeautifulSoup/index.html",
+   "sha256": "12e6a2a3f28b4741a2801c69606aa2963a8bd72a981f7243e55f3a77b22646c0"
+  },
+  "py3-beautifulsoup4-pyc": {
+   "version": "4.15.0-r0",
+   "repo": "community",
+   "license": "MIT",
+   "origin": "py3-beautifulsoup4",
+   "url": "https://www.crummy.com/software/BeautifulSoup/index.html",
+   "sha256": "1acbc5550f4447751237ab91ebc45bf7b44634e9740533e200ecf63a9873bcf2"
+  },
+  "py3-contourpy": {
+   "version": "1.3.3-r2",
+   "repo": "community",
+   "license": "BSD-3-Clause",
+   "origin": "py3-contourpy",
+   "url": "https://github.com/contourpy/contourpy",
+   "sha256": "cbb8a33c37b65e9ebf3f2376e3338412c911e6a196aab5f1b286a08bb8937a96"
+  },
+  "py3-contourpy-pyc": {
+   "version": "1.3.3-r2",
+   "repo": "community",
+   "license": "BSD-3-Clause",
+   "origin": "py3-contourpy",
+   "url": "https://github.com/contourpy/contourpy",
+   "sha256": "4322e6641d225809581cd917639d6fc77d6c68b9b2e487d395b16466c60d570e"
+  },
+  "py3-cycler": {
+   "version": "0.12.1-r2",
+   "repo": "community",
+   "license": "BSD-3-Clause",
+   "origin": "py3-cycler",
+   "url": "https://matplotlib.org/cycler/",
+   "sha256": "3efe174d36f409adaed11fd74c5404551acce17a7ef5f51979747626f880354c"
+  },
+  "py3-cycler-pyc": {
+   "version": "0.12.1-r2",
+   "repo": "community",
+   "license": "BSD-3-Clause",
+   "origin": "py3-cycler",
+   "url": "https://matplotlib.org/cycler/",
+   "sha256": "c2195412dece81893e09cc9ca2850cce7b275ef331c939349fb0822278e7bb88"
+  },
+  "py3-dateutil": {
+   "version": "2.9.0-r4",
+   "repo": "main",
+   "license": "Apache-2.0 AND BSD-3-Clause",
+   "origin": "py3-dateutil",
+   "url": "https://dateutil.readthedocs.io",
+   "sha256": "7bf92097ba4c2511cd8e97bc10966d8ecea45a70c947a5666f9354448cef6f2e"
+  },
+  "py3-dateutil-pyc": {
+   "version": "2.9.0-r4",
+   "repo": "main",
+   "license": "Apache-2.0 AND BSD-3-Clause",
+   "origin": "py3-dateutil",
+   "url": "https://dateutil.readthedocs.io",
+   "sha256": "608301872117d08e55e4302fe7a7ffbfa9196a4b133ab44d5970d41c5083c841"
+  },
+  "py3-defusedxml": {
+   "version": "0.7.1-r7",
+   "repo": "community",
+   "license": "Python-2.0",
+   "origin": "py3-defusedxml",
+   "url": "https://github.com/tiran/defusedxml",
+   "sha256": "d059c7cab043e1a2646fbeecc539a32b34087b50d7a9bb60690958f4c6c9e2ee"
+  },
+  "py3-defusedxml-pyc": {
+   "version": "0.7.1-r7",
+   "repo": "community",
+   "license": "Python-2.0",
+   "origin": "py3-defusedxml",
+   "url": "https://github.com/tiran/defusedxml",
+   "sha256": "d00203eaf3e95b4de2dca197800315ae11c329454bf28ced6a5c2ced3d8983ae"
+  },
+  "py3-fonttools": {
+   "version": "4.60.1-r1",
+   "repo": "community",
+   "license": "MIT AND OFL-1.1",
+   "origin": "py3-fonttools",
+   "url": "https://github.com/fonttools/fonttools",
+   "sha256": "7c79b475ed9d2bd46df9950468c359d7b30137ec6185112f19ed0654ff4343b9"
+  },
+  "py3-fonttools-pyc": {
+   "version": "4.60.1-r1",
+   "repo": "community",
+   "license": "MIT AND OFL-1.1",
+   "origin": "py3-fonttools",
+   "url": "https://github.com/fonttools/fonttools",
+   "sha256": "01d4446bdf29c85a4135d708d035f77e0b8f5cfb0513dcfd170a7d40cfa4c60f"
+  },
+  "py3-jinja2": {
+   "version": "3.1.6-r1",
+   "repo": "main",
+   "license": "BSD-3-Clause",
+   "origin": "py3-jinja2",
+   "url": "https://palletsprojects.com/p/jinja/",
+   "sha256": "d337f565c659c73eec15668e224eca14060cb2c4e64cbf7520ff88aa7e01033d"
+  },
+  "py3-jinja2-pyc": {
+   "version": "3.1.6-r1",
+   "repo": "main",
+   "license": "BSD-3-Clause",
+   "origin": "py3-jinja2",
+   "url": "https://palletsprojects.com/p/jinja/",
+   "sha256": "aa3c72e5a8bb1497a67df0fbc72bdc5a00b2e3259a75f6abe2a507b67b635522"
+  },
+  "py3-kiwisolver": {
+   "version": "1.5.0-r0",
+   "repo": "community",
+   "license": "BSD-3-Clause-Attribution",
+   "origin": "py3-kiwisolver",
+   "url": "https://github.com/nucleic/kiwi",
+   "sha256": "2aa212c9565b1d0cf1c85762d8bc1220355585dd0348fa197605a9e1fb7de12f"
+  },
+  "py3-kiwisolver-pyc": {
+   "version": "1.5.0-r0",
+   "repo": "community",
+   "license": "BSD-3-Clause-Attribution",
+   "origin": "py3-kiwisolver",
+   "url": "https://github.com/nucleic/kiwi",
+   "sha256": "78f2e3aeaae87df93377857b2611b072f401646cc0c02bd4ca012f561aa2d7a7"
+  },
+  "py3-lxml": {
+   "version": "6.1.1-r0",
+   "repo": "main",
+   "license": "BSD-3-Clause AND ZPL-2.0 AND ElementTree",
+   "origin": "py3-lxml",
+   "url": "https://lxml.de/",
+   "sha256": "7a27e44fab2b2f628a6ba22b704212f9ac3487c4aa6ef3a6b129b78cab57dbd6"
+  },
+  "py3-lxml-pyc": {
+   "version": "6.1.1-r0",
+   "repo": "main",
+   "license": "BSD-3-Clause AND ZPL-2.0 AND ElementTree",
+   "origin": "py3-lxml",
+   "url": "https://lxml.de/",
+   "sha256": "8c7436d73e65d4af28088785eca19e012701b3bda87a11ee750904b836e2170a"
+  },
+  "py3-markdown": {
+   "version": "3.10.2-r1",
+   "repo": "main",
+   "license": "BSD-3-Clause",
+   "origin": "py3-markdown",
+   "url": "https://python-markdown.github.io/",
+   "sha256": "9be44b20f2b98b7ba14bbe418c7ba52525b1945b0ed4cecd7e6f973b348fd76f"
+  },
+  "py3-markdown-pyc": {
+   "version": "3.10.2-r1",
+   "repo": "main",
+   "license": "BSD-3-Clause",
+   "origin": "py3-markdown",
+   "url": "https://python-markdown.github.io/",
+   "sha256": "70afe59b33fcd969f1d8efe35d2a16fd50bdb46cb19f4b58c5702a1ccbedd489"
+  },
+  "py3-markupsafe": {
+   "version": "3.0.3-r1",
+   "repo": "main",
+   "license": "BSD-3-Clause",
+   "origin": "py3-markupsafe",
+   "url": "https://github.com/pallets/markupsafe",
+   "sha256": "c0cd3cc8bbe9ebd731b6869f10a4f9a47b117684207f6a1fb1c28776fa4ee27a"
+  },
+  "py3-markupsafe-pyc": {
+   "version": "3.0.3-r1",
+   "repo": "main",
+   "license": "BSD-3-Clause",
+   "origin": "py3-markupsafe",
+   "url": "https://github.com/pallets/markupsafe",
+   "sha256": "ad7fb8d575d410410cb464a3b00037653faa4bbf7ed97a08e827c62de592b8e3"
+  },
+  "py3-matplotlib": {
+   "version": "3.10.6-r2",
+   "repo": "community",
+   "license": "PSF-2.0",
+   "origin": "py3-matplotlib",
+   "url": "https://matplotlib.org",
+   "sha256": "5af9330e7e162ac88072f60d7f740ac406c0ea48343252e72b01bdc48b5bcb3d"
+  },
+  "py3-matplotlib-data": {
+   "version": "3.10.6-r2",
+   "repo": "community",
+   "license": "PSF-2.0",
+   "origin": "py3-matplotlib",
+   "url": "https://matplotlib.org",
+   "sha256": "5bbbcb22e4e419597e9e671dee92c4eef47b42c890a0dcda6f51f879c308ea4b"
+  },
+  "py3-matplotlib-fonts": {
+   "version": "3.10.6-r2",
+   "repo": "community",
+   "license": "OFL-1.0 AND Bitstream-Vera AND Public-Domain",
+   "origin": "py3-matplotlib",
+   "url": "https://matplotlib.org",
+   "sha256": "f93b48fd553c2b0c57b92686c9abadd67fe496075b6b56e2d29a6bd4fa0954a1"
+  },
+  "py3-matplotlib-pyc": {
+   "version": "3.10.6-r2",
+   "repo": "community",
+   "license": "PSF-2.0",
+   "origin": "py3-matplotlib",
+   "url": "https://matplotlib.org",
+   "sha256": "9b214322e49c015b83f7fd0e0a3465a8ae8302c1cb77d76d8a808fa587632590"
+  },
+  "py3-numpy": {
+   "version": "2.4.6-r0",
+   "repo": "community",
+   "license": "BSD-3-Clause",
+   "origin": "py3-numpy",
+   "url": "https://www.numpy.org/",
+   "sha256": "c6b8e6576c4d06732a78732aa9e73ac2f11123a0d79dc89db3cd0af8e17350c6"
+  },
+  "py3-numpy-pyc": {
+   "version": "2.4.6-r0",
+   "repo": "community",
+   "license": "BSD-3-Clause",
+   "origin": "py3-numpy",
+   "url": "https://www.numpy.org/",
+   "sha256": "49e6bfdedc061749eaf4f905b284797cdf0d67eb837a175c0cce611c0680f32f"
+  },
+  "py3-openpyxl": {
+   "version": "3.1.5-r1",
+   "repo": "community",
+   "license": "MIT",
+   "origin": "py3-openpyxl",
+   "url": "https://foss.heptapod.net/openpyxl/openpyxl",
+   "sha256": "db158e61b13d65cf2958a279ac3c56a73def7a0c27a99a2634db81edb4a7c15a"
+  },
+  "py3-openpyxl-pyc": {
+   "version": "3.1.5-r1",
+   "repo": "community",
+   "license": "MIT",
+   "origin": "py3-openpyxl",
+   "url": "https://foss.heptapod.net/openpyxl/openpyxl",
+   "sha256": "7e8b4ebe0bb9692ca32fc086e93cfe142f2e8cfe7004ba55143fe3463d609c79"
+  },
+  "py3-packaging": {
+   "version": "26.2-r0",
+   "repo": "main",
+   "license": "Apache-2.0 AND BSD-2-Clause",
+   "origin": "py3-packaging",
+   "url": "https://pypi.org/project/packaging",
+   "sha256": "9638da0a102f1de1f02d54a208068e64d3301b503b6c083c3839755b23f0ea0a"
+  },
+  "py3-packaging-pyc": {
+   "version": "26.2-r0",
+   "repo": "main",
+   "license": "Apache-2.0 AND BSD-2-Clause",
+   "origin": "py3-packaging",
+   "url": "https://pypi.org/project/packaging",
+   "sha256": "60c0e565eba08889d7b24b80e2af7c9936776909242ecc0cbb9e5ee9f2a5bb13"
+  },
+  "py3-pandas": {
+   "version": "3.0.3-r0",
+   "repo": "community",
+   "license": "BSD-3-Clause",
+   "origin": "py3-pandas",
+   "url": "https://pandas.pydata.org/",
+   "sha256": "031af0ce0d8f2564f1e627547b81e55764c53994ea246ca5c0599fd972c14ade"
+  },
+  "py3-pandas-pyc": {
+   "version": "3.0.3-r0",
+   "repo": "community",
+   "license": "BSD-3-Clause",
+   "origin": "py3-pandas",
+   "url": "https://pandas.pydata.org/",
+   "sha256": "ad36dc6b1e4ec5ffb0af9127db21bc069fd5f2cf7121a81de2c48393d1cf2334"
+  },
+  "py3-parsing": {
+   "version": "3.3.2-r1",
+   "repo": "main",
+   "license": "MIT",
+   "origin": "py3-parsing",
+   "url": "https://github.com/pyparsing/pyparsing",
+   "sha256": "5231d541e3142527f94cd716da27384270d030907bb5ea74e4cbf315906d7f46"
+  },
+  "py3-parsing-pyc": {
+   "version": "3.3.2-r1",
+   "repo": "main",
+   "license": "MIT",
+   "origin": "py3-parsing",
+   "url": "https://github.com/pyparsing/pyparsing",
+   "sha256": "ecf796e43926de268b344a6688e9214e1d376f6117be448cae3ddcb288f9ce76"
+  },
+  "py3-pillow": {
+   "version": "12.2.0-r0",
+   "repo": "community",
+   "license": "custom:PIL",
+   "origin": "py3-pillow",
+   "url": "https://python-pillow.org/",
+   "sha256": "bd90c8ab51b1554d2aff3d72be9ba8e4cff66b4b18e9afafa5826230ab2f971c"
+  },
+  "py3-pillow-pyc": {
+   "version": "12.2.0-r0",
+   "repo": "community",
+   "license": "custom:PIL",
+   "origin": "py3-pillow",
+   "url": "https://python-pillow.org/",
+   "sha256": "5d5de8c5f41dec5b95cd37f31a8f3fc67fb92a2f791354e0b0984cf444696ad0"
+  },
+  "py3-pip": {
+   "version": "26.1.2-r1",
+   "repo": "main",
+   "license": "MIT",
+   "origin": "py3-pip",
+   "url": "https://pip.pypa.io",
+   "sha256": "4d38cd6478c664927df62c3412f33c2b6eec0727fa2d0e7dc23433ee3090e400"
+  },
+  "py3-pypng": {
+   "version": "0.20250521.0-r1",
+   "repo": "community",
+   "license": "MIT",
+   "origin": "py3-pypng",
+   "url": "https://gitlab.com/drj11/pypng",
+   "sha256": "1fa4d1f1e748750f91f467bd9f9e7920f80af7715b7cff67def64ccc512d5c6e"
+  },
+  "py3-pypng-pyc": {
+   "version": "0.20250521.0-r1",
+   "repo": "community",
+   "license": "MIT",
+   "origin": "py3-pypng",
+   "url": "https://gitlab.com/drj11/pypng",
+   "sha256": "9f30d8cdb7dc3b26bab4d7d04c2c415c3e801db7dd42612670ff597c6c2e8523"
+  },
+  "py3-qrcode": {
+   "version": "8.2-r2",
+   "repo": "community",
+   "license": "BSD-3-Clause",
+   "origin": "py3-qrcode",
+   "url": "https://github.com/lincolnloop/python-qrcode",
+   "sha256": "22d293a1d3ccc36315ff9a85b3b602edd60946d9132f9704ab9e1468e7708214"
+  },
+  "py3-qrcode-pyc": {
+   "version": "8.2-r2",
+   "repo": "community",
+   "license": "BSD-3-Clause",
+   "origin": "py3-qrcode",
+   "url": "https://github.com/lincolnloop/python-qrcode",
+   "sha256": "70883e70db9bbd54fe239a89d82a8f8b2afaf5c9ecc14ad8205181ca7468938e"
+  },
+  "py3-seaborn": {
+   "version": "0.13.2-r3",
+   "repo": "community",
+   "license": "BSD-3-Clause",
+   "origin": "py3-seaborn",
+   "url": "https://github.com/mwaskom/seaborn",
+   "sha256": "93377fdb6a9b0e73086587c17de3b6172cfa9f8ecf15d38d18be96ce3cf32451"
+  },
+  "py3-seaborn-pyc": {
+   "version": "0.13.2-r3",
+   "repo": "community",
+   "license": "BSD-3-Clause",
+   "origin": "py3-seaborn",
+   "url": "https://github.com/mwaskom/seaborn",
+   "sha256": "aee1b4e9f3c7640abe1679f97dd01f710873f7ef0b37b838bbcb0b2a7e5a56c7"
+  },
+  "py3-six": {
+   "version": "1.17.0-r1",
+   "repo": "main",
+   "license": "MIT",
+   "origin": "py3-six",
+   "url": "https://pypi.org/project/six",
+   "sha256": "33d1a1d62716c5d5095f4e229851f04edad7ad5818da459a5887b7c9655d7ff1"
+  },
+  "py3-six-pyc": {
+   "version": "1.17.0-r1",
+   "repo": "main",
+   "license": "MIT",
+   "origin": "py3-six",
+   "url": "https://pypi.org/project/six",
+   "sha256": "dcc9bcc4044eef4614d113a82cfa67f2762467958f603bdb7d56ac952b1dcca3"
+  },
+  "py3-soupsieve": {
+   "version": "2.7-r1",
+   "repo": "community",
+   "license": "MIT",
+   "origin": "py3-soupsieve",
+   "url": "https://github.com/facelessuser/soupsieve",
+   "sha256": "4375ff1e1c35cea64df8c1735e465fcc3dd995a623f4f21594685aad08b68ce1"
+  },
+  "py3-soupsieve-pyc": {
+   "version": "2.7-r1",
+   "repo": "community",
+   "license": "MIT",
+   "origin": "py3-soupsieve",
+   "url": "https://github.com/facelessuser/soupsieve",
+   "sha256": "6883083fc2c11d2929a1f5b3057215b1a0f3b2297def8ad353eb5eeb2b7eec1e"
+  },
+  "py3-tabulate": {
+   "version": "0.10.0-r0",
+   "repo": "community",
+   "license": "MIT",
+   "origin": "py3-tabulate",
+   "url": "https://github.com/astanin/python-tabulate",
+   "sha256": "4d18c529f822384aac4185b891c576f5dd9bb858eae4a6e7f12ab5139dd3aaf6"
+  },
+  "py3-tabulate-pyc": {
+   "version": "0.10.0-r0",
+   "repo": "community",
+   "license": "MIT",
+   "origin": "py3-tabulate",
+   "url": "https://github.com/astanin/python-tabulate",
+   "sha256": "46b9e6d0cdfb0139cfeac7b9fb4164c66b01b56e0d33e62f9316643208d3c748"
+  },
+  "py3-typing-extensions": {
+   "version": "4.15.0-r1",
+   "repo": "main",
+   "license": "Python-2.0",
+   "origin": "py3-typing-extensions",
+   "url": "https://github.com/python/typing_extensions",
+   "sha256": "3202279b46dceb315b796e3dc9a553d365137ae06d63aec425ddeb19de9848e7"
+  },
+  "py3-typing-extensions-pyc": {
+   "version": "4.15.0-r1",
+   "repo": "main",
+   "license": "Python-2.0",
+   "origin": "py3-typing-extensions",
+   "url": "https://github.com/python/typing_extensions",
+   "sha256": "d4d9b66363675989a6301a3570974e4ee4720f10c6c63ff548a2f41d5924afee"
+  },
+  "py3-tz": {
+   "version": "2026.6-r0",
+   "repo": "main",
+   "license": "MIT",
+   "origin": "py3-tz",
+   "url": "https://pythonhosted.org/pytz/",
+   "sha256": "38d8ab15dc3d5b2800376b53c1dec95d3ab7e8b87918942f9dfdd4363ed7d893"
+  },
+  "py3-tz-pyc": {
+   "version": "2026.6-r0",
+   "repo": "main",
+   "license": "MIT",
+   "origin": "py3-tz",
+   "url": "https://pythonhosted.org/pytz/",
+   "sha256": "0efe029c3bca72363bb60a100182fa8c5c847e5fdd8df1d7ec659b3ad657ba64"
+  },
+  "py3-tzdata": {
+   "version": "2026.4-r0",
+   "repo": "community",
+   "license": "Apache-2.0",
+   "origin": "py3-tzdata",
+   "url": "https://github.com/python/tzdata",
+   "sha256": "aee97f938c9e55646888541c940412dad3162a0716e7f10f31341e346147dc68"
+  },
+  "py3-tzdata-pyc": {
+   "version": "2026.4-r0",
+   "repo": "community",
+   "license": "Apache-2.0",
+   "origin": "py3-tzdata",
+   "url": "https://github.com/python/tzdata",
+   "sha256": "d98de757d62ff545458f32880895745462cb8458c5c256182852153d969b859d"
+  },
+  "py3-wcwidth": {
+   "version": "0.6.0-r1",
+   "repo": "community",
+   "license": "MIT",
+   "origin": "py3-wcwidth",
+   "url": "https://pypi.org/project/wcwidth",
+   "sha256": "786b625cfdbde0b96c4d1fdb2c032a5ba5f965f0baa1411836012e52baf5155f"
+  },
+  "py3-wcwidth-pyc": {
+   "version": "0.6.0-r1",
+   "repo": "community",
+   "license": "MIT",
+   "origin": "py3-wcwidth",
+   "url": "https://pypi.org/project/wcwidth",
+   "sha256": "b5613867046657778e163206191de8226856ba471c6de96f577a58fb54428f9c"
+  },
+  "py3-xlsxwriter": {
+   "version": "3.2.9-r1",
+   "repo": "community",
+   "license": "BSD-2-Clause",
+   "origin": "py3-xlsxwriter",
+   "url": "https://github.com/jmcnamara/XlsxWriter",
+   "sha256": "b0f12b86305fe6c8562cf88a180afbab9567d5cbf911944fe41f9d4e9524bdf4"
+  },
+  "py3-xlsxwriter-pyc": {
+   "version": "3.2.9-r1",
+   "repo": "community",
+   "license": "BSD-2-Clause",
+   "origin": "py3-xlsxwriter",
+   "url": "https://github.com/jmcnamara/XlsxWriter",
+   "sha256": "9f4b460cd670ee3613ba1f9c6535b98f5f6c21ec6c8f762de4e886d154ea18e5"
+  },
+  "py3-xmltodict": {
+   "version": "0.13.0-r6",
+   "repo": "community",
+   "license": "MIT",
+   "origin": "py3-xmltodict",
+   "url": "https://pypi.org/project/xmltodict/",
+   "sha256": "1c7b96b48fe6b2f2b3a21f675d4c174c464254b131299172dd4dc506604aec88"
+  },
+  "py3-xmltodict-pyc": {
+   "version": "0.13.0-r6",
+   "repo": "community",
+   "license": "MIT",
+   "origin": "py3-xmltodict",
+   "url": "https://pypi.org/project/xmltodict/",
+   "sha256": "a2ac5a90ffe29c9b781fc7ab3560d8ab525c4f8bfcebcc1c642cabe53cd9732f"
+  },
+  "py3-yaml": {
+   "version": "6.0.3-r2",
+   "repo": "main",
+   "license": "MIT",
+   "origin": "py3-yaml",
+   "url": "https://pyyaml.org/",
+   "sha256": "f3e63bd076934d9ea507cf99d7057977d6433a96b54fe8a7e5da9fb255902fdb"
+  },
+  "py3-yaml-pyc": {
+   "version": "6.0.3-r2",
+   "repo": "main",
+   "license": "MIT",
+   "origin": "py3-yaml",
+   "url": "https://pyyaml.org/",
+   "sha256": "1eb9c020b373f443b3aac2f2a4acf7a56c39287cff8cfee1e360f170d5700899"
+  },
+  "pyc": {
+   "version": "3.14.10-r2",
+   "repo": "main",
+   "license": "PSF-2.0",
+   "origin": "python3",
+   "url": "https://www.python.org/",
+   "sha256": "5c47c16789e3616d20dccca602780c8a46040cb1e8baa9482360022576460f0d"
+  },
+  "python3": {
+   "version": "3.14.10-r2",
+   "repo": "main",
+   "license": "PSF-2.0",
+   "origin": "python3",
+   "url": "https://www.python.org/",
+   "sha256": "5b3b31cb75a51d0b4956d128f3d737be654740590c0262c4fbd6aae2dfb2afb4"
+  },
+  "python3-pyc": {
+   "version": "3.14.10-r2",
+   "repo": "main",
+   "license": "PSF-2.0",
+   "origin": "python3",
+   "url": "https://www.python.org/",
+   "sha256": "80fcdbdacd8e4698481dddb0aa8f94b4bb11be489a0f7f9764cab5c31f0b9015"
+  },
+  "python3-pycache-pyc0": {
+   "version": "3.14.10-r2",
+   "repo": "main",
+   "license": "PSF-2.0",
+   "origin": "python3",
+   "url": "https://www.python.org/",
+   "sha256": "6c9c1ec8d5be14c19e333a33a09839fc397a814822868661e886eaa5d94398de"
+  },
+  "qhull": {
+   "version": "2020.2-r3",
+   "repo": "community",
+   "license": "custom",
+   "origin": "qhull",
+   "url": "https://www.qhull.org/",
+   "sha256": "b309a7551471b01e745d2ca86c15524b93020abfbb064c4d031786d5c671799f"
+  },
+  "readline": {
+   "version": "8.3.3-r1",
+   "repo": "main",
+   "license": "GPL-3.0-or-later",
+   "origin": "readline",
+   "url": "https://tiswww.cwru.edu/php/chet/readline/rltop.html",
+   "sha256": "9f0ae0923c02b0d6aba62e9173542b65396ba3f0efefcbf087ea32f1120e7b34"
+  },
+  "sqlite": {
+   "version": "3.53.4-r0",
+   "repo": "main",
+   "license": "blessing",
+   "origin": "sqlite",
+   "url": "https://www.sqlite.org/",
+   "sha256": "753f39e446fa0208a58323147e568326c8426454dc4f7ccc4b375d7e6dd19b3b"
+  },
+  "sqlite-libs": {
+   "version": "3.53.4-r0",
+   "repo": "main",
+   "license": "blessing",
+   "origin": "sqlite",
+   "url": "https://www.sqlite.org/",
+   "sha256": "b39d8d73c1208838a436f2d481ba605b52a095f8d6ff781556eafc81cd1a13e9"
+  },
+  "tcc": {
+   "version": "0.9.27_git20250619-r1",
+   "repo": "community",
+   "license": "LGPL-2.1-or-later",
+   "origin": "tcc",
+   "url": "https://repo.or.cz/w/tinycc.git",
+   "sha256": "5329d1702d2a7ff39efdab46b915308d1479a37595619a9002ec4b3e35eba209"
+  },
+  "tcc-dev": {
+   "version": "0.9.27_git20250619-r1",
+   "repo": "community",
+   "license": "LGPL-2.1-or-later",
+   "origin": "tcc",
+   "url": "https://repo.or.cz/w/tinycc.git",
+   "sha256": "c68f967def600a0e877ca8941354b987a67ad17695e6b962f64847dd8069fe37"
+  },
+  "tcc-libs": {
+   "version": "0.9.27_git20250619-r1",
+   "repo": "community",
+   "license": "LGPL-2.1-or-later",
+   "origin": "tcc",
+   "url": "https://repo.or.cz/w/tinycc.git",
+   "sha256": "b46e95d8dc6e643b836ea3809d964f9c0628adc621602c29d94207d99a9e1e7c"
+  },
+  "tcc-libs-static": {
+   "version": "0.9.27_git20250619-r1",
+   "repo": "community",
+   "license": "LGPL-2.1-or-later",
+   "origin": "tcc",
+   "url": "https://repo.or.cz/w/tinycc.git",
+   "sha256": "50e4866cb072e898643e178d78b974fc6e04e88f45f18ebfdc3bb2f11ca86c2a"
+  },
+  "tiff": {
+   "version": "4.7.2-r0",
+   "repo": "main",
+   "license": "libtiff",
+   "origin": "tiff",
+   "url": "https://gitlab.com/libtiff/libtiff",
+   "sha256": "606643bc7b0741bc14e325c64640834aa210c74240b4c7595fe8d1d23e77ee5f"
+  },
+  "tree": {
+   "version": "2.3.2-r0",
+   "repo": "main",
+   "license": "GPL-2.0-or-later",
+   "origin": "tree",
+   "url": "https://oldmanprogrammer.net/source.php?dir=projects/tree",
+   "sha256": "c418246d31557331f188b8bb01201323ad08d4466dbd8636ceba07c701f2776d"
+  },
+  "xz-libs": {
+   "version": "5.8.4-r0",
+   "repo": "main",
+   "license": "GPL-2.0-or-later AND 0BSD AND Public-Domain AND LGPL-2.1-or-later",
+   "origin": "xz",
+   "url": "https://tukaani.org/xz/",
+   "sha256": "9be375832e747afe14f98e400e8b55d8f6fde25e41663090c81600628daab093"
+  },
+  "yaml": {
+   "version": "0.2.5-r2",
+   "repo": "main",
+   "license": "MIT",
+   "origin": "yaml",
+   "url": "https://pyyaml.org/wiki/LibYAML",
+   "sha256": "fb6587c62fbd339d934ca9feb387aa9b3b2003710a1081d8287a4ec49a3d658f"
+  },
+  "zlib": {
+   "version": "1.4-r0",
+   "repo": "main",
+   "license": "Zlib",
+   "origin": "zlib",
+   "url": "https://zlib.net/",
+   "sha256": "d3e30d012a3445222b0b4a28f1d4d97ce67387f8b48561921111696da174f0de"
+  },
+  "zstd-libs": {
+   "version": "1.6.0-r1",
+   "repo": "main",
+   "license": "BSD-3-Clause OR GPL-2.0-or-later",
+   "origin": "zstd",
+   "url": "https://facebook.github.io/zstd/",
+   "sha256": "923a9b5fffbc8272ce65b67fa7f768a9e3ea55c395b36030dc11635f29645eae"
+  }
+ }
+}

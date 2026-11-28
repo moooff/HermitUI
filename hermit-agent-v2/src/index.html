@@ -1,0 +1,303 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <!-- Content-Security-Policy (DESIGN.md §5). The agent's code runs as Linux programs in
+         the worker's kernel and can't reach any JavaScript, so this policy guards the page,
+         not the agent: script-src lists no remote host in the built file (build.py swaps in
+         a strict policy), and 'wasm-unsafe-eval' lets the kernel's JIT compile guest code.
+         connect-src stays open: the LLM endpoint is user-configured at runtime. -->
+    <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' file: 'unsafe-inline' 'wasm-unsafe-eval' blob: https://cdn.jsdelivr.net https://cdnjs.cloudflare.com; style-src 'self' file: 'unsafe-inline' https://cdnjs.cloudflare.com https://cdn.jsdelivr.net https://fonts.googleapis.com; font-src data: https://fonts.gstatic.com; img-src 'self' file: blob: data:; connect-src * blob: data:; worker-src blob:; base-uri 'none'; form-action 'none'">
+    <title>HermitUI Agent v2</title>
+    <meta name="description" content="A supervised agent with a real Linux system (kernel compiled to WebAssembly) inside your browser tab.">
+    <link rel="icon" href="favicon.svg">
+    <!-- Same pinned libraries (and SRI hashes) as HermitUI's src/index.html. -->
+    <script src="https://cdn.jsdelivr.net/npm/marked@18.0.6/lib/marked.umd.js" integrity="sha384-uGn1eBC40GtuBgao0epc/cz9O4Lo8/flg/10SW+69UjLI5nP31iT4UPc65Xz10Le" crossorigin="anonymous"></script>
+    <script src="https://cdn.jsdelivr.net/npm/dompurify@3.4.12/dist/purify.min.js" integrity="sha384-piCcpDdJ7qVeK4Tv8Z6Hpcr3ZBIgP16TxQTPVfsLFdZ5uDgwc3Y8Ho7oUnqf12qu" crossorigin="anonymous"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.11.1/styles/github.min.css" integrity="sha384-eFTL69TLRZTkNfYZOLM+G04821K1qZao/4QLJbet1pP4tcF+fdXq/9CdqAbWRl/L" crossorigin="anonymous">
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.11.1/highlight.min.js" integrity="sha384-RH2xi4eIQ/gjtbs9fUXM68sLSi99C7ZWBRX1vDrVv6GQXRibxXLbwO2NGZB74MbU" crossorigin="anonymous"></script>
+    <!-- The terminal (v2): xterm.js and its fit addon, MIT. -->
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@xterm/xterm@6.0.0/css/xterm.css" integrity="sha384-n2n7twoohnW+d3myBKaUgl7DSiwidw6MkQy9oesGzkPpMjejKRR3XlnD+5yCdtBD" crossorigin="anonymous">
+    <script src="https://cdn.jsdelivr.net/npm/@xterm/xterm@6.0.0/lib/xterm.js" integrity="sha384-f/1U6Z9wM4D71a5eRXEZnyOTMOvjqxr2XLwh+Go1OvIl3L3tOcvUrzudnhbECwl4" crossorigin="anonymous"></script>
+    <script src="https://cdn.jsdelivr.net/npm/@xterm/addon-fit@0.11.0/lib/addon-fit.js" integrity="sha384-txoiwu4RR2GD3qySbaj+BbzibkLbSJRcfqGYMu6z1EqHil4A2dyBiBW5dlacG6OR" crossorigin="anonymous"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <!-- Debug console: drops down from the top; toggled by the 🐛 header button. -->
+    <div id="debugConsole" aria-hidden="true">
+        <div class="dc-header">
+            <span class="dc-title">🐛 Debug console</span>
+            <label class="dc-filter">Show
+                <select id="debugFilter" title="Which events to show">
+                    <option value="tools" selected>Tool calls</option>
+                    <option value="model">Tool calls + model requests</option>
+                    <option value="all">Everything</option>
+                </select>
+            </label>
+            <span class="dc-spacer"></span>
+            <button type="button" id="debugClear" class="dc-btn">Clear</button>
+            <button type="button" id="debugClose" class="dc-btn" title="Close" aria-label="Close the debug console">✕</button>
+        </div>
+        <div id="debugLog" class="dc-log" role="log" aria-label="Debug log"></div>
+    </div>
+    <header class="app-header">
+        <div class="brand">
+            <h1>HermitUI Agent <span class="v2-badge" title="v2: a Linux kernel compiled to WebAssembly runs the agent's code in this tab">v2</span> <span class="version-badge" id="versionBadge">v0.1.0</span></h1>
+            <button type="button" class="linux-badge" id="linuxBadge" title="Linux in this tab: kernel, Python, programs and the boot log">🐧 Linux in this tab</button>
+            <span class="model-badge" id="modelBadge">🤖 model</span>
+            <span class="local-badge" id="localBadge" hidden>🏠 local</span>
+            <span class="protocol-badge" id="protocolBadge">🔧 auto</span>
+        </div>
+        <div class="header-actions">
+            <button type="button" class="header-btn" id="newSessionBtn" title="New session">➕ New</button>
+            <button type="button" class="header-btn" id="importBtn" title="Import a session (.zip); a plain zip goes into the workspace">📂 Import</button>
+            <button type="button" class="header-btn" id="exportBtn" title="Export the session or the workspace">💾 Export<span class="unsaved-dot" id="unsavedDot" hidden aria-hidden="true"></span></button>
+            <button type="button" class="header-btn" id="terminalBtn" title="Open a shell on the Linux system in this tab (Ctrl+`)" aria-pressed="false">⌨️ Terminal</button>
+            <button type="button" class="header-btn icon-only" id="debugBtn" title="Debug console: tool calls and model requests" aria-label="Toggle the debug console" aria-pressed="false">🐛</button>
+            <button type="button" class="header-btn icon-only" id="themeBtn" title="Toggle dark mode" aria-label="Toggle dark mode">🌓</button>
+            <button type="button" class="header-btn icon-only" id="settingsBtn" title="Settings" aria-label="Settings">⚙️</button>
+            <input type="file" id="importInput" accept=".zip,application/zip" hidden>
+        </div>
+    </header>
+    <div class="cloud-warning" id="cloudWarning" hidden></div>
+    <!-- Shown while Settings → Network re-runs is on (DESIGN §10). -->
+    <div class="network-warning" id="networkWarning" role="alert" hidden>
+        <span>🌐 <b>Network not forbidden.</b> A held step that tried to reach PyPI (pip) can be re-run with network access to pypi.org and files.pythonhosted.org, the only hosts the Linux system can reach; such a run could put data from your files into its requests to them. This tab's connections are not locked to the endpoint either. Turn it off in Settings.</span>
+    </div>
+    <!-- Shown while the endpoint is an IPv6 address, which the connection lock can't express (DESIGN §10). -->
+    <div class="network-warning" id="lockWarning" role="alert" hidden>
+        <span>🔓 <b>Connections not locked.</b> The endpoint is an IPv6 address, which the browser's connection lock can't be written for, so this tab is not limited to the endpoint. Use the server's host name or IPv4 address in Settings (for a local server, <code>http://localhost:&lt;port&gt;/v1</code>).</span>
+    </div>
+    <div class="status-bar" role="status">
+        <span class="stat" id="statState">ready</span>
+        <span class="stat" id="statStep">Step 0</span>
+        <span class="stat" id="statTime">⏱ 0s</span>
+        <span class="stat" id="statTokens">🔢 0 tokens</span>
+        <span class="stat stat-context" id="statContext" hidden><span id="statContextText">📏 context</span><span class="ctx-meter" aria-hidden="true"><span class="ctx-fill" id="statContextFill"></span><span class="ctx-mark" id="statContextMark"></span></span></span>
+        <span class="stat" id="statInterp" role="button" tabindex="0">🐧 not started</span>
+        <span class="stat" id="statMemory">🗂️ 0 checkpoints</span>
+        <button type="button" class="stat stat-unsaved" id="statUnsaved" hidden title="This session lives only in this tab. Export it to keep it.">⚠️ not exported</button>
+    </div>
+
+    <main class="layout">
+        <section class="timeline-pane">
+            <details class="plan-panel" id="planPanel" open hidden></details>
+            <div class="timeline" id="timeline" aria-live="polite"></div>
+            <form class="composer" id="composer">
+                <div class="input-shell">
+                    <textarea id="taskInput" rows="2" placeholder="Describe a task…" aria-label="Task or message for the agent"></textarea>
+                    <div class="composer-toolbar">
+                        <label class="toolbar-field" title="How much the agent may do without asking you">
+                            <span>Supervision</span>
+                            <select id="autonomySelect">
+                                <option value="approve">Approve each step</option>
+                                <option value="plan">Plan first</option>
+                                <option value="risk">Risk-based</option>
+                                <option value="autopilot">Autopilot</option>
+                            </select>
+                        </label>
+                        <label class="toolbar-field" title="Reasoning effort for models that support it">
+                            <span>Reasoning</span>
+                            <select id="effortSelect">
+                                <option value="default">Model default</option>
+                                <option value="off">Off</option>
+                                <option value="low">Low</option>
+                                <option value="medium">Medium</option>
+                                <option value="high">High</option>
+                            </select>
+                        </label>
+                        <div class="composer-actions">
+                            <button type="button" class="action-btn" id="killBtn" title="Restart Linux now (the workspace survives; variables and pip installs don't)">☠️ Kill</button>
+                            <button type="button" class="action-btn" id="compactBtn" hidden title="Summarise the older steps for the model now, keeping the last few in full. The timeline keeps everything, and rewinding to an earlier step restores the full history.">🗜️ Compact</button>
+                            <button type="button" class="action-btn" id="stopBtn" hidden title="Stop after the running step">⏹ Stop</button>
+                            <button type="button" class="action-btn" id="continueBtn" hidden title="Resume the agent">⏯ Continue</button>
+                            <button type="submit" class="action-btn primary" id="sendBtn">▶ Start</button>
+                        </div>
+                    </div>
+                </div>
+            </form>
+        </section>
+
+        <aside class="workspace-pane" id="workspacePane" aria-label="Workspace">
+            <div class="ws-header">
+                <h2>Workspace</h2>
+                <span class="hint" id="wsSummary"></span>
+            </div>
+            <div class="ws-actions">
+                <button type="button" class="small-btn" id="wsUploadBtn" title="Add files">📎 Files</button>
+                <button type="button" class="small-btn" id="wsFolderBtn" title="Add a folder">📁 Folder</button>
+                <button type="button" class="small-btn" id="wsImportZipBtn" title="Import files from a workspace zip, or the workspace of an exported session">📦 Import zip</button>
+                <button type="button" class="small-btn" id="wsDownloadBtn" title="Download the workspace as a zip">⬇️ Zip</button>
+                <input type="file" id="wsFileInput" multiple hidden>
+                <input type="file" id="wsFolderInput" webkitdirectory multiple hidden>
+                <input type="file" id="wsZipInput" accept=".zip,application/zip" hidden>
+            </div>
+            <div class="ws-tree" id="wsTree"></div>
+        </aside>
+    </main>
+
+    <!-- Settings -->
+    <div class="modal-overlay" id="settingsModal" role="dialog" aria-modal="true" aria-labelledby="settingsTitle">
+        <div class="modal">
+            <h3 id="settingsTitle">Settings</h3>
+            <p class="hint">Held in memory only. Nothing is saved when you close the tab.</p>
+            <!-- @wllama:start -->
+            <label for="settingBackend">Model runs</label>
+            <select id="settingBackend" title="Where the model runs: an OpenAI-compatible endpoint, or a GGUF file loaded into this tab (wllama)">
+                <option value="api">On an endpoint (OpenAI-compatible API)</option>
+                <option value="wllama">In this tab (a GGUF file, wllama)</option>
+            </select>
+            <div id="wllamaSettingsGroup" class="wllama-group" hidden>
+                <p class="hint">The model runs in this tab, next to Linux: nothing leaves the tab, and once a task starts the tab can't connect anywhere. Pick a .gguf file, or download one into memory (never into browser storage). An instruct model with a chat template that knows tools works best (Qwen3 4B or larger, Gemma 4).</p>
+                <p class="hint wllama-caps" id="wllamaCaps" hidden></p>
+                <div class="modal-row">
+                    <button type="button" class="small-btn" id="wllamaFileBtn">📄 Pick a .gguf file</button>
+                    <input type="file" id="wllamaFileInput" accept=".gguf" hidden>
+                </div>
+                <label for="wllamaUrl">or download from a URL</label>
+                <div class="modal-row">
+                    <input type="text" id="wllamaUrl" placeholder="hf:Qwen/Qwen3-4B-GGUF/Qwen3-4B-Q4_K_M.gguf or https://…/model.gguf" autocomplete="off" spellcheck="false">
+                    <button type="button" class="small-btn" id="wllamaUrlBtn">⬇️ Load</button>
+                </div>
+                <div class="modal-grid">
+                    <div>
+                        <label for="wllamaCtx">Context (tokens)</label>
+                        <input type="number" id="wllamaCtx" min="1024" max="262144" step="1024" title="The KV cache grows with it. If it doesn't fit, the load retries with half, down to 4096. Takes effect at the next load.">
+                    </div>
+                    <div>
+                        <label class="check-row wllama-gpu" title="Offload the model to the GPU with WebGPU. Without it the model runs on one CPU thread."><input type="checkbox" id="wllamaGpu"> WebGPU</label>
+                    </div>
+                </div>
+                <div class="wllama-progress" id="wllamaProgress" hidden><span></span></div>
+                <p class="hint wllama-status" id="wllamaStatus" role="status">No model loaded.</p>
+            </div>
+            <div id="apiSettingsGroup">
+            <!-- @wllama:end -->
+            <label for="settingUrl">API Base URL</label>
+            <input type="text" id="settingUrl" placeholder="http://localhost:9931/v1" autocomplete="off" spellcheck="false">
+            <label for="settingModelInput">Model</label>
+            <input type="text" id="settingModelInput" placeholder="model name (blank: the server's default)" autocomplete="off" spellcheck="false">
+            <select id="settingModelSelect" hidden></select>
+            <label for="settingApiKey">API Key</label>
+            <input type="password" id="settingApiKey" placeholder="optional" autocomplete="off">
+            <div class="modal-row">
+                <button type="button" class="small-btn" id="testConnectionBtn">🔌 Test Connection</button>
+                <span class="hint" id="reasoningStatus"></span>
+            </div>
+            <!-- @wllama:start -->
+            </div>
+            <!-- @wllama:end -->
+            <label for="settingToolMode">Actions</label>
+            <select id="settingToolMode" title="How the agent acts. Native tool calls use the endpoint's OpenAI tools support; code blocks and tags work with any chat model.">
+                <option value="auto">Auto — native tool calls when the endpoint reports support</option>
+                <option value="native">Native tool calls (OpenAI tools)</option>
+                <option value="text">Code blocks and tags (any model)</option>
+            </select>
+            <label class="check-row" title="Off: the Linux system has no network, and a step that tries is not held for it. On: a step that tried to reach PyPI is held and offers &quot;Allow network &amp; re-run&quot;, so pip install can work."><input type="checkbox" id="settingNetworkRerun"> Allow network re-runs for pip (less safe)</label>
+            <p class="hint">Off by default and only for this tab. On, a held step that tried to reach PyPI can be re-run with access to pypi.org and files.pythonhosted.org, the only hosts the Linux system can ever reach. Data from your files could travel in those requests.</p>
+            <label for="settingInstructions">Custom instructions</label>
+            <textarea id="settingInstructions" rows="3" placeholder="Appended to the agent's system prompt, e.g. &quot;Prefer pandas. Write a short report.md at the end.&quot;"></textarea>
+            <div class="modal-grid">
+                <div>
+                    <label for="settingStepLimit">Step limit</label>
+                    <input type="number" id="settingStepLimit" min="1" max="500">
+                </div>
+                <div>
+                    <label for="settingTimeout">Step timeout (s)</label>
+                    <input type="number" id="settingTimeout" min="1" max="3600">
+                </div>
+                <div>
+                    <label for="settingMaxTokens">Max tokens / reply</label>
+                    <input type="number" id="settingMaxTokens" min="0" title="0 = don't send a limit">
+                </div>
+                <div>
+                    <label for="settingAutoCompact">Auto-compact at (%)</label>
+                    <input type="number" id="settingAutoCompact" min="0" max="95" title="When the history reaches this share of the context, or leaves less room than Max tokens / reply (at most half the context), older steps are summarised and the last 4 kept in full. 0 = off. Also compacts when the server rejects a prompt as too long, or a reply runs out of context.">
+                </div>
+                <div>
+                    <label for="settingContextSize">Context size (tokens)</label>
+                    <input type="number" id="settingContextSize" min="0" title="0 = use the size the server reports (llama.cpp /props, vLLM and LM Studio model lists, Ollama num_ctx). Test Connection shows what was found. Set it for servers that don't report one, such as most cloud APIs.">
+                </div>
+            </div>
+            <p class="hint">HermitUI Agent is free software under the GNU AGPL v3. <a href="#" id="licensesLink">Third-party licenses</a> of the software inside this file.</p>
+            <div class="modal-actions">
+                <button type="button" class="cancel-btn" id="settingCancel">Cancel</button>
+                <button type="button" class="primary" id="settingSave">Save</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- File viewer -->
+    <div class="modal-overlay" id="viewerModal" role="dialog" aria-modal="true" aria-labelledby="viewerTitle">
+        <div class="modal modal-wide">
+            <h3 id="viewerTitle">file</h3>
+            <p class="hint" id="viewerMeta"></p>
+            <div class="viewer-tabs" id="viewerTabs" role="tablist" aria-label="Which view" hidden></div>
+            <div class="viewer-body" id="viewerBody"></div>
+            <div class="modal-actions">
+                <button type="button" class="cancel-btn" id="viewerDownload">⬇️ Download</button>
+                <button type="button" class="primary" id="viewerClose">Close</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Export -->
+    <div class="modal-overlay" id="exportModal" role="dialog" aria-modal="true" aria-labelledby="exportTitle">
+        <div class="modal">
+            <h3 id="exportTitle">Export</h3>
+            <p>A <b>session</b> export is one .zip with the task, every step, the model history and the workspace files, which you can import again later. The API key is never included.</p>
+            <label class="check-row"><input type="checkbox" id="exportCheckpoints" checked> Include checkpoints (lets you rewind after importing; larger file)</label>
+            <div class="modal-actions">
+                <button type="button" class="cancel-btn" id="exportCancel">Cancel</button>
+                <button type="button" class="cancel-btn" id="exportWorkspaceBtn">Workspace only</button>
+                <button type="button" class="primary" id="exportSessionBtn">Export session</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Confirm -->
+    <div class="modal-overlay" id="confirmModal" role="alertdialog" aria-modal="true" aria-labelledby="confirmText">
+        <div class="modal">
+            <p id="confirmText"></p>
+            <input type="text" id="confirmInput" maxlength="300" hidden aria-labelledby="confirmText">
+            <div class="modal-actions">
+                <button type="button" class="cancel-btn" id="confirmCancel">Cancel</button>
+                <button type="button" class="cancel-btn" id="confirmAlt" hidden></button>
+                <button type="button" class="primary" id="confirmOk">OK</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- The terminal drawer (v2): bash on a pty in the same Linux the agent uses. -->
+    <section class="terminal-drawer" id="terminalDrawer" aria-label="Terminal" hidden>
+        <div class="terminal-bar">
+            <span class="terminal-title">⌨️ <b>bash</b> <span id="terminalSub">on Linux in this tab · /workspace</span></span>
+            <span class="terminal-note">Files you change here count as yours.</span>
+            <span class="dc-spacer"></span>
+            <button type="button" class="dc-btn" id="terminalNew" title="Close this shell and start a new one">New shell</button>
+            <button type="button" class="dc-btn" id="terminalClose" title="Hide the terminal (the shell keeps running)" aria-label="Hide the terminal">✕</button>
+        </div>
+        <div class="terminal-host" id="terminalHost"></div>
+    </section>
+
+    <!-- Linux in this tab: what booted, and the kernel's console. -->
+    <div class="modal-overlay" id="linuxModal" role="dialog" aria-modal="true" aria-labelledby="linuxTitle">
+        <div class="modal modal-wide">
+            <h3 id="linuxTitle">🐧 Linux in this tab</h3>
+            <div id="linuxBody" class="linux-body"></div>
+            <div class="modal-actions">
+                <button type="button" class="primary" id="linuxClose">Close</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- @wllama:start -->
+    <!-- @wllama:inline-engine -->
+    <!-- @wllama:end -->
+    <!-- @linux:inline -->
+    <script src="worker.js"></script>
+    <script src="script.js"></script>
+</body>
+</html>

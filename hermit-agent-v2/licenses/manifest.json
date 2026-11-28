@@ -1,0 +1,39 @@
+{
+ "core": [
+  {
+   "name": "marked 18.0.6",
+   "license": "MIT",
+   "files": [
+    "marked-18.0.6.txt"
+   ]
+  },
+  {
+   "name": "DOMPurify 3.4.12",
+   "license": "MPL-2.0 OR Apache-2.0",
+   "files": [
+    "dompurify-3.4.12.txt"
+   ]
+  },
+  {
+   "name": "highlight.js 11.11.1",
+   "license": "BSD-3-Clause",
+   "files": [
+    "highlightjs-11.11.1.txt"
+   ]
+  },
+  {
+   "name": "Inter typeface",
+   "license": "OFL-1.1",
+   "files": [
+    "inter-4.1.txt"
+   ]
+  },
+  {
+   "name": "xterm.js 6.0.0 and @xterm/addon-fit 0.11.0",
+   "license": "MIT",
+   "files": [
+    "xterm-6.0.0.txt"
+   ]
+  }
+ ]
+}
