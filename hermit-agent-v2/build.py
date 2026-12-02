@@ -58,14 +58,14 @@ REFRESH = "--refresh" in sys.argv
 UPDATE_LOCK = "--update-lock" in sys.argv
 ONLY = sys.argv[sys.argv.index("--only") + 1] if "--only" in sys.argv else None
 
-# ---- unkernel: the version tabc 1.0.0 pins (nix/unkernel.nix). Bump on purpose, then
+# ---- unkernel: the npm release this app was last tested with. Bump on purpose, then
 # rerun tests/e2e_v2.py and compare its timings with the README's.
-UNKERNEL = "0.2.0-261125-cec0a49"
+UNKERNEL = "0.3.0-261130-3ef745b"
 UNKERNEL_NPM = f"https://registry.npmjs.org/unkernel/-/unkernel-{UNKERNEL}.tgz"
-UNKERNEL_INTEGRITY = "sha512-fnQeEOoD4RbFVOLpGMIJohe3Ip7g7+OGDA+ffDgSH+Nnyfs/XNWyRDd8JrsjBhjYGZjhRJt3QCBvuvjVtzYBTQ=="
+UNKERNEL_INTEGRITY = "sha512-ukgZqrvkXCq6Z1vEx1c6lbxme8D87pvbTHEXZ9eAPqklg2GkoA6joi2IBydoV/2Z4MgYwPIJV8uOQY3FwDLIPA=="
 ALPINE_IMAGE = f"https://github.com/pithings/unkernel/releases/download/v{UNKERNEL}/alpine.erofs"
-ALPINE_IMAGE_SHA256 = "157970a4f9b9a1edd89efea3fbe30a2c659e7c9c4c3b9edb3eacc7d725d7d8bb"
-UNKERNEL_SOURCE = "https://github.com/pithings/unkernel/tree/cec0a49"
+ALPINE_IMAGE_SHA256 = "b7f5c84d35dbcb999a8b59e57928fc3411e5f153d7cbf8422dd8efee60da15af"
+UNKERNEL_SOURCE = "https://github.com/pithings/unkernel/tree/3ef745b"
 
 # ---- wllama (llama.cpp compiled to WebAssembly) for the in-tab model build (DESIGN.md
 # §11). The version lives in src/script.js (WLLAMA_CDN_BASE, used by the unbuilt source);
@@ -252,7 +252,7 @@ def classic_sdk(core, web):
         if re.search(r"^\s*(import\s*[{*\"']|export\s*[{*]|export\s+(default|const|let|var|function|class)\b)", body, re.M):
             fail(f"unkernel {name}: module syntax left after conversion")
         if re.search(r"\bimport\s*\(", body):
-            print(f"  -> note: unkernel {name} has a dynamic import() (0.2.0: only the GL path, which this app doesn't use)")
+            print(f"  -> note: unkernel {name} has a dynamic import() (0.3.0: the GL path and Tailscale, which this app doesn't use)")
     meta = '"https://unkernel.invalid/"'
     core_body = core_body.replace("import.meta.url", meta)
     web_body = web_body.replace("import.meta.url", meta)

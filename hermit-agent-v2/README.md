@@ -2,7 +2,7 @@
 
 A supervised AI agent with a real Linux system inside your browser tab. The agent writes Python and shell commands; a Linux kernel compiled to WebAssembly runs them, with Alpine Linux programs, Python 3.14, bash, git, sqlite3 and a C compiler. You approve what changes your files. Nothing is installed on your computer, nothing is uploaded except the requests to the model endpoint you choose, and nothing is kept when you close the tab.
 
-Status: v0.1.2, a prototype (2026-11-28). It is the sibling of [HermitUI Agent](../hermit-agent/README.md) (v1), which runs Python with Pyodide and remains the stable one.
+Status: v0.1.3, a prototype (2026-12-02). It is the sibling of [HermitUI Agent](../hermit-agent/README.md) (v1), which runs Python with Pyodide and remains the stable one.
 
 ![A real model (Qwen3-8B) writes a prime sieve in C, compiles it with tcc and times it, all inside the tab](site/demo-tcc.webp)
 
@@ -28,7 +28,7 @@ Status: v0.1.2, a prototype (2026-11-28). It is the sibling of [HermitUI Agent](
 4. Add files to the workspace if the task needs them, describe the task and press Start, or pick one of the demo tasks on the start page.
 5. Open the Terminal to look around yourself: `ls`, `git log`, `python3`, `tcc -run file.c`. A ▶ next to a `.sh`, `.py` or `.c` file in the workspace runs it there, and a finished shell step's ⌨️ Open in terminal puts the agent's command at your prompt.
 
-For pandas, numpy, matplotlib and seaborn use `dist/hermit-agent-v2-sci.html` (95 MB), a release download that is not in the repository. Its first step that imports pandas and matplotlib takes about 15 seconds.
+For pandas, numpy, matplotlib and seaborn use `dist/hermit-agent-v2-sci.html` (96 MB), a release download that is not in the repository. Its first step that imports pandas and matplotlib takes about 15 seconds.
 
 ### The model in the tab too
 
@@ -56,7 +56,7 @@ For pandas, numpy, matplotlib and seaborn use `dist/hermit-agent-v2-sci.html` (9
 
 ## How it works
 
-The page starts a worker that inflates three images embedded in the file: the kernel ([unkernel](https://github.com/pithings/unkernel) 0.2.0, Linux 7.3), unkernel's Alpine Linux base, and a layer with Python and the tools, which a setup step lays over the base. `/workspace` is a file system in the worker's memory that the guest mounts; the app reads what each step changed from there, outside the guest, and holds risky changes for your approval as v1 does. One long-lived Python process runs the agent's steps. [DESIGN.md](DESIGN.md) has the details, and [`../reports/hermit-agent-v2-unkernel.md`](../reports/hermit-agent-v2-unkernel.md) the feasibility study it grew from.
+The page starts a worker that inflates three images embedded in the file: the kernel ([unkernel](https://github.com/pithings/unkernel) 0.3.0, Linux 7.3), unkernel's Alpine Linux base, and a layer with Python and the tools, which a setup step lays over the base. `/workspace` is a file system in the worker's memory that the guest mounts; the app reads what each step changed from there, outside the guest, and holds risky changes for your approval as v1 does. One long-lived Python process runs the agent's steps. [DESIGN.md](DESIGN.md) has the details, and [`../reports/hermit-agent-v2-unkernel.md`](../reports/hermit-agent-v2-unkernel.md) the feasibility study it grew from.
 
 ## Build and test
 
