@@ -8,11 +8,26 @@ The question was whether a local model can do realistic Java work in this sandbo
 
 The model comparison for the last runs (Qwen4-35B-A3B against Qwen3.8-27B, with the exact prompts) is in [../qwen4-35b-a3b-agent-tests.md](../qwen4-35b-a3b-agent-tests.md).
 
+## Try it
+
+The built Java agent is here, zipped and split in two because GitHub refuses files over 100 MB: `hermit-agent-v2-java.zip.001` and `.002` (62 MB each). It is the exact build of the Qwen4 runs.
+
+1. Download both parts and join them:
+   - Windows (cmd): `copy /b hermit-agent-v2-java.zip.001 + hermit-agent-v2-java.zip.002 hermit-agent-v2-java.zip`
+   - Linux or macOS: `cat hermit-agent-v2-java.zip.00? > hermit-agent-v2-java.zip`
+   - 7-Zip opens `hermit-agent-v2-java.zip.001` directly.
+2. Unzip it and open `hermit-agent-v2-java.html` (166 MB) from the file in Chrome or Edge. Firefox doesn't work yet. Linux in the tab starts in a few seconds.
+3. Settings: your endpoint (OpenAI-compatible, for example a llama.cpp server), Step limit 150, Step timeout 300 s, Reasoning High. Max tokens per reply is already 16384. Autopilot if you don't want to approve each step.
+
+The agent has no network: no Maven or Gradle, only the JDK and the jars listed below. javac takes about 15 s in the emulated CPU, so a build with tests takes minutes. The Preview button in the header shows a server running in the agent's Linux (enter its port). [../qwen4-35b-a3b/java-tracker-task.txt](../qwen4-35b-a3b/java-tracker-task.txt) is a task that worked well, as a template.
+
+SHA-256 of the joined zip: `d5f6247fb56d7f9a4867139c63cc102bcab1c963d6bca0c2db35f1bcefff4cea`; of the HTML: `b5f9361e229f6afa3d9bf7b14763c8d19fb5a6694fe4e64af8a20134e54cfede`.
+
 ## What the Java build adds
 
 [java-build.patch](java-build.patch) applies to hermit-agent-v2 as of this commit (from the repo root: `git apply --directory=hermit-agent-v2 reports/hermit-agent-v2-java-spike/java-build.patch`). It changes:
 
-- **build.py**: a `java` build set (core plus OpenJDK 21 without jmods and X11, real curl, quickjs-ng), extra files in the layer (sqlite-jdbc 3.54.1.0, the JUnit console launcher 6.1.3, Vue 3.5.47, acorn and globals for webcheck), zstd level 3 for quick lab builds, and a single output `dist/hermit-agent-v2-java.html` (about 139 MB, so never committed). The page CSP gains `'unsafe-eval'`, which the Preview iframe needs.
+- **build.py**: a `java` build set (core plus OpenJDK 21 without jmods and X11, real curl, quickjs-ng), extra files in the layer (sqlite-jdbc 3.54.1.0, the JUnit console launcher 6.1.3, Vue 3.5.47, acorn and globals for webcheck), zstd level 3 for quick lab builds, and a single output `dist/hermit-agent-v2-java.html` (166 MB; committed only as the split zip above). The page CSP gains `'unsafe-eval'`, which the Preview iframe needs.
 - **worker.js**: setup links `java`, `javac` and the other JDK tools (Alpine does this in an install script the build never runs) and removes the base image's fake curl. An `http` operation reaches a server on the guest's 127.0.0.1 through unkernel's `vm.fetch` (vsock, no network), and a vsock listener on port 5151 serves `check-page`.
 - **preview.js** (new), index.html, style.css: a Preview pane that shows the app running in Linux in a sandboxed iframe, and the browser side of `check-page`.
 - **layer-extra/** (new): `webcheck` (a syntax and undefined-name checker for .html and .js files, on quickjs-ng and acorn, 0.4 MiB) and `check-page` (loads a page from the guest's server in the browser around the tab, runs `--click`, `--fill`, `--select` actions, prints the page text, console errors and the requests made).
