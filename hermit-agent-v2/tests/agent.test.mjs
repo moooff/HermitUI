@@ -211,6 +211,8 @@ section("12. Phantom files — code that 'saves' via a comment, answers naming m
     check("nothing missing when both exist", X.missingMentionedFiles(answer, ["sample.csv", "csv_reader.py"]).length === 0);
     check("bold names count too", JSON.stringify(X.missingMentionedFiles("Saved **report.md**.", [])) === '["report.md"]');
     check("/workspace/ prefix and trailing punctuation", X.missingMentionedFiles("See `/workspace/out/plot.png`.", ["out/plot.png"]).length === 0);
+    check("./ prefix: `./start.sh` is start.sh", X.missingMentionedFiles("Run `./start.sh` or `./dist/start.sh`.", ["start.sh", "dist/start.sh"]).length === 0
+        && JSON.stringify(X.missingMentionedFiles("Run `./deploy.sh`.", ["start.sh"])) === '["deploy.sh"]');
     check("calls and plain prose ignored", X.missingMentionedFiles("Use `pd.read_csv()` on data.csv", []).length === 0);
 }
 

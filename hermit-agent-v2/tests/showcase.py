@@ -2,7 +2,7 @@
 
     ../benchmark/.venv/bin/python -W ignore tests/showcase.py [--url http://127.0.0.1:9931/v1]
         [--model NAME] [--app dist/hermit-agent-v2.html] [--task primes,git,sqlite,make] [--headed]
-        [--shots DIR] [--timeout 60] [--steps 25] [--frames] [--viewport 1600x1000] [--zoom 1.12] [--dark]
+        [--shots DIR] [--timeout 60] [--steps 25] [--max-steps 0] [--frames] [--viewport 1600x1000] [--zoom 1.12] [--dark]
 
 Opens the built file from file:// in Chromium, sets the endpoint, runs each task on
 Autopilot (nothing is held: the workspace starts empty or with the task's own data) and
@@ -35,6 +35,7 @@ APP = pathlib.Path(arg("--app", str(ROOT / "dist" / "hermit-agent-v2.html"))).re
 SHOTS = pathlib.Path(arg("--shots", str(ROOT / "tests" / "results" / f"showcase-{time.strftime('%Y%m%d-%H%M%S')}")))
 STEP_TIMEOUT = int(arg("--timeout", "60"))
 STEP_LIMIT = int(arg("--steps", "25"))
+MAX_STEPS = int(arg("--max-steps", "0"))   # >STEP_LIMIT: at the step limit, press Continue (25 more each time) up to this total
 FRAMES = "--frames" in sys.argv
 VW, VH = (int(x) for x in arg("--viewport", "1400x1000").split("x"))  # in device pixels
 ZOOM = arg("--zoom", "")  # CSS zoom: larger UI in sharp frames (a device scale factor gives CSS-pixel screencast frames)
@@ -120,11 +121,19 @@ class Recorder:
 def wait_done(page, timeout, rec=None):
     end = time.time() + timeout
     last = lastx = None
+    logged = page.evaluate("() => S.stepCount")   # after a Continue, the earlier steps are logged already
     while time.time() < end:
         st = page.evaluate("() => [S.status, S.stepCount]")
         if st != last:
             print(f"    status {st[0]}, {st[1]} steps", flush=True)
             last = st
+            # What each finished step did: kind, language, status, first code line, last output line.
+            for s in page.evaluate("""(from) => S.timeline.filter(t => t.type === 'step' && t.n > from && t.status && t.status !== 'running')
+                    .map(t => ({ n: t.n, kind: t.kind, lang: t.lang || '', status: t.status,
+                                 code: ((t.proposedCode || '').split('\\n').find(l => l.trim()) || '').slice(0, 140),
+                                 out: ((t.output || '').trim().split('\\n').pop() || '').slice(0, 160) }))""", logged):
+                print(f"      step {s['n']} {s['kind']} {s['lang']} {s['status']}: {s['code']} -> {s['out']}", flush=True)
+                logged = max(logged, s["n"])
         if rec:
             x = page.evaluate("""() => { const t = S.timeline.filter(i => i.type === 'step').pop() || {};
                 return [S.status, S.stepCount, PY.state, t.n || 0, t.kind || '', t.lang || '', t.status || ''] }""")
@@ -180,6 +189,11 @@ def main():
                 rec.note("send")
             page.click("#sendBtn")
             status = wait_done(page, STEP_LIMIT * (STEP_TIMEOUT + 120), rec)
+            while status == "paused" and MAX_STEPS and page.evaluate("() => atStepLimit()") and page.evaluate("() => S.stepCount") < MAX_STEPS:
+                more = min(25, MAX_STEPS - page.evaluate("() => S.stepCount"))
+                print(f"   step limit reached: Continue with {more} more steps", flush=True)
+                page.evaluate("(n) => continueAfterLimit(n)", more)
+                status = wait_done(page, more * (STEP_TIMEOUT + 120), rec)
             if rec:
                 rec.note("end")
                 page.wait_for_timeout(2500)  # the final answer settles on screen

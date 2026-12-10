@@ -103,6 +103,15 @@ section("3. parseToolCalls — what runs");
     check("missing ids → generated, unique, 9 alphanumerics", ids.length === 2 && ids[0] !== ids[1] && ids.every(i => /^[A-Za-z0-9]{9}$/.test(i)), ids.join());
     r = X.parseToolCalls([call("read_file", { path: "a" }, "same"), call("read_file", { path: "b" }, "same")], "", "tool_calls", 7);
     check("duplicate ids → the second gets a new one", r.stored[0].id === "same" && r.stored[1].id !== "same");
+
+    // The card's text for a native finish: text plus answer, a copy shown once.
+    const sum = "# Summary\n\n- a: 1\n- b: 2";
+    check("finish: answer only → the answer", X.joinFinalAnswer("", sum) === sum);
+    check("finish: text and answer identical → one copy", X.joinFinalAnswer(sum, sum) === sum);
+    check("finish: same text, other whitespace → one copy", X.joinFinalAnswer(sum.replace(/\n\n/, "\n") + "\n", "  " + sum) === sum);
+    check("finish: answer repeats the text and adds to it → the answer", X.joinFinalAnswer("- a: 1", sum) === sum);
+    check("finish: text holds the answer → the text", X.joinFinalAnswer("Done.\n\n" + sum, sum) === "Done.\n\n" + sum);
+    check("finish: different text and answer → both", X.joinFinalAnswer("All checks passed.", sum) === "All checks passed.\n\n" + sum);
 }
 
 section("4. parseToolCalls — replies without calls");

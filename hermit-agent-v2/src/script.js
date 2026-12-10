@@ -445,7 +445,7 @@ ${network ? NETWORK_PROMPT_ON : NETWORK_PROMPT_OFF}
 - Python variables persist between your steps until Python restarts (you will be told when that happens). A module in /workspace that changed is read again the next time a step imports it, but names imported in an earlier step keep the old code: import again after you change a module. Each shell command starts a new shell: a cd or an export in it doesn't carry over to later steps.
 - Use a library for common jobs instead of producing a format by hand: ${uses.join("; ")}.
 - The processor is emulated: plain Python runs about ten times slower than on a normal computer, and the first import of a big library (pandas, matplotlib) takes several seconds. Keep loops lean, and work on samples before you process big data.${mpl}
-- A step that runs ${limit} is interrupted (KeyboardInterrupt in Python): Python's variables are kept, and the files stay as the step left them.${pkgList}
+- A step that runs ${limit} is interrupted (KeyboardInterrupt in Python): Python's variables are kept, and the files stay as the step left them. A shell step that runs that long is stopped with every process it started, so give every wait a limit (curl --max-time, a bounded loop), and write long output to a file instead of piping it into tail, which loses it when the step is stopped.${pkgList}
 ${protocol === "tools" ? toolsFormat : textFormat}`;
     const extra = String(instructions || "").trim();
     return extra ? base + "\n\nAdditional instructions from the user:\n" + extra : base;
@@ -1623,7 +1623,8 @@ function missingMentionedFiles(answer, paths) {
     const out = [];
     for (const m of String(answer || "").matchAll(/(?:`([^`\s]+)`|\*\*([^*\s]+)\*\*)/g)) {
         // "**`name.py`**" matches as bold with the backticks still inside.
-        const raw = (m[1] || m[2]).replace(/`/g, "").replace(/^\/?workspace\//, "").replace(/[.,:;)]+$/, "");
+        // "./run.sh" is run.sh: a shell command names its script that way.
+        const raw = (m[1] || m[2]).replace(/`/g, "").replace(/^\/?workspace\//, "").replace(/^(?:\.\/)+/, "").replace(/[.,:;)]+$/, "");
         const ext = (raw.match(/\.([A-Za-z0-9]+)$/) || [])[1];
         if (!ext || !FILE_EXTENSIONS.includes(ext.toLowerCase()) || /[()=<>]/.test(raw)) continue;
         if (have.has(raw) || base.has(raw) || out.includes(raw)) continue;

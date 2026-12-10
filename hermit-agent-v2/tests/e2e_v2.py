@@ -80,6 +80,10 @@ def scripts():
             calls(("run_python", {"code": "print('kept is', kept + 1)"})),
             calls(("run_python", {"code": "import signal, time\nsignal.signal(signal.SIGINT, signal.SIG_IGN)\nwhile True:\n    time.sleep(0.05)"})),
             calls(("run_python", {"code": "print('alive', 'kept' in globals())"})),
+            # A shell step on the time limit stops with everything it started; earlier steps' processes live on.
+            calls(("run_shell", {"command": "nohup sleep 1000 > /dev/null 2>&1 & echo $! > /tmp/keep.pid; echo keep-started"})),
+            calls(("run_shell", {"command": "sleep 2000 & echo $! > /tmp/bg.pid; echo before-the-hang; sleep 900 | tail -5"})),
+            calls(("run_shell", {"command": "kill -0 $(cat /tmp/keep.pid) && echo keep-alive; kill -0 $(cat /tmp/bg.pid) 2>/dev/null && echo bg-alive || echo bg-gone; echo hung=$(ps -o args | awk '$1 == \"sleep\" && $2 == \"900\"' | wc -l)"})),
             calls(("finish", {"answer": "Done."})),
         ],
         # Effects: a shell step that deletes the user's file is held; reject rolls it back.
@@ -252,7 +256,7 @@ def bashfence_scenario(browser, port, state):
 
 
 def timeout_scenario(browser, port, state):
-    print("— timeouts: SIGINT keeps the variables; a step that ignores it is killed")
+    print("— timeouts: SIGINT keeps the variables; a step that ignores it is killed; a shell step stops with its processes")
     page = open_app(browser)
     configure(page, port, 3)
     t0 = time.time()
@@ -265,6 +269,11 @@ def timeout_scenario(browser, port, state):
     check("a step that ignores SIGINT: its process is killed after the grace time", st[3]["status"] == "error" and "didn't stop on SIGINT" in st[3]["output"], st[3]["output"])
     check("…the next step runs in a fresh Python, and is told so", "alive False" in st[4]["output"] and any("A new Python process was started" in n for n in st[4]["notes"]), st[4])
     check("…and Linux itself was not restarted", page.evaluate("() => PY.gen") == 1, page.evaluate("() => PY.gen"))
+    check("a shell step on the time limit: output kept, a plain message, a note", st[6]["status"] == "error" and "before-the-hang" in st[6]["output"]
+          and "stopped, together with every process it started" in st[6]["output"] and "KeyboardInterrupt" not in st[6]["output"]
+          and any("time limit was reached" in n for n in st[6]["notes"]), st[6])
+    check("…its pipe and background process are gone; an earlier step's server lives on",
+          "keep-alive" in st[7]["output"] and "bg-gone" in st[7]["output"] and "hung=0" in st[7]["output"], st[7]["output"])
     page.context.close()
 
 

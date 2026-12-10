@@ -46,7 +46,7 @@ Two things had to be solved for `file://` (from the spike): Chromium starts no m
 
 **What a step changed** is read outside the guest: after the answer, `listing` walks the MemoryFs and hashes every regular file (cached per inode and version, so unchanged files aren't hashed again), and the worker returns the changed files' bytes. Agent code could find the driver's private fds under `/proc/self/fd` and write a fake answer; that ends its own step early with output it chose, which a print can do too. It can't fake the files.
 
-**Timeouts:** the worker sends SIGINT when the step's time is up. Python raises KeyboardInterrupt inside the step; the driver reports it and lives on, with the variables. A step that ignores SIGINT gets 3 s, then the driver process is killed (SIGKILL) and the next step starts a fresh one, with a note saying so. Linux keeps running either way, and the files stay as the step left them; the effect gate then decides on them like on any failed step. The main thread's own time limit (the step's plus 30 s) only catches a worker that hangs, and then reboots Linux from the canonical workspace (v1's rollback). Kill and Stop also reboot (about 1.5 s).
+**Timeouts:** the worker sends SIGINT when the step's time is up. Python raises KeyboardInterrupt inside the step; the driver reports it and lives on, with the variables. A step that ignores SIGINT gets 6 s, then the driver process is killed (SIGKILL) and the next step starts a fresh one, with a note saying so. A shell step runs `bash` in a process group of its own (`start_new_session`); on SIGINT the driver sends that group SIGTERM, then SIGKILL after 2 s, so pipes and background processes the step started stop with it (killing only `bash` left them running: a hung `curl` kept a port, and output piped into `tail` never arrived). Processes started by earlier steps keep running. The step reports a plain message instead of a KeyboardInterrupt traceback. Linux keeps running either way, and the files stay as the step left them; the effect gate then decides on them like on any failed step. The main thread's own time limit (the step's plus 30 s) only catches a worker that hangs, and then reboots Linux from the canonical workspace (v1's rollback). Kill and Stop also reboot (about 1.5 s).
 
 ## 4. The agent's tools
 
@@ -67,7 +67,7 @@ v1's tools plus `run_shell` (`{ command }`), which runs alone like `run_python`.
 
 | Build | Contents | Layer | File |
 |---|---|---|---|
-| `hermit-agent-v2.html` (committed, < 50 MB; 49.9 MB with the terminal library) | Python 3.14, pip, bash, git, sqlite3, jq, make, tcc + musl headers, lua, openpyxl, xlsxwriter, python-docx, python-pptx, lxml, Pillow, markdown, markdownify, bs4, jinja2, pyyaml, qrcode, tabulate, xmltodict | 25.4 MiB | 49.1 MB |
+| `hermit-agent-v2.html` (committed, < 70 MB; 49.9 MB with the terminal library) | Python 3.14, pip, bash, git, sqlite3, jq, make, tcc + musl headers, lua, openpyxl, xlsxwriter, python-docx, python-pptx, lxml, Pillow, markdown, markdownify, bs4, jinja2, pyyaml, qrcode, tabulate, xmltodict | 25.4 MiB | 49.1 MB |
 | `hermit-agent-v2-sci.html` (release download) | the same plus numpy, pandas, matplotlib, seaborn (without scipy and statsmodels) | 59.1 MiB | 95.6 MB |
 | `hermit-agent-v2-wllama.html` (committed, no size limit) | the core build plus the in-tab model engine (§11) | 25.4 MiB | 52.4 MB |
 
@@ -76,7 +76,7 @@ The kernel (4.4 MB gzip) and the base (3.9 MB) are the same in both. GNU coreuti
 ## 7. Tests
 
 - `node tests/run.mjs`: v1's unit tests, adapted (Pyodide's package tests are gone; the prompt, `run_shell`, bash fences and the new hints are tested).
-- `tests/e2e_v2.py`: the built file from `file://` in Chromium against v1's mock endpoint: boot and the Linux panel, a native task (shell, tcc in both modes, subprocess and threads, sqlite3/jq/lua, an exit status), a ```` ```bash ```` fence, both timeout paths, a held and rejected `rm` of the user's file, the network (nothing resolves; PyPI held; with `--pypi` a real install), export → import with shell steps. It writes timings to `tests/results/`.
+- `tests/e2e_v2.py`: the built file from `file://` in Chromium against v1's mock endpoint: boot and the Linux panel, a native task (shell, tcc in both modes, subprocess and threads, sqlite3/jq/lua, an exit status), a ```` ```bash ```` fence, both timeout paths and a shell step stopped with its processes, a held and rejected `rm` of the user's file, the network (nothing resolves; PyPI held; with `--pypi` a real install), export → import with shell steps. It writes timings to `tests/results/`.
 
 ## 8. Licenses
 
@@ -88,7 +88,7 @@ Copied from `hermit-agent/` at 9ab577e (v0.3.38) plus its then-uncommitted `join
 
 ## 10. Decisions and open items
 
-Taken for the prototype, from the spike report's list (the guesses, unless noted): built as a separate app next to v1, on unkernel directly, version pinned; one committed file under 50 MB with pip and a release download with the scientific stack; network off by default, PyPI only and per step when re-runs are on; Chromium only, with a clear message elsewhere; Alpine's numpy and pandas in the scientific build; programs run as `user`; 1024 MiB of guest memory; session export holds files and history only (no machine snapshots); notices as §8.
+Taken for the prototype, from the spike report's list (the guesses, unless noted): built as a separate app next to v1, on unkernel directly, version pinned; one committed file under 50 MB with pip (raised to 70 MB by the owner on 2026-12-02) and a release download with the scientific stack; network off by default, PyPI only and per step when re-runs are on; Chromium only, with a clear message elsewhere; Alpine's numpy and pandas in the scientific build; programs run as `user`; 1024 MiB of guest memory; session export holds files and history only (no machine snapshots); notices as §8.
 
 Open: Firefox once a release has JSPI on by default (retest speed); memory and speed on phones; long sessions (hundreds of steps); the SMP kernel; machine snapshots as a way to resume a session with its variables; v1's real-model suites against v2; a project page.
 

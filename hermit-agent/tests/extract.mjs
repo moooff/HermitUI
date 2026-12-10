@@ -58,7 +58,7 @@ const FUNCS = [
     "packageImportNames", "importPackageIndex", "packageClosure", "offlinePackages", "normalizePackageName", "bundledImportIndex", "bundledAliases", "planBundledLoad", "packageLoadNote", "packageFailureMessage", "moduleNotFoundHint", "networkFailureHint", "referencedPythonFiles", "rewritePyodideInstallAdvice", "readEntry",
     "describeBinary", "zipCentralDirectory", "binarySummary", "binaryFileNotes", "periodicFileListing", "fileListingKey",
     "awaitsModel", "copyMessage", "agentToolDefs", "resolveProtocol", "toolSupportFromProps", "toolSupportFromOllamaShow", "findListedModel",
-    "toolSupportFromModelList", "looksLikeToolRejection", "fallbackToolCallId", "toolCallToFileAction", "cleanAskOptions", "splitAskOptions", "parseToolCalls", "toolCallAsText", "parsePartialJson",
+    "toolSupportFromModelList", "looksLikeToolRejection", "fallbackToolCallId", "toolCallToFileAction", "cleanAskOptions", "splitAskOptions", "joinFinalAnswer", "parseToolCalls", "toolCallAsText", "parsePartialJson",
     "messageAsText", "toolHistoryAsText", "fileCallResults", "noActionAdvice", "strayTagNote",
     "cleanPlan", "parsePlanText", "extractPlan", "formatPlan", "planProgress", "planReminder", "currentPlan", "parseReplyText", "actionSignature", "repeatsBefore", "repeatAdvice", "errorSignature", "errorRunBefore", "errorRepeatAdvice", "withObservationNote", "compactionThrashing", "effectiveAutonomy",
     "parseLlmFileSpec", "llmCallFromArgs", "extractLlmCall", "gatherLlmFiles", "buildLlmMessages", "clipLlmAnswer", "llmReasoningLevel", "llmMaxTokens", "llmRetryReason",

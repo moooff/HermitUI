@@ -81,7 +81,7 @@ REPOS = ["main", "community"]
 
 # What every build has: the agent's Python and the Linux tools that make v2 worth it.
 # unkernel's Alpine base has busybox (coreutils, grep, sed, awk, find, diff, patch, vi,
-# wget); GNU versions would cost ~2 MB of the 50 MB budget.
+# wget); GNU versions would cost ~2 MB of the 70 MB budget.
 CORE = [
     "python3", "py3-pip", "bash", "tree", "bc", "jq", "sqlite", "git", "make", "lua5.4",
     "tcc", "tcc-libs", "tcc-libs-static", "tcc-dev", "musl-dev",
@@ -104,8 +104,8 @@ DEPS_DROP = {
     "py3-seaborn": {"py3-scipy", "py3-statsmodels"},
 }
 # Packages whose -pyc bytecode stays out: pip runs only in a step the user allowed the
-# network for, and its 2 MB of bytecode would push the main build past 50 MB (pip then
-# compiles itself on every run, which costs seconds).
+# network for, so its 2 MB of bytecode was left out under the old 50 MB budget (pip then
+# compiles itself on every run, which costs seconds). The budget is 70 MB now.
 NO_PYC = {"py3-pip"}
 # Files in the layer nothing here can use (globs under the stage). The static libc is
 # 10 MiB and tcc links dynamically (musl's other .a files are 8-byte stubs that -lm and
@@ -132,10 +132,11 @@ SETS = {
     "sci": CORE + ["py3-numpy", "py3-pandas", "py3-matplotlib", "py3-seaborn"],
 }
 # Output file -> (size limit in MB or None, set, with the in-tab model). hermit-agent-v2.html
-# stays below GitHub's 50 MB warning; the others are release downloads (gitignored). Only
+# stays below 70 MB (the owner's call, 2026-12-02; GitHub warns on a push above 50 MiB and
+# refuses files above 100 MiB). The sci build is a release download (gitignored). Only
 # the wllama build keeps the @wllama:start/@wllama:end blocks of src/ and embeds the engine.
 BUILDS = {
-    "hermit-agent-v2.html": (50, "core", False),
+    "hermit-agent-v2.html": (70, "core", False),
     "hermit-agent-v2-sci.html": (None, "sci", False),
     "hermit-agent-v2-wllama.html": (None, "core", True),
 }

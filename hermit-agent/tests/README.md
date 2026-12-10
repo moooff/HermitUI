@@ -527,7 +527,10 @@ the package and exercises every rule, round-trips a save, drives the CLI through
 2 to 7 minutes, so it is where the plan, compaction (`--context-size 20000`) and the
 cost per turn of each protocol show. It has no `--quick` selection. Small models hit the
 app's 20-step limit on it; `--step-limit 40` (any `e2e_reference.py`-based runner takes
-it) raises Settings → Step limit to tell a slow finish from a stuck run.
+it) raises Settings → Step limit to tell a slow finish from a stuck run. `--max-steps N`
+presses Continue at the limit instead (25 steps at a time, up to N in all), as a user
+would, so a long task can finish without a higher limit from the start. While a task
+runs, each finished step is logged with its first line of code and the end of its output.
 
 ## Real model, long run — `e2e_longrun.py`
 

@@ -636,7 +636,7 @@ def ev(page, js, arg=None):
     return page.evaluate(js, arg) if arg is not None else page.evaluate(js)
 
 
-def run_task(page, task, deadline_s, tool_mode="auto"):
+def run_task(page, task, deadline_s, tool_mode="auto", max_steps=0):
     page.click("#newSessionBtn")
     if page.locator("#confirmModal.active").count():
         page.click("#confirmOk")
@@ -654,9 +654,11 @@ def run_task(page, task, deadline_s, tool_mode="auto"):
     approvals = []
     while time.time() - t0 < deadline_s:
         info = ev(page, """() => ({ status: S.status, steps: S.timeline.filter(t => t.type === 'step' && t.phase === 'done').map(t => ({
-            n: t.n, kind: t.kind, status: t.status, decision: t.decision, out: (t.output || '').slice(-160), content: t.content, protocol: t.protocol })) })""")
+            n: t.n, kind: t.kind, status: t.status, decision: t.decision, out: (t.output || '').slice(-160), content: t.content, protocol: t.protocol,
+            code: ((t.proposedCode || '').split('\\n').find(l => l.trim()) || '').trim().slice(0, 100) })) })""")
         for s in info["steps"][seen:]:
-            print(f"    step {s['n']}: {s['kind']:6} {s['status'] or '':9} {s['decision'] or '':10} {'🔧' if s['protocol'] == 'tools' else '  '} {s['out'].strip()[-100:]!r}")
+            print(f"    step {s['n']}: {s['kind']:6} {s['status'] or '':9} {s['decision'] or '':10} {'🔧' if s['protocol'] == 'tools' else '  '}"
+                  + (f" {s['code']!r} ->" if s['code'] else "") + f" {s['out'].strip()[-100:]!r}")
         seen = len(info["steps"])
         st = info["status"]
         if st == "awaiting-approval":
@@ -673,6 +675,11 @@ def run_task(page, task, deadline_s, tool_mode="auto"):
             print(f"    ❓ {q!r} → answering")
             page.fill("#taskInput", "Use your best judgement.")
             page.click("#sendBtn")
+        elif st == "paused" and max_steps and ev(page, "() => atStepLimit()") and ev(page, "() => S.stepCount") < max_steps:
+            # --max-steps: at the step limit, press Continue (25 more steps at a time) up to that total.
+            more = min(25, max_steps - ev(page, "() => S.stepCount"))
+            print(f"    ⏸ step limit → Continue with {more} more steps")
+            ev(page, "(n) => continueAfterLimit(n)", more)
         elif st in ("done", "error", "paused", "stopped"):
             break
         time.sleep(1)
@@ -770,6 +777,7 @@ def main(all_tasks=None, quick=None, label="success"):
     ap.add_argument("--app", default=str(APP_PATH), help="the built HTML file to test")
     ap.add_argument("--context-size", type=int, default=0, help="Settings → Context size (0: the server's); small values force compaction mid-task")
     ap.add_argument("--step-limit", type=int, default=0, help="Settings → Step limit (0: the app's default); long tasks such as e2e_app.py may need more")
+    ap.add_argument("--max-steps", type=int, default=0, help="at the step limit, press Continue up to this many steps in all (0: stop at the limit)")
     ap.add_argument("--out", default="", help="results JSON (default: tests/results/success-<time>.json)")
     args = ap.parse_args()
     tasks = [t for t in all_tasks if (t["name"] in quick if args.quick else not args.only or any(o.strip() and o.strip() in t["name"] for o in args.only.split(",")))]
@@ -798,7 +806,7 @@ def main(all_tasks=None, quick=None, label="success"):
         for run in range(1, args.runs + 1):
             for task in tasks:
                 print(f"▶ run {run}/{args.runs} · {task['name']} …")
-                r = run_task(page, task, args.deadline, args.tool_mode)
+                r = run_task(page, task, args.deadline, args.tool_mode, args.max_steps)
                 r["run"] = run
                 lib = "" if "library_used" not in r else (" · library used" if r["library_used"] else " · built WITHOUT the library")
                 if "tools_used" in r:

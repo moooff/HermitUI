@@ -23,7 +23,7 @@ function hermitWorkerMain() {
     const OUTPUT_HEAD_BYTES = 1 << 20;     // keep the first 1 MB of a step's output…
     const OUTPUT_TAIL_BYTES = 64 << 10;    // …and the last 64 KB
     const LIVE_BURST = 20;                 // live output messages per 100 ms (liveOutput)
-    const INTERRUPT_GRACE_MS = 3000;       // after SIGINT, how long the step may take to stop
+    const INTERRUPT_GRACE_MS = 6000;       // after SIGINT, how long the step may take to stop (a shell step: its process group gets SIGTERM, SIGKILL 2 s later)
     const sdk = self.unkernel;
     let vm = null;
     let work = null;           // the MemoryFs at /workspace
@@ -297,6 +297,32 @@ def _user_site():
         site.addsitedir(us)
         importlib.invalidate_caches()
 
+def _stop_group(proc):
+    """SIGTERM to a shell step's process group, SIGKILL after 2 s for what's left."""
+    import time
+    for sig, grace in ((signal.SIGTERM, 2.0), (signal.SIGKILL, 1.0)):
+        try:
+            os.killpg(proc.pid, sig)
+        except (ProcessLookupError, PermissionError):
+            return
+        end = time.time() + grace
+        while time.time() < end:
+            try:
+                os.killpg(proc.pid, 0)
+            except ProcessLookupError:
+                proc.wait()
+                return
+            if proc.poll() is not None:
+                try:
+                    os.killpg(proc.pid, 0)
+                except ProcessLookupError:
+                    return
+            time.sleep(0.1)
+    try:
+        proc.wait(timeout=1)
+    except Exception:
+        pass
+
 def _run(req):
     code = req.get("code", "")
     _fig.update(step=int(req.get("step") or 0), count=0, saved=[], errors=[])
@@ -306,7 +332,14 @@ def _run(req):
         _user_site()
         signal.signal(signal.SIGINT, signal.default_int_handler)
         if req.get("lang") == "sh":
-            exit_code = subprocess.run(["/bin/bash", "-c", code], cwd="/workspace").returncode
+            # Its own process group: on the time limit the whole command stops, pipes and
+            # background processes included, not only bash (orphans held ports and output).
+            proc = subprocess.Popen(["/bin/bash", "-c", code], cwd="/workspace", start_new_session=True)
+            try:
+                exit_code = proc.wait()
+            except KeyboardInterrupt:
+                _stop_group(proc)
+                raise
             ok = exit_code == 0
         else:
             linecache.cache["<step>"] = (len(code), None, code.splitlines(True), "<step>")
@@ -316,7 +349,12 @@ def _run(req):
             ok, error = False, "SystemExit: %s" % (e.code,)
     except KeyboardInterrupt as e:
         ok, interrupted = False, True
-        error = _format_error(e, code)
+        if req.get("lang") == "sh":
+            error = ("The command ran longer than the step's time limit and was stopped, together with every process it started "
+                     "(servers it started in the background too). The output up to then is above. Something probably waited "
+                     "without a limit: a curl without --max-time, a loop without a bound, a request the server never answers.")
+        else:
+            error = _format_error(e, code)
     except BaseException as e:
         ok, error = False, _format_error(e, code)
     finally:
@@ -723,7 +761,8 @@ for line in _PIN:
             }
             figures = Array.isArray(r.figures) ? r.figures : [];
             for (const e of Array.isArray(r.figureErrors) ? r.figureErrors : []) notes.push("A figure couldn't be saved: " + e);
-            if (interruptedAt) notes.push(`The step ran longer than the ${Math.round(limit / 1000)} s time limit and was interrupted (SIGINT, a KeyboardInterrupt in Python). Variables from earlier steps are kept.`);
+            if (interruptedAt && lang !== "sh") notes.push(`The step ran longer than the ${Math.round(limit / 1000)} s time limit and was interrupted (SIGINT, a KeyboardInterrupt in Python). Variables from earlier steps are kept.`);
+            if (interruptedAt && lang === "sh") notes.push(`The step's ${Math.round(limit / 1000)} s time limit was reached.`);
         } catch (e) {
             status = "error";
             if (killed) errorText = `The step ran longer than the ${Math.round(timeoutMs / 1000)} s time limit and didn't stop on SIGINT, so its Python process was killed. Variables from earlier steps are gone; the files are kept as the step left them.`;

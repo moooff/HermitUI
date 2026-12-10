@@ -8,7 +8,7 @@ A ⌨️ Terminal button (and Ctrl+`) opens a drawer with bash on a real pty in 
 
 What you change in the shell becomes yours in the workspace: the worker notices guest changes outside a step and the page pulls them (added like an upload, deletions like yours, the model is told). They are pulled when Linux is idle, before any re-seed and before every step, so a step's diff never contains them. Changes made while a step runs or waits for approval count toward that step (and a rejection rolls them back). The terminal has no network, also not for pip: only an allowed step can reach PyPI.
 
-- Library: xterm.js 6.0.0 and @xterm/addon-fit 0.11.0 (MIT), pinned with SRI in `src/index.html`, inlined by build.py (`CDN_TAGS`), license in `licenses/xterm-6.0.0.txt` and `licenses/manifest.json`. About 0.5 MB of the 50 MB budget.
+- Library: xterm.js 6.0.0 and @xterm/addon-fit 0.11.0 (MIT), pinned with SRI in `src/index.html`, inlined by build.py (`CDN_TAGS`), license in `licenses/xterm-6.0.0.txt` and `licenses/manifest.json`. About 0.5 MB of the 70 MB budget.
 - Code: worker.js `BASHRC`, `termOpen`/`termInput`/`termResize`/`termClose`, `pull`, the `onChange` hook and `inRun`; script.js the `term` branch in `startWorker`'s onmessage, `schedulePull`/`pullGuestChanges` (and the call at the top of `syncWorkspaceToWorker`), the `source` argument of `addUserFiles`, `terminalLinuxRestarted`/`terminalReconnect` calls in `restartInterpreter`, the "Terminal (v2)" block (`TERM` to `wireTerminalResize`), the wiring in `wireEvents`, the prompt's sentence "The user can open a terminal…"; index.html `#terminalBtn`, `#terminalDrawer`, the xterm tags and `cdn.jsdelivr.net` in the dev CSP's style-src; style.css "The terminal drawer".
 - Tested: `terminal`.
 

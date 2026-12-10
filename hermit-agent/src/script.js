@@ -1181,6 +1181,17 @@ function clipLlmAnswer(answer, max) {
 // is the final answer. Returns { kind, prose, code?, actions? (with .id), answer?,
 // question?, stored: the calls to keep in the history, [{ id, name, arguments }], skipped:
 // [[id, reason]], notes: for the step's observation }.
+// The card's text for a native finish: the reply's text plus the finish answer. Models
+// often write the answer as text and pass the same text to finish (2026-11-24, Qwen3.8-27B
+// late in a long session: the whole summary shown twice), so a copy is shown once.
+function joinFinalAnswer(text, answer) {
+    const t = (text || "").trim(), a = (answer || "").trim();
+    const norm = (s) => s.replace(/\s+/g, " ");
+    if (!t || norm(a).includes(norm(t))) return a;
+    if (!a || norm(t).includes(norm(a))) return t;
+    return t + "\n\n" + a;
+}
+
 function parseToolCalls(calls, text, finishReason, step) {
     const prose = String(text || "").trim();
     const out = { prose, stored: [], skipped: [], notes: [] };
@@ -1618,7 +1629,8 @@ function missingMentionedFiles(answer, paths) {
     const out = [];
     for (const m of String(answer || "").matchAll(/(?:`([^`\s]+)`|\*\*([^*\s]+)\*\*)/g)) {
         // "**`name.py`**" matches as bold with the backticks still inside.
-        const raw = (m[1] || m[2]).replace(/`/g, "").replace(/^\/?workspace\//, "").replace(/[.,:;)]+$/, "");
+        // "./run.sh" is run.sh: a shell command names its script that way.
+        const raw = (m[1] || m[2]).replace(/`/g, "").replace(/^\/?workspace\//, "").replace(/^(?:\.\/)+/, "").replace(/[.,:;)]+$/, "");
         const ext = (raw.match(/\.([A-Za-z0-9]+)$/) || [])[1];
         if (!ext || !FILE_EXTENSIONS.includes(ext.toLowerCase()) || /[()=<>]/.test(raw)) continue;
         if (have.has(raw) || base.has(raw) || out.includes(raw)) continue;
@@ -4969,7 +4981,7 @@ async function agentTurn() {
     }
 
     if (parsed.kind === "final") {
-        if (native && parsed.answer) step.content = [split.text, parsed.answer].filter(Boolean).join("\n\n");
+        if (native && parsed.answer) step.content = joinFinalAnswer(split.text, parsed.answer);
         // An answer that presents files the workspace doesn't have goes back to the
         // model once, instead of ending the task on a false claim. Only once in a
         // row: the second answer stands either way.

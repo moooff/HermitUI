@@ -27,7 +27,7 @@ Opens the built file from `file://` in Playwright's headless Chromium against `m
 | boot | Linux boots; kernel, machine and Python version; boot timings; the kernel console; the status bar; the Linux panel |
 | native | run_shell (uname, /etc/alpine-release, the user, the uploaded file), tcc -run and tcc -o, subprocess and threads, sqlite3/jq/lua, a nonzero exit status, file origins |
 | bashfence | the text protocol: a ```` ```bash ```` fence runs in the shell |
-| timeout | an endless loop is interrupted and the variables survive; a step that ignores SIGINT loses its Python process, the next step is told, Linux isn't rebooted |
+| timeout | an endless loop is interrupted and the variables survive; a step that ignores SIGINT loses its Python process, the next step is told, Linux isn't rebooted; a shell step on the time limit stops with its pipe and background processes (output kept, a plain message), while an earlier step's server keeps running |
 | shellrisk | `rm` of the user's file in the shell is held; reject rolls it back |
 | net | example.com doesn't resolve; pip's request to PyPI is recorded and holds the step; without `--pypi` it is approved without network, with `--pypi` it is re-run with network and the package imports |
 | export | the transcript writes shell steps as bash; import keeps `lang`; the session goes on |
@@ -54,10 +54,10 @@ DESIGN.md §11. Checks that the core build carries none of the in-tab code, then
 
 ```bash
 ../benchmark/.venv/bin/python -W ignore tests/showcase.py --url http://127.0.0.1:9931/v1 [--model NAME] [--task primes,git,sqlite,make] [--headed]
-    [--frames --viewport 1600x1000 --zoom 1.12 --dark]
+    [--timeout 60] [--steps 25] [--max-steps 0] [--frames --viewport 1600x1000 --zoom 1.12 --dark]
 python3 tests/showcase_video.py <run>/<task>-frames out.mp4 [--ffmpeg PATH] [--max 30]
 ```
 
-Four tasks that need Linux, run on Autopilot against a real endpoint: `primes` (a sieve in C with tcc against the same in Python, timed, into report.md), `git` (a small package with unittest tests, committed to a new repository), `sqlite` (a CSV loaded with the sqlite3 tool, revenue queries, report.md) and `make` (a C tool in three files with a Makefile, built with make and tested against wc by a bash script, committed to git). Each is checked in the workspace afterwards. Screenshots of the timeline and the Linux panel, and results.json (steps, times, answers), go to `tests/results/showcase-<time>/`. Results depend on the model; a run takes minutes per task.
+Four tasks that need Linux, run on Autopilot against a real endpoint: `primes` (a sieve in C with tcc against the same in Python, timed, into report.md), `git` (a small package with unittest tests, committed to a new repository), `sqlite` (a CSV loaded with the sqlite3 tool, revenue queries, report.md) and `make` (a C tool in three files with a Makefile, built with make and tested against wc by a bash script, committed to git). Each is checked in the workspace afterwards. Screenshots of the timeline and the Linux panel, and results.json (steps, times, answers), go to `tests/results/showcase-<time>/`. Results depend on the model; a run takes minutes per task. While a task runs, each finished step is logged with its kind, first line of code and last line of output. `--steps` is Settings → Step limit; `--max-steps N` presses Continue at the limit (25 steps at a time, up to N in all) instead of ending the task there.
 
 The project page's videos come from here. `--frames` records every task as JPEG frames (a CDP screencast, sent only when the page changes) with a log of the agent's state; `--zoom` enlarges the UI with CSS zoom, since a device scale factor makes the screencast send CSS-pixel frames. `showcase_video.py` cuts a recording into an H.264 MP4 at 30 fps: typing plays at 3x, the model writing at 1.5x and a running command at 2.5x, each step's span capped, and `--max` squeezes a cut that is still too long. It writes the last frame as the poster (`out.jpg`) and prints the chapter list (video second, step, what it did) for `CHAPTERS` in `index.html`. It needs an ffmpeg with libx264; `pip install imageio-ffmpeg` brings one (Playwright's only encodes VP8).

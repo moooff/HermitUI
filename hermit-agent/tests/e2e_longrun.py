@@ -286,9 +286,10 @@ def run_once(page, px, deadline_s):
     while time.time() - t0 < deadline_s:
         info = ev(page, """() => ({ status: S.status, active: RUN.active, last: (S.timeline[S.timeline.length - 1] || {}).type,
             steps: S.timeline.filter(t => t.type === 'step' && t.phase === 'done').map(t => ({ n: t.n, kind: t.kind, status: t.status,
-            out: (t.output || '').slice(-140), retry: t.retryNote || '' })), comps: S.timeline.filter(t => t.type === 'compaction').length })""")
+            out: (t.output || '').slice(-140), retry: t.retryNote || '', code: ((t.proposedCode || '').split('\\n').find(l => l.trim()) || '').trim().slice(0, 100) })),
+            comps: S.timeline.filter(t => t.type === 'compaction').length })""")
         for s in info["steps"][seen:]:
-            print(f"    step {s['n']:>2}: {s['kind']:6} {s['status'] or '':8} {s['out'].strip()[-110:]!r}" + (f"  {s['retry']}" if s["retry"] else ""))
+            print(f"    step {s['n']:>2}: {s['kind']:6} {s['status'] or '':8}" + (f" {s['code']!r} ->" if s['code'] else "") + f" {s['out'].strip()[-110:]!r}" + (f"  {s['retry']}" if s["retry"] else ""))
         seen = len(info["steps"])
         st = info["status"]
         if st == "awaiting-approval":
