@@ -1,0 +1,206 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Issue Tracker</title>
+  <style>
+    :root {
+      --bg: #f4f5f7;
+      --panel: #ffffff;
+      --ink: #1f2530;
+      --muted: #6b7280;
+      --line: #d8dbe2;
+      --accent: #2f5bd7;
+      --accent-ink: #ffffff;
+      --danger: #b3261e;
+      --danger-bg: #fdecea;
+      --ok-bg: #e7f6ec;
+      --ok-ink: #1c6b3c;
+      --warn-bg: #fff4e0;
+      --warn-ink: #8a5a00;
+      --open: #2f5bd7;
+      --progress: #8a5a00;
+      --done: #1c6b3c;
+      --radius: 10px;
+      --gap: 12px;
+      --shadow: 0 1px 2px rgba(20, 24, 33, .08), 0 4px 12px rgba(20, 24, 33, .06);
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0; background: var(--bg); color: var(--ink);
+      font: 15px/1.5 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+    }
+    header {
+      background: var(--panel); border-bottom: 1px solid var(--line);
+      padding: var(--gap) 20px; display: flex; flex-wrap: wrap; gap: var(--gap); align-items: center;
+    }
+    header h1 { font-size: 18px; margin: 0 12px 0 0; }
+    main { padding: 20px; max-width: 1200px; margin: 0 auto; }
+    .row { display: flex; flex-wrap: wrap; gap: var(--gap); align-items: center; }
+    .grow { flex: 1 1 240px; }
+    input, select, textarea, button {
+      font: inherit; color: inherit; border-radius: 8px; border: 1px solid var(--line);
+      padding: 8px 10px; background: var(--panel);
+    }
+    input:focus, select:focus, textarea:focus { outline: 2px solid var(--accent); outline-offset: 1px; }
+    button { cursor: pointer; background: var(--panel); }
+    button.primary { background: var(--accent); color: var(--accent-ink); border-color: var(--accent); }
+    button.link { background: none; border: none; color: var(--accent); padding: 2px 4px; }
+    button:disabled { opacity: .5; cursor: not-allowed; }
+    .panel { background: var(--panel); border: 1px solid var(--line); border-radius: var(--radius); box-shadow: var(--shadow); }
+    .notice { padding: 10px 14px; border-radius: var(--radius); margin-bottom: var(--gap); }
+    .notice.error { background: var(--danger-bg); color: var(--danger); border: 1px solid #f3c9c5; }
+    .notice.ok { background: var(--ok-bg); color: var(--ok-ink); border: 1px solid #bfe3cb; }
+    .board { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: var(--gap); margin-top: var(--gap); }
+    .column { padding: 10px; display: flex; flex-direction: column; gap: 10px; min-height: 120px; }
+    .column h2 { font-size: 13px; text-transform: uppercase; letter-spacing: .06em; margin: 0; color: var(--muted); display: flex; justify-content: space-between; }
+    .card { border: 1px solid var(--line); border-radius: var(--radius); padding: 10px; background: var(--panel); display: flex; flex-direction: column; gap: 6px; }
+    .card .title { font-weight: 600; }
+    .card .desc { color: var(--muted); font-size: 13px; overflow: hidden; text-overflow: ellipsis; }
+    .card .meta { display: flex; gap: 6px; align-items: center; font-size: 12px; color: var(--muted); flex-wrap: wrap; }
+    .badge { border-radius: 999px; padding: 1px 8px; font-size: 12px; border: 1px solid var(--line); background: var(--bg); }
+    .badge.high { background: var(--danger-bg); color: var(--danger); border-color: #f3c9c5; }
+    .badge.medium { background: var(--warn-bg); color: var(--warn-ink); border-color: #f0dcb4; }
+    .badge.low { background: var(--ok-bg); color: var(--ok-ink); border-color: #bfe3cb; }
+    .badge.status-open { color: var(--open); border-color: #bcd0f7; }
+    .badge.status-in_progress { color: var(--progress); border-color: #f0dcb4; }
+    .badge.status-done { color: var(--done); border-color: #bfe3cb; }
+    .modal-backdrop { position: fixed; inset: 0; background: rgba(20,24,33,.45); display: flex; align-items: flex-start; justify-content: center; padding: 40px 16px; overflow: auto; }
+    .modal { background: var(--panel); border-radius: var(--radius); padding: 18px; width: 100%; max-width: 560px; box-shadow: var(--shadow); }
+    .modal h2 { margin: 0 0 12px; font-size: 17px; }
+    .comments { margin-top: 14px; border-top: 1px solid var(--line); padding-top: 10px; display: flex; flex-direction: column; gap: 10px; }
+    .comment { border: 1px solid var(--line); border-radius: var(--radius); padding: 8px 10px; background: var(--bg); }
+    .comment .who { font-size: 12px; color: var(--muted); }
+    .muted { color: var(--muted); font-size: 13px; }
+    .empty { padding: 18px; text-align: center; color: var(--muted); }
+    .stats { display: flex; gap: 8px; flex-wrap: wrap; }
+    @media (max-width: 400px) {
+      header { padding: 10px; }
+      main { padding: 10px; }
+      .row > * { flex: 1 1 100%; }
+    }
+  </style>
+</head>
+<body>
+  <div id="app">
+    <header>
+      <h1>Issue Tracker</h1>
+      <select class="grow" id="project-select" v-model.number="projectId" @change="selectProject(projectId)">
+        <option :value="0">Choose a project…</option>
+        <option v-for="p in projects" :key="p.id" :value="p.id">{{ p.name }} ({{ p.issue_count }})</option>
+      </select>
+      <input class="grow" id="new-project-name" v-model="newProjectName" placeholder="New project name" @keyup.enter="createProject">
+      <button id="create-project-btn" class="primary" @click="createProject">Create project</button>
+      <button id="delete-project-btn" @click="deleteProject" :disabled="!projectId">Delete project</button>
+    </header>
+
+    <main>
+      <div v-if="error" class="notice error" role="alert">{{ error }}</div>
+      <div v-if="notice" class="notice ok" role="status">{{ notice }}</div>
+
+      <template v-if="project">
+        <div class="row" style="margin-bottom: 12px">
+          <select id="status-filter" v-model="statusFilter" @change="loadIssues()">
+            <option value="">All statuses</option>
+            <option value="open">Open</option>
+            <option value="in_progress">In progress</option>
+            <option value="done">Done</option>
+          </select>
+          <select id="priority-filter" v-model="priorityFilter" @change="loadIssues()">
+            <option value="">All priorities</option>
+            <option value="high">High</option>
+            <option value="medium">Medium</option>
+            <option value="low">Low</option>
+          </select>
+          <input class="grow" id="search-box" v-model="search" placeholder="Search title and description" @keyup.enter="loadIssues()">
+          <button id="search-btn" @click="loadIssues()">Search</button>
+          <button id="new-issue-btn" class="primary" @click="showNewIssue = true">New issue</button>
+        </div>
+
+        <div class="stats">
+          <span class="badge">open: {{ stats.open }}</span>
+          <span class="badge">in_progress: {{ stats.in_progress }}</span>
+          <span class="badge">done: {{ stats.done }}</span>
+          <span class="badge">total: {{ stats.total }}</span>
+        </div>
+
+        <p class="muted" id="result-count">{{ resultCount }}</p>
+
+        <div class="board">
+          <section class="panel column" v-for="col in columns" :key="col.status">
+            <h2>{{ col.label }} <span>{{ col.issues.length }}</span></h2>
+            <article class="card" v-for="issue in col.issues" :key="issue.id">
+              <button class="title link" style="text-align:left" @click="openIssue(issue)">{{ issue.title }}</button>
+              <div class="desc">{{ issue.description }}</div>
+              <div class="meta">
+                <span class="badge" :class="'status-' + issue.status">{{ issue.status }}</span>
+                <span class="badge" :class="issue.priority">{{ issue.priority }}</span>
+                <span>#{{ issue.id }}</span>
+              </div>
+              <div class="row">
+                <select :id="'move-' + issue.id" v-model="issue.nextStatus" @change="moveIssue(issue)">
+                  <option value="">Move to…</option>
+                  <option v-for="target in allowedTargets(issue)" :key="target" :value="target">{{ target }}</option>
+                </select>
+                <button :id="'delete-issue-' + issue.id" @click="deleteIssue(issue)">Delete</button>
+              </div>
+            </article>
+            <p class="muted" v-if="col.issues.length === 0">No issues here.</p>
+          </section>
+        </div>
+      </template>
+
+      <div v-else class="panel empty">
+        Pick a project above or create a new one to see its board.
+      </div>
+
+      <!-- new issue -->
+      <div class="modal-backdrop" v-if="showNewIssue" @click.self="showNewIssue = false">
+        <div class="modal">
+          <h2>New issue in {{ project.name }}</h2>
+          <label>Title<input id="issue-title" v-model="issueForm.title" placeholder="What needs to be done?"></label>
+          <label>Description<textarea id="issue-description" v-model="issueForm.description" rows="3"></textarea></label>
+          <label>Priority
+            <select id="issue-priority" v-model="issueForm.priority">
+              <option value="low">low</option>
+              <option value="medium">medium</option>
+              <option value="high">high</option>
+            </select>
+          </label>
+          <div class="row" style="margin-top: 12px">
+            <button id="save-issue-btn" class="primary" @click="createIssue">Create issue</button>
+            <button @click="showNewIssue = false">Cancel</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- issue detail -->
+      <div class="modal-backdrop" v-if="openIssueData" @click.self="closeIssue">
+        <div class="modal">
+          <h2>{{ openIssueData.title }}</h2>
+          <p class="muted">#{{ openIssueData.id }} · {{ openIssueData.status }} · {{ openIssueData.priority }}</p>
+          <p>{{ openIssueData.description }}</p>
+          <div class="comments">
+            <strong>Comments</strong>
+            <div class="comment" v-for="c in comments" :key="c.id">
+              <div class="who">{{ c.author }} · {{ c.created_at }}</div>
+              <div>{{ c.body }}</div>
+            </div>
+            <p class="muted" v-if="comments.length === 0">No comments yet.</p>
+            <label>Author<input id="comment-author" v-model="commentForm.author" placeholder="anonymous"></label>
+            <label>Comment<textarea id="comment-body" v-model="commentForm.body" rows="3" placeholder="Add a comment"></textarea></label>
+            <div class="row">
+              <button id="add-comment-btn" class="primary" @click="addComment">Add comment</button>
+              <button @click="closeIssue">Close</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </main>
+  </div>
+
+  <script src="vue.global.prod.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>

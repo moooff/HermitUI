@@ -1,0 +1,634 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Shop</title>
+<script src="vue.global.prod.js"></script>
+<style>
+:root{
+  --bg:#f4f5f7; --card:#fff; --ink:#1c2330; --muted:#6b7280; --line:#e5e7eb;
+  --accent:#2563eb; --accent-ink:#fff; --danger:#dc2626; --ok:#16a34a; --warn:#d97706;
+  --radius:10px; --gap:12px;
+}
+*{box-sizing:border-box}
+body{margin:0;font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;background:var(--bg);color:var(--ink)}
+h1{font-size:1.05rem;margin:0}
+h2{font-size:1rem;margin:0 0 var(--gap)}
+button{font:inherit;cursor:pointer;border:1px solid var(--line);background:#fff;border-radius:8px;padding:7px 12px}
+button.primary{background:var(--accent);color:var(--accent-ink);border-color:var(--accent)}
+button.danger{color:var(--danger);border-color:#fecaca}
+button.small{padding:4px 8px;font-size:.85rem}
+input,select,textarea{font:inherit;padding:7px 9px;border:1px solid var(--line);border-radius:8px;width:100%;background:#fff}
+label{font-size:.8rem;color:var(--muted);display:block;margin-bottom:3px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:14px;margin-bottom:var(--gap)}
+.row{display:flex;gap:var(--gap);flex-wrap:wrap;align-items:flex-end}
+.row>*{flex:1;min-width:0}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:var(--gap)}
+@media(max-width:560px){.grid2{grid-template-columns:1fr}}
+table{width:100%;border-collapse:collapse;font-size:.9rem}
+th,td{text-align:left;padding:8px 8px;border-bottom:1px solid var(--line);vertical-align:top}
+th{color:var(--muted);font-weight:600;font-size:.78rem;text-transform:uppercase;letter-spacing:.02em}
+.badge{display:inline-block;padding:2px 8px;border-radius:999px;font-size:.75rem;font-weight:600}
+.badge.draft{background:#e0e7ff;color:#3730a3}
+.badge.placed{background:#fef3c7;color:#92400e}
+.badge.shipped{background:#dcfce7;color:#166534}
+.badge.cancelled{background:#fee2e2;color:#991b1b}
+.badge.low{background:#fee2e2;color:#991b1b}
+.banner{padding:10px 12px;border-radius:8px;margin-bottom:var(--gap);font-size:.9rem}
+.banner.error{background:#fee2e2;color:#991b1b;border:1px solid #fecaca}
+.banner.ok{background:#dcfce7;color:#166534;border:1px solid #bbf7d0}
+.muted{color:var(--muted);font-size:.85rem}
+.spacer{flex:1}
+header.app{display:flex;align-items:center;gap:var(--gap);padding:10px 16px;background:var(--card);border-bottom:1px solid var(--line);flex-wrap:wrap}
+nav{display:flex;gap:6px;flex-wrap:wrap}
+nav button{border:none;background:transparent;color:var(--muted);padding:6px 10px;border-radius:8px}
+nav button.active{background:#eef2ff;color:var(--accent);font-weight:600}
+main{padding:16px;max-width:1100px;margin:0 auto}
+.login-wrap{min-height:100vh;display:flex;align-items:center;justify-content:center;padding:16px}
+.login{width:100%;max-width:340px}
+.field{margin-bottom:10px}
+.pill{background:#f3f4f6;border-radius:999px;padding:2px 8px;font-size:.75rem;color:var(--muted)}
+.hist{font-size:.82rem}
+.hist li{padding:4px 0;border-bottom:1px dashed var(--line);list-style:none}
+.hist ul{margin:0;padding:0}
+.money{font-variant-numeric:tabular-nums}
+</style>
+</head>
+<body>
+<div id="app">
+  <!-- LOGIN -->
+  <div v-if="!user" class="login-wrap">
+    <form class="card login" @submit.prevent="doLogin">
+      <h1>Shop</h1>
+      <p class="muted">Sign in to continue</p>
+      <div v-if="loginError" class="banner error">{{loginError}}</div>
+      <div class="field"><label>Username</label><input name="username" v-model="login.username" autocomplete="username"></div>
+      <div class="field"><label>Password</label><input name="password" type="password" v-model="login.password" autocomplete="current-password"></div>
+      <button class="primary" type="submit" style="width:100%">Log in</button>
+    </form>
+  </div>
+
+  <!-- APP -->
+  <div v-else>
+    <header class="app">
+      <h1>Shop</h1>
+      <nav>
+        <button v-for="t in tabs" :key="t.id" :class="{active:view===t.id}" @click="go(t.id)">{{t.label}}</button>
+      </nav>
+      <div class="spacer"></div>
+      <span class="pill">{{user.username}} · {{user.role}}</span>
+      <button class="small" @click="doLogout">Log out</button>
+    </header>
+
+    <main>
+      <div v-if="banner" :class="['banner', banner.kind]" @click="banner=null">{{banner.text}}</div>
+
+      <!-- DASHBOARD -->
+      <section v-if="view==='dashboard'">
+        <h2>Dashboard</h2>
+        <div v-if="!summary" class="muted">Loading…</div>
+        <template v-else>
+          <div class="grid2">
+            <div class="card">
+              <h2>Orders by status</h2>
+              <table>
+                <tr v-for="(n,s) in summary.orders" :key="s"><td><span class="badge" :class="s">{{s}}</span></td><td class="money">{{n}}</td></tr>
+              </table>
+            </div>
+            <div class="card">
+              <h2>Revenue (shipped)</h2>
+              <p class="money" style="font-size:1.4rem">{{fmt(summary.revenue_shipped_cents)}}</p>
+              <h2 style="margin-top:14px">Low stock</h2>
+              <div v-if="!summary.low_stock.length" class="muted">All products are above their reorder level.</div>
+              <table v-else>
+                <tr v-for="p in summary.low_stock" :key="p.id">
+                  <td>{{p.name}}</td><td class="muted">{{p.sku}}</td>
+                  <td class="money">{{p.stock}} / {{p.reorderLevel}}</td>
+                </tr>
+              </table>
+            </div>
+          </div>
+        </template>
+      </section>
+
+      <!-- PRODUCTS -->
+      <section v-if="view==='products'">
+        <div class="row" style="margin-bottom:12px">
+          <div><label>Search (sku or name)</label><input v-model="pQuery.q" @input="debounceProducts"></div>
+          <div style="flex:0 0 auto"><label>&nbsp;</label>
+            <select v-model="pQuery.sort" @change="reloadProducts" style="width:auto">
+              <option value="">Sort: default</option>
+              <option value="name">Sort: name</option>
+              <option value="sku">Sort: sku</option>
+              <option value="stock">Sort: stock</option>
+            </select>
+          </div>
+          <div style="flex:0 0 auto"><label>&nbsp;</label>
+            <label style="display:flex;align-items:center;gap:6px;color:var(--ink);font-size:.9rem">
+              <input type="checkbox" style="width:auto" v-model="pQuery.lowStock" @change="reloadProducts"> low stock
+            </label>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="row" style="margin-bottom:8px">
+            <div class="muted">Products {{pStart+1}}–{{pEnd}} of {{pTotal}}</div>
+            <div class="spacer"></div>
+            <button class="small" :disabled="pOffset<=0" @click="pOffset-=pLimit;reloadProducts()">← Prev</button>
+            <button class="small" :disabled="pStart+pLimit>=pTotal" @click="pOffset+=pLimit;reloadProducts()">Next →</button>
+          </div>
+
+          <div v-if="!pItems.length" class="muted">No products match. Try clearing the search or filter.</div>
+          <table v-else>
+            <thead><tr><th>SKU</th><th>Name</th><th>Price</th><th>Stock</th><th>Reorder</th><th></th></tr></thead>
+            <tbody>
+              <tr v-for="p in pItems" :key="p.id">
+                <td>{{p.sku}}</td>
+                <td>{{p.name}}</td>
+                <td class="money">{{fmt(p.priceCents)}}</td>
+                <td class="money">{{p.stock}} <span v-if="p.stock<=p.reorderLevel" class="badge low">low</span></td>
+                <td class="money">{{p.reorderLevel}}</td>
+                <td style="white-space:nowrap">
+                  <button class="small" name="btn-adjust" @click="openAdjust(p)">Adjust</button>
+                  <template v-if="isAdmin">
+                    <button class="small" name="btn-edit" @click="openEdit(p)">Edit</button>
+                    <button class="small danger" name="btn-del-product" @click="deleteProduct(p)">Delete</button>
+                  </template>
+                </td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+        <div v-if="isAdmin" class="card">
+          <div class="row" style="margin-bottom:10px">
+            <button class="primary small" @click="openCreate()">+ New product</button>
+            <div class="spacer"></div>
+            <label class="muted" style="margin:0">Import CSV:
+              <input type="file" accept=".csv,text/csv" @change="importCsv" style="width:auto">
+            </label>
+            <button class="small" @click="exportCsv">Export CSV</button>
+          </div>
+
+          <div v-if="productForm">
+            <h2>{{productForm.id ? 'Edit product' : 'New product'}}</h2>
+            <div class="grid2">
+              <div class="field"><label>SKU</label><input name="p-sku" v-model="productForm.sku"></div>
+              <div class="field"><label>Name</label><input name="p-name" v-model="productForm.name"></div>
+              <div class="field"><label>Price (cents)</label><input name="p-price" v-model.number="productForm.priceCents" type="number"></div>
+              <div class="field" v-if="!productForm.id"><label>Stock</label><input name="p-stock" v-model.number="productForm.stock" type="number"></div>
+              <div class="field"><label>Reorder level</label><input name="p-reorder" v-model.number="productForm.reorderLevel" type="number"></div>
+            </div>
+            <div class="row">
+              <button class="primary" name="btn-save-product" @click="saveProduct">{{productForm.id ? 'Save' : 'Create'}}</button>
+              <button @click="productForm=null">Cancel</button>
+            </div>
+          </div>
+        </div>
+
+        <div v-if="adjustProduct" class="card">
+          <h2>Adjust stock — {{adjustProduct.name}}</h2>
+          <p class="muted">Current stock: <span class="money">{{adjustProduct.stock}}</span></p>
+          <div class="grid2">
+            <div class="field"><label>Change (+/-)</label><input name="adj-change" v-model.number="adjustChange" type="number"></div>
+            <div class="field"><label>Reason</label><input name="adj-reason" v-model="adjustReason"></div>
+          </div>
+          <div class="row" style="margin-bottom:12px">
+            <button class="primary" name="btn-apply-adjust" @click="doAdjust">Apply</button>
+            <button name="btn-close-adjust" @click="closeAdjust()">Close</button>
+          </div>
+          <h2>History</h2>
+          <div v-if="!adjustHistory.length" class="muted">No stock movements yet.</div>
+          <ul class="hist" v-else>
+            <li v-for="m in adjustHistory" :key="m.id">
+              <span class="money">{{m.change>0?'+':''}}{{m.change}}</span>
+              — {{m.reason}}
+              <span class="muted">({{when(m.time)}}{{m.username?' · '+m.username:''}})</span>
+            </li>
+          </ul>
+        </div>
+      </section>
+
+      <!-- ORDERS -->
+      <section v-if="view==='orders'">
+        <div class="row" style="margin-bottom:12px">
+          <div style="flex:0 0 auto"><label>Status</label>
+            <select v-model="oStatus" @change="reloadOrders" style="width:auto">
+              <option value="">All</option>
+              <option value="draft">draft</option>
+              <option value="placed">placed</option>
+              <option value="shipped">shipped</option>
+              <option value="cancelled">cancelled</option>
+            </select>
+          </div>
+          <div class="spacer"></div>
+          <div class="row" style="gap:8px">
+            <input name="o-customer" v-model="ocForm.customer" placeholder="Customer name" style="width:180px">
+            <button class="primary small" name="btn-new-order" @click="newOrder()">+ New order</button>
+          </div>
+        </div>
+
+        <div class="card">
+          <div v-if="!oItems.length" class="muted">No orders. Create a draft to get started.</div>
+          <table v-else>
+            <thead><tr><th>#</th><th>Customer</th><th>Status</th><th>Lines</th><th>Total</th><th></th></tr></thead>
+            <tbody>
+              <tr v-for="o in oItems" :key="o.id">
+                <td>{{o.id}}</td>
+                <td>{{o.customerName}}</td>
+                <td><span class="badge" :class="o.status">{{o.status}}</span></td>
+                <td class="money">{{o.lines.length}}</td>
+                <td class="money">{{fmt(o.totalCents)}}</td>
+                <td><button class="small" name="btn-open" @click="openOrder(o.id)">Open</button></td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+        <div v-if="order" class="card">
+          <div class="row" style="margin-bottom:8px">
+            <h2>Order #{{order.id}} — {{order.customerName}}</h2>
+            <span class="badge" :class="order.status">{{order.status}}</span>
+            <div class="spacer"></div>
+            <button @click="closeOrder()">Close</button>
+          </div>
+
+          <div v-if="order.status==='draft'">
+            <div class="row" style="margin-bottom:8px">
+              <div><label>Product</label>
+                <select name="l-product" v-model.number="lineForm.productId">
+                  <option :value="null" disabled>Select…</option>
+                  <option v-for="p in allProducts" :key="p.id" :value="p.id">{{p.sku}} — {{p.name}} ({{fmt(p.priceCents)}})</option>
+                </select>
+              </div>
+              <div style="flex:0 0 110px"><label>Qty</label><input name="l-qty" v-model.number="lineForm.quantity" type="number" min="1"></div>
+              <div style="flex:0 0 130px"><label>Unit price (cents)</label><input name="l-price" v-model.number="lineForm.unitPriceCents" type="number"></div>
+              <div style="flex:0 0 auto"><label>&nbsp;</label><button class="primary small" name="btn-add-line" @click="addLine()">Add line</button></div>
+            </div>
+          </div>
+
+          <div v-if="!order.lines.length" class="muted">This order has no lines yet.</div>
+          <table v-else>
+            <thead><tr><th>Product</th><th>Qty</th><th>Unit price</th><th>Line total</th><th v-if="order.status==='draft'"></th></tr></thead>
+            <tbody>
+              <tr v-for="l in order.lines" :key="l.id">
+                <td>{{l.productSku}} — {{l.productName}}</td>
+                <td class="money">{{l.quantity}}</td>
+                <td class="money">{{fmt(l.unitPriceCents)}}</td>
+                <td class="money">{{fmt(l.quantity*l.unitPriceCents)}}</td>
+                <td v-if="order.status==='draft'" style="white-space:nowrap">
+                  <button class="small" @click="openLineEdit(l)">Change</button>
+                  <button class="small danger" @click="removeLine(l)">Remove</button>
+                </td>
+              </tr>
+            </tbody>
+            <tfoot><tr><th colspan="3">Total</th><th class="money">{{fmt(order.totalCents)}}</th><th v-if="order.status==='draft'"></th></tr></tfoot>
+          </table>
+
+          <div v-if="lineEdit" class="row" style="margin-top:10px">
+            <div style="flex:0 0 110px"><label>Qty</label><input v-model.number="lineEdit.quantity" type="number" min="1"></div>
+            <div style="flex:0 0 130px"><label>Unit price (cents)</label><input v-model.number="lineEdit.unitPriceCents" type="number"></div>
+            <div style="flex:0 0 auto"><label>&nbsp;</label><button class="primary small" @click="saveLine()">Save</button>
+            <button class="small" @click="lineEdit=null">Cancel</button></div>
+          </div>
+
+          <div class="row" style="margin-top:12px">
+            <button v-if="order.status==='draft'" class="primary" name="btn-place" @click="transition('place')">Place order</button>
+            <button v-if="order.status==='placed'" class="primary" name="btn-ship" @click="transition('ship')">Ship</button>
+            <button v-if="order.status==='draft'||order.status==='placed'" class="danger" name="btn-cancel" @click="transition('cancel')">Cancel</button>
+            <button v-if="order.status==='draft'" name="btn-del-draft" @click="deleteOrder()">Delete draft</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- USERS -->
+      <section v-if="view==='users' && isAdmin">
+        <h2>Users</h2>
+        <div class="card">
+          <div v-if="!uItems.length" class="muted">No users.</div>
+          <table v-else>
+            <thead><tr><th>Username</th><th>Role</th><th></th></tr></thead>
+            <tbody>
+              <tr v-for="u in uItems" :key="u.id">
+                <td>{{u.username}}</td>
+                <td>
+                  <select v-model="u.role" @change="changeRole(u)" style="width:auto">
+                    <option value="admin">admin</option>
+                    <option value="clerk">clerk</option>
+                  </select>
+                </td>
+                <td><button class="small danger" @click="deleteUser(u)">Delete</button></td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+        <div class="card">
+          <h2>New user</h2>
+          <div class="grid2">
+            <div class="field"><label>Username</label><input name="u-username" v-model="uForm.username"></div>
+            <div class="field"><label>Password</label><input name="u-password" v-model="uForm.password" type="password"></div>
+            <div class="field"><label>Role</label>
+              <select name="u-role" v-model="uForm.role"><option value="clerk">clerk</option><option value="admin">admin</option></select>
+            </div>
+          </div>
+          <button class="primary" name="btn-create-user" @click="createUser()">Create user</button>
+        </div>
+      </section>
+    </main>
+  </div>
+</div>
+
+<script>
+const { createApp, ref, computed, onMounted } = Vue;
+
+// localStorage is not available in sandboxed iframes (no allow-same-origin);
+// guard every access so the app still works there (sessions just won't persist).
+const store = {
+  get(k){ try { return localStorage.getItem(k); } catch(e){ return null; } },
+  set(k,v){ try { localStorage.setItem(k, v); } catch(e){} },
+  del(k){ try { localStorage.removeItem(k); } catch(e){} }
+};
+
+createApp({
+  setup() {
+    const token = ref(store.get('token') || '');
+    const user = ref(JSON.parse(store.get('user') || 'null'));
+    const view = ref('dashboard');
+    const banner = ref(null);
+    const login = ref({ username:'', password:'' });
+    const loginError = ref('');
+
+    const isAdmin = computed(() => user.value && user.value.role === 'admin');
+    const tabs = computed(() => {
+      const t = [ {id:'dashboard',label:'Dashboard'}, {id:'products',label:'Products'}, {id:'orders',label:'Orders'} ];
+      if (isAdmin.value) t.push({id:'users',label:'Users'});
+      return t;
+    });
+
+    // ---- api ----
+    async function api(path, opts={}) {
+      const headers = {};
+      if (token.value) headers['Authorization'] = 'Bearer ' + token.value;
+      let body;
+      if (opts.body !== undefined) {
+        if (typeof opts.body === 'string') { body = opts.body; }
+        else { body = JSON.stringify(opts.body); headers['Content-Type'] = 'application/json'; }
+      }
+      const res = await fetch(path, { method: opts.method || 'GET', headers, body });
+      const text = await res.text();
+      let data = null;
+      try { data = text ? JSON.parse(text) : null; } catch(e) { data = text; }
+      if (!res.ok) {
+        const err = new Error((data && data.error) || ('HTTP ' + res.status));
+        err.status = res.status;
+        throw err;
+      }
+      return data;
+    }
+    function ok(text){ banner.value = { kind:'ok', text }; }
+    function fail(err){ banner.value = { kind:'error', text: err.message || String(err) }; }
+
+    // ---- auth ----
+    async function doLogin(){
+      loginError.value = '';
+      try {
+        const r = await api('/api/login', { method:'POST', body:{ username:login.value.username, password:login.value.password } });
+        token.value = r.token; user.value = r.user;
+        store.set('token', r.token);
+        store.set('user', JSON.stringify(r.user));
+        await loadForView();
+      } catch(e){ loginError.value = e.message; }
+    }
+    async function doLogout(){
+      try { await api('/api/logout', { method:'POST' }); } catch(e){}
+      token.value=''; user.value=null;
+      store.del('token'); store.del('user');
+    }
+
+    // ---- dashboard ----
+    const summary = ref(null);
+    async function loadSummary(){ try { summary.value = await api('/api/reports/summary'); } catch(e){ fail(e); } }
+
+    // ---- products ----
+    const pQuery = ref({ q:'', lowStock:false, sort:'', limit:25, offset:0 });
+    const pItems = ref([]); const pTotal = ref(0);
+    const pOffset = ref(0); const pLimit = ref(25);
+    const pStart = computed(() => pOffset.value);
+    const pEnd = computed(() => Math.min(pOffset.value + pLimit.value, pTotal.value));
+    const productForm = ref(null);
+    const adjustProduct = ref(null); const adjustChange = ref(0); const adjustReason = ref(''); const adjustHistory = ref([]);
+    const allProducts = ref([]);
+
+    function productsParams(){
+      const q = pQuery.value;
+      const s = new URLSearchParams();
+      if (q.q) s.set('q', q.q);
+      if (q.lowStock) s.set('lowStock','true');
+      if (q.sort) s.set('sort', q.sort);
+      s.set('limit', String(q.limit)); s.set('offset', String(q.offset));
+      return s.toString();
+    }
+    async function reloadProducts(){
+      try {
+        const r = await api('/api/products?' + productsParams());
+        pItems.value = r.items; pTotal.value = r.total;
+      } catch(e){ fail(e); }
+    }
+    let debTimer = null;
+    function debounceProducts(){ clearTimeout(debTimer); debTimer = setTimeout(()=>{ pOffset.value=0; reloadProducts(); }, 300); }
+
+    function openCreate(){ productForm.value = { id:null, sku:'', name:'', priceCents:0, stock:0, reorderLevel:0 }; }
+    function openEdit(p){ productForm.value = { id:p.id, sku:p.sku, name:p.name, priceCents:p.priceCents, stock:p.stock, reorderLevel:p.reorderLevel }; }
+    async function saveProduct(){
+      const f = productForm.value;
+      try {
+        if (f.id) {
+          const body = { sku:f.sku, name:f.name, priceCents:Number(f.priceCents), reorderLevel:Number(f.reorderLevel) };
+          await api('/api/products/'+f.id, { method:'PUT', body });
+          ok('Product updated.');
+        } else {
+          const body = { sku:f.sku, name:f.name, priceCents:Number(f.priceCents), stock:Number(f.stock), reorderLevel:Number(f.reorderLevel) };
+          await api('/api/products', { method:'POST', body });
+          ok('Product created.');
+        }
+        productForm.value = null;
+        await reloadProducts(); await loadAllProducts();
+      } catch(e){ fail(e); }
+    }
+    async function deleteProduct(p){
+      if (!confirm('Delete product ' + p.sku + '?')) return;
+      try { await api('/api/products/'+p.id, { method:'DELETE' }); ok('Product deleted.'); await reloadProducts(); await loadAllProducts(); }
+      catch(e){ fail(e); }
+    }
+    async function openAdjust(p){
+      adjustProduct.value = p; adjustChange.value = 0; adjustReason.value = '';
+      try { const r = await api('/api/products/'+p.id+'/movements'); adjustHistory.value = r.items; } catch(e){ fail(e); }
+    }
+    function closeAdjust(){ adjustProduct.value = null; adjustHistory.value = []; }
+    async function doAdjust(){
+      try {
+        await api('/api/products/'+adjustProduct.value.id+'/adjust', { method:'POST', body:{ change:Number(adjustChange.value), reason:adjustReason.value } });
+        ok('Stock adjusted.');
+        const r = await api('/api/products/'+adjustProduct.value.id+'/movements'); adjustHistory.value = r.items;
+        adjustProduct.value = await api('/api/products/'+adjustProduct.value.id);
+        adjustChange.value = 0; adjustReason.value = '';
+        await reloadProducts(); await loadAllProducts();
+      } catch(e){ fail(e); }
+    }
+    async function loadAllProducts(){
+      try { const r = await api('/api/products?limit=1000&sort=sku'); allProducts.value = r.items; } catch(e){}
+    }
+    async function exportCsv(){
+      try {
+        const res = await fetch('/api/products/export.csv', { headers:{ Authorization:'Bearer '+token.value } });
+        if (!res.ok) throw new Error((await res.json()).error || 'HTTP '+res.status);
+        const text = await res.text();
+        const blob = new Blob([text], { type:'text/csv' });
+        const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = 'products.csv'; a.click();
+        URL.revokeObjectURL(a.href);
+      } catch(e){ fail(e); }
+    }
+    async function importCsv(ev){
+      const file = ev.target.files[0]; ev.target.value = '';
+      if (!file) return;
+      const text = await file.text();
+      try {
+        const r = await api('/api/products/import', { method:'POST', body:text });
+        ok('Imported ' + r.imported + ' row(s).');
+        await reloadProducts(); await loadAllProducts();
+      } catch(e){ fail(e); }
+    }
+
+    // ---- orders ----
+    const oStatus = ref('');
+    const oItems = ref([]);
+    const order = ref(null);
+    const lineForm = ref({ productId:null, quantity:1, unitPriceCents:null });
+    const lineEdit = ref(null);
+
+    async function reloadOrders(){
+      try {
+        const s = oStatus.value ? '?status='+oStatus.value : '';
+        const r = await api('/api/orders'+s);
+        oItems.value = r.items;
+      } catch(e){ fail(e); }
+    }
+    const ocForm = ref({ customer:'' });
+    async function newOrder(){
+      const name = ocForm.value.customer.trim();
+      if (!name) { fail(new Error('Enter a customer name')); return; }
+      try {
+        const o = await api('/api/orders', { method:'POST', body:{ customerName:name } });
+        ok('Draft order created.');
+        ocForm.value.customer = '';
+        await reloadOrders();
+        await openOrder(o.id);
+      } catch(e){ fail(e); }
+    }
+    async function openOrder(id){
+      try { order.value = await api('/api/orders/'+id); lineForm.value = { productId:null, quantity:1, unitPriceCents:null }; lineEdit.value=null; }
+      catch(e){ fail(e); }
+    }
+    function closeOrder(){ order.value = null; lineEdit.value = null; }
+    async function refreshOrder(){
+      try { order.value = await api('/api/orders/'+order.value.id); await reloadOrders(); } catch(e){ fail(e); }
+    }
+    async function addLine(){
+      const f = lineForm.value;
+      if (!f.productId) { fail(new Error('Choose a product')); return; }
+      const body = { productId:Number(f.productId), quantity:Number(f.quantity) };
+      if (f.unitPriceCents !== null && f.unitPriceCents !== '') body.unitPriceCents = Number(f.unitPriceCents);
+      try {
+        await api('/api/orders/'+order.value.id+'/lines', { method:'POST', body });
+        ok('Line added.');
+        lineForm.value = { productId:null, quantity:1, unitPriceCents:null };
+        await refreshOrder();
+      } catch(e){ fail(e); }
+    }
+    function openLineEdit(l){ lineEdit.value = { id:l.id, quantity:l.quantity, unitPriceCents:l.unitPriceCents }; }
+    async function saveLine(){
+      const l = lineEdit.value;
+      const body = { quantity:Number(l.quantity), unitPriceCents:Number(l.unitPriceCents) };
+      try {
+        await api('/api/orders/'+order.value.id+'/lines/'+l.id, { method:'PUT', body });
+        ok('Line updated.'); lineEdit.value = null; await refreshOrder();
+      } catch(e){ fail(e); }
+    }
+    async function removeLine(l){
+      if (!confirm('Remove this line?')) return;
+      try { await api('/api/orders/'+order.value.id+'/lines/'+l.id, { method:'DELETE' }); ok('Line removed.'); await refreshOrder(); }
+      catch(e){ fail(e); }
+    }
+    async function transition(action){
+      try {
+        await api('/api/orders/'+order.value.id+'/'+action, { method:'POST' });
+        ok('Order ' + action + 'd.');
+        await refreshOrder();
+      } catch(e){ fail(e); await refreshOrder(); }
+    }
+    async function deleteOrder(){
+      if (!confirm('Delete this draft order?')) return;
+      try { await api('/api/orders/'+order.value.id, { method:'DELETE' }); ok('Order deleted.'); closeOrder(); await reloadOrders(); }
+      catch(e){ fail(e); }
+    }
+
+    // ---- users ----
+    const uItems = ref([]);
+    const uForm = ref({ username:'', password:'', role:'clerk' });
+    async function loadUsers(){ try { const r = await api('/api/users'); uItems.value = r.items; } catch(e){ fail(e); } }
+    async function createUser(){
+      try {
+        await api('/api/users', { method:'POST', body:{ username:uForm.value.username, password:uForm.value.password, role:uForm.value.role } });
+        ok('User created.'); uForm.value = { username:'', password:'', role:'clerk' }; await loadUsers();
+      } catch(e){ fail(e); }
+    }
+    async function changeRole(u){
+      const prev = u.role;
+      try {
+        await api('/api/users/'+u.id, { method:'PUT', body:{ role:u.role } });
+        ok('Role updated.'); await loadUsers();
+      } catch(e){ fail(e); u.role = prev; await loadUsers(); }
+    }
+    async function deleteUser(u){
+      if (!confirm('Delete user ' + u.username + '?')) return;
+      try { await api('/api/users/'+u.id, { method:'DELETE' }); ok('User deleted.'); await loadUsers(); }
+      catch(e){ fail(e); }
+    }
+
+    // ---- view loading ----
+    async function go(v){ view.value = v; await loadForView(); }
+    async function loadForView(){
+      if (view.value === 'dashboard') await loadSummary();
+      else if (view.value === 'products'){ await reloadProducts(); await loadAllProducts(); }
+      else if (view.value === 'orders'){ await reloadOrders(); await loadAllProducts(); }
+      else if (view.value === 'users') await loadUsers();
+    }
+
+    // ---- helpers ----
+    function fmt(c){ return (Number(c||0)/100).toFixed(2); }
+    function when(ms){ return new Date(ms).toLocaleString(); }
+
+    onMounted(async () => {
+      if (user.value) await loadForView();
+    });
+
+    return {
+      token, user, view, banner, login, loginError, isAdmin, tabs,
+      doLogin, doLogout,
+      summary, loadSummary,
+      pQuery, pItems, pTotal, pOffset, pLimit, pStart, pEnd,
+      productForm, adjustProduct, adjustChange, adjustReason, adjustHistory, allProducts,
+      reloadProducts, debounceProducts, openCreate, openEdit, saveProduct, deleteProduct,
+      openAdjust, closeAdjust, doAdjust, exportCsv, importCsv,
+      oStatus, oItems, order, lineForm, lineEdit, ocForm,
+      reloadOrders, newOrder, openOrder, closeOrder, addLine, openLineEdit, saveLine, removeLine, transition, deleteOrder,
+      uItems, uForm, createUser, changeRole, deleteUser,
+      go, fmt, when
+    };
+  }
+}).mount('#app');
+</script>
+</body>
+</html>

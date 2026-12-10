@@ -1,0 +1,62 @@
+== tracker: Build a small issue tracker web app, as a realistic test of Java development.
+Backend: Jav…
+    status running, 0 steps
+    status running, 1 steps
+    status running, 2 steps
+    status running, 3 steps
+    status running, 4 steps
+    status running, 5 steps
+    status running, 6 steps
+    status running, 7 steps
+    status running, 8 steps
+    status running, 9 steps
+    status running, 10 steps
+    status running, 11 steps
+    status running, 12 steps
+    status running, 13 steps
+    status running, 14 steps
+    status running, 15 steps
+    status running, 16 steps
+    status running, 17 steps
+    status running, 18 steps
+    status running, 19 steps
+    status running, 20 steps
+    status running, 21 steps
+    status running, 22 steps
+    status running, 23 steps
+    status running, 24 steps
+    status running, 25 steps
+    status running, 26 steps
+    status running, 27 steps
+    status running, 28 steps
+    status running, 29 steps
+    status running, 30 steps
+    status running, 31 steps
+    status running, 32 steps
+    status running, 33 steps
+    status running, 34 steps
+    status running, 35 steps
+    status running, 36 steps
+    status running, 37 steps
+    status running, 38 steps
+    status running, 39 steps
+    status running, 40 steps
+    status running, 41 steps
+    status running, 42 steps
+    status running, 43 steps
+    status running, 44 steps
+    status running, 45 steps
+    status running, 46 steps
+    status running, 47 steps
+    status running, 48 steps
+    status running, 49 steps
+    status running, 50 steps
+    status running, 51 steps
+    status running, 52 steps
+    status running, 53 steps
+    status running, 54 steps
+    status running, 55 steps
+    status done, 56 steps
+  -> done, 56 steps (18 shell), 1738.1 s, check PASS
+
+1/1 tasks passed; screenshots and results.json in ~/ws/hermit-agent-lab/2026-12-08-java-spike/results/tracker-r1

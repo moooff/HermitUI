@@ -1,0 +1,26 @@
+== javaweb: Build a small todo web app as a test of Java development. Backend: Java 21 with only the J…
+    status running, 0 steps
+    status running, 1 steps
+    status running, 2 steps
+    status running, 3 steps
+    status running, 4 steps
+    status running, 6 steps
+    status running, 7 steps
+    status running, 8 steps
+    status running, 9 steps
+    status running, 10 steps
+    status running, 11 steps
+    status running, 12 steps
+    status running, 13 steps
+    status running, 14 steps
+    status running, 15 steps
+    status running, 16 steps
+    status running, 17 steps
+    status running, 18 steps
+    status running, 19 steps
+    status running, 20 steps
+    status running, 21 steps
+    status done, 22 steps
+  -> done, 22 steps (12 shell), 502.5 s, check PASS
+
+1/1 tasks passed; screenshots and results.json in ~/ws/hermit-agent-lab/2026-12-08-java-spike/results/javaweb2-r2

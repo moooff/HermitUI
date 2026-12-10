@@ -1,0 +1,86 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Todos</title>
+  <script src="/vue.global.prod.js"></script>
+  <style>
+    body { font-family: system-ui, sans-serif; max-width: 480px; margin: 2rem auto; padding: 0 1rem; background: #f7f7f9; color: #222; }
+    h1 { margin-bottom: 0.25rem; }
+    .count { color: #777; font-size: 0.9rem; margin-bottom: 1rem; }
+    form { display: flex; gap: 0.5rem; margin-bottom: 1rem; }
+    input[type="text"] { flex: 1; padding: 0.5rem 0.7rem; border: 1px solid #ccc; border-radius: 6px; font-size: 1rem; }
+    button { padding: 0.5rem 0.9rem; border: 0; border-radius: 6px; background: #3566d6; color: #fff; font-size: 1rem; cursor: pointer; }
+    button:hover { background: #2a53b3; }
+    ul { list-style: none; padding: 0; }
+    li { display: flex; align-items: center; gap: 0.5rem; background: #fff; border: 1px solid #e3e3e8; border-radius: 6px; padding: 0.5rem 0.7rem; margin-bottom: 0.4rem; }
+    li span { flex: 1; }
+    li.done span { text-decoration: line-through; color: #999; }
+    li .del { background: #d63535; }
+    li .del:hover { background: #b32a2a; }
+    .empty { color: #777; }
+  </style>
+</head>
+<body>
+  <div id="app">
+    <h1>Todos</h1>
+    <p class="count">{{ remaining }} of {{ todos.length }} remaining</p>
+    <form @submit.prevent="add">
+      <input type="text" v-model="newTitle" placeholder="What needs doing?" autofocus>
+      <button type="submit">Add</button>
+    </form>
+    <ul>
+      <li v-for="t in todos" :key="t.id" :class="{ done: t.done }">
+        <input type="checkbox" :checked="t.done" @change="toggle(t)">
+        <span>{{ t.title }}</span>
+        <button class="del" @click="remove(t)" title="Delete">✕</button>
+      </li>
+    </ul>
+    <p v-if="todos.length === 0" class="empty">Nothing to do. Enjoy!</p>
+  </div>
+  <script>
+    const { createApp } = Vue;
+    createApp({
+      data() {
+        return { todos: [], newTitle: '' };
+      },
+      computed: {
+        remaining() {
+          return this.todos.filter(t => !t.done).length;
+        }
+      },
+      methods: {
+        async load() {
+          const r = await fetch('/api/todos');
+          if (r.ok) this.todos = await r.json();
+        },
+        async add() {
+          const title = this.newTitle.trim();
+          if (!title) return;
+          const r = await fetch('/api/todos', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ title })
+          });
+          if (r.ok) {
+            this.todos.push(await r.json());
+            this.newTitle = '';
+          }
+        },
+        async toggle(t) {
+          const r = await fetch('/api/todos/' + t.id, { method: 'PUT' });
+          if (r.ok) Object.assign(t, await r.json());
+        },
+        async remove(t) {
+          const r = await fetch('/api/todos/' + t.id, { method: 'DELETE' });
+          if (r.ok) this.todos = this.todos.filter(x => x.id !== t.id);
+        }
+      },
+      mounted() {
+        this.load();
+      }
+    }).mount('#app');
+  </script>
+</body>
+</html>

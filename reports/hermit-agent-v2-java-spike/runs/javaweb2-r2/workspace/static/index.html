@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>Todos</title>
+  <script src="/vue.global.prod.js"></script>
+  <style>
+    body { font-family: system-ui, sans-serif; max-width: 480px; margin: 2rem auto; padding: 0 1rem; }
+    h1 { margin-bottom: 0.5rem; }
+    form { display: flex; gap: 0.5rem; margin-bottom: 1rem; }
+    input { flex: 1; padding: 0.5rem; font-size: 1rem; }
+    button { padding: 0.5rem 0.75rem; font-size: 1rem; cursor: pointer; }
+    ul { list-style: none; padding: 0; }
+    li { display: flex; align-items: center; gap: 0.5rem; padding: 0.4rem 0; border-bottom: 1px solid #ddd; }
+    li span { flex: 1; cursor: pointer; }
+    li.done span { text-decoration: line-through; color: #888; }
+    .empty { color: #888; }
+  </style>
+</head>
+<body>
+  <div id="app">
+    <h1>Todos</h1>
+    <form @submit.prevent="add">
+      <input v-model="newTitle" placeholder="What needs to be done?" />
+      <button type="submit">Add</button>
+    </form>
+    <ul>
+      <li v-for="t in todos" :key="t.id" :class="{ done: t.done }">
+        <span @click="toggle(t)">{{ t.title }}</span>
+        <button @click="remove(t)">Delete</button>
+      </li>
+    </ul>
+    <p v-if="!todos.length" class="empty">Nothing to do.</p>
+  </div>
+  <script>
+    const { createApp } = Vue;
+    createApp({
+      data() {
+        return { todos: [], newTitle: '' };
+      },
+      async mounted() {
+        await this.load();
+      },
+      methods: {
+        async load() {
+          const r = await fetch('/api/todos');
+          this.todos = await r.json();
+        },
+        async add() {
+          const title = this.newTitle.trim();
+          if (!title) return;
+          const r = await fetch('/api/todos', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ title })
+          });
+          if (r.ok) {
+            this.todos.push(await r.json());
+            this.newTitle = '';
+          }
+        },
+        async toggle(t) {
+          const r = await fetch('/api/todos/' + t.id, { method: 'PUT' });
+          if (r.ok) t.done = (await r.json()).done;
+        },
+        async remove(t) {
+          const r = await fetch('/api/todos/' + t.id, { method: 'DELETE' });
+          if (r.ok) this.todos = this.todos.filter(x => x.id !== t.id);
+        }
+      }
+    }).mount('#app');
+  </script>
+</body>
+</html>

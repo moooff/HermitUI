@@ -1,0 +1,82 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Todos</title>
+  <script src="/vue.global.prod.js"></script>
+  <style>
+    body { font-family: system-ui, sans-serif; max-width: 480px; margin: 2rem auto; padding: 0 1rem; background: #f7f7f7; }
+    h1 { font-size: 1.4rem; }
+    form { display: flex; gap: .5rem; margin-bottom: 1rem; }
+    input[type=text] { flex: 1; padding: .5rem; border: 1px solid #ccc; border-radius: 4px; }
+    button { padding: .5rem .8rem; border: 1px solid #ccc; border-radius: 4px; background: #fff; cursor: pointer; }
+    button.primary { background: #4285f4; color: #fff; border-color: #4285f4; }
+    ul { list-style: none; padding: 0; }
+    li { display: flex; align-items: center; gap: .6rem; background: #fff; border: 1px solid #e3e3e3; border-radius: 4px; padding: .5rem .7rem; margin-bottom: .4rem; }
+    li span { flex: 1; }
+    li.done span { text-decoration: line-through; color: #999; }
+    .count { color: #777; font-size: .9rem; margin-top: .8rem; }
+  </style>
+</head>
+<body>
+  <div id="app">
+    <h1>Todos</h1>
+    <form @submit.prevent="add">
+      <input v-model="newTitle" type="text" placeholder="What needs doing?" required>
+      <button class="primary" type="submit">Add</button>
+    </form>
+    <ul>
+      <li v-for="t in todos" :key="t.id" :class="{ done: t.done }">
+        <input type="checkbox" :checked="t.done" @change="toggle(t)">
+        <span>{{ t.title }}</span>
+        <button @click="remove(t)">Delete</button>
+      </li>
+    </ul>
+    <p class="count" v-if="todos.length">
+      {{ todos.filter(t => !t.done).length }} open of {{ todos.length }}
+    </p>
+  </div>
+
+  <script>
+    const { createApp, ref } = Vue;
+    createApp({
+      setup() {
+        const todos = ref([]);
+        const newTitle = ref('');
+
+        async function load() {
+          const r = await fetch('/api/todos');
+          todos.value = await r.json();
+        }
+
+        async function add() {
+          const title = newTitle.value.trim();
+          if (!title) return;
+          const r = await fetch('/api/todos', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ title })
+          });
+          const t = await r.json();
+          todos.value.push(t);
+          newTitle.value = '';
+        }
+
+        async function toggle(t) {
+          const r = await fetch('/api/todos/' + t.id, { method: 'PUT' });
+          Object.assign(t, await r.json());
+        }
+
+        async function remove(t) {
+          await fetch('/api/todos/' + t.id, { method: 'DELETE' });
+          todos.value = todos.value.filter(x => x.id !== t.id);
+        }
+
+        load();
+        return { todos, newTitle, add, toggle, remove };
+      }
+    }).mount('#app');
+  </script>
+</body>
+</html>

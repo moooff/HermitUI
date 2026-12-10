@@ -1,0 +1,376 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Issue Tracker</title>
+<script src="/vue.global.prod.js"></script>
+<style>
+  :root { --bg:#f5f6f8; --card:#fff; --line:#e3e6ea; --ink:#1f2733; --muted:#6b7684;
+          --accent:#2f6fed; --open:#2f6fed; --prog:#b26a00; --done:#1f9d55; }
+  * { box-sizing: border-box; }
+  body { margin:0; font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
+         background: var(--bg); color: var(--ink); }
+  header { background:#fff; border-bottom:1px solid var(--line); padding:14px 20px;
+           display:flex; align-items:center; gap:12px; }
+  header h1 { font-size:18px; margin:0; }
+  .wrap { padding:18px 20px; max-width:1200px; margin:0 auto; }
+  .row { display:flex; gap:10px; flex-wrap:wrap; align-items:center; margin-bottom:14px; }
+  select, input, button, textarea { font:inherit; padding:7px 10px; border:1px solid var(--line);
+        border-radius:7px; background:#fff; color:var(--ink); }
+  button { cursor:pointer; background:var(--accent); color:#fff; border-color:var(--accent); }
+  button.secondary { background:#fff; color:var(--ink); border-color:var(--line); }
+  button.danger { background:#d64545; border-color:#d64545; }
+  button:disabled { opacity:.5; cursor:not-allowed; }
+  .board { display:grid; grid-template-columns:repeat(3,1fr); gap:14px; }
+  .col { background:#eef1f5; border-radius:10px; padding:10px; min-height:120px; }
+  .col h3 { margin:2px 4px 10px; font-size:13px; text-transform:uppercase; letter-spacing:.04em;
+            color:var(--muted); display:flex; justify-content:space-between; }
+  .card { background:var(--card); border:1px solid var(--line); border-radius:9px; padding:10px;
+          margin-bottom:10px; box-shadow:0 1px 2px rgba(0,0,0,.04); }
+  .card .title { font-weight:600; cursor:pointer; }
+  .card .desc { color:var(--muted); font-size:12px; margin:4px 0; white-space:pre-wrap; }
+  .badge { display:inline-block; font-size:11px; padding:2px 7px; border-radius:10px; color:#fff; }
+  .badge.low { background:#7a8699; } .badge.medium { background:#b26a00; } .badge.high { background:#d64545; }
+  .meta { font-size:11px; color:var(--muted); margin-top:6px; }
+  .actions { display:flex; gap:6px; margin-top:8px; flex-wrap:wrap; }
+  .actions button { font-size:12px; padding:4px 9px; }
+  .error { background:#fdecec; color:#b03030; border:1px solid #f3c1c1; border-radius:8px;
+           padding:9px 12px; margin-bottom:14px; }
+  .detail { position:fixed; inset:0; background:rgba(20,25,35,.45); display:flex;
+            align-items:flex-start; justify-content:center; padding-top:5vh; }
+  .panel { background:#fff; border-radius:12px; width:560px; max-width:92vw; max-height:88vh;
+           overflow:auto; padding:18px; }
+  .panel h2 { margin:0 0 4px; font-size:17px; }
+  .field { margin:10px 0; } .field label { display:block; font-size:12px; color:var(--muted); margin-bottom:4px; }
+  .field input, .field select, .field textarea { width:100%; }
+  .comment { border-top:1px solid var(--line); padding:8px 0; font-size:13px; }
+  .comment .who { font-size:11px; color:var(--muted); }
+  .empty { color:var(--muted); font-size:13px; text-align:center; padding:18px 0; }
+  .pager { display:flex; gap:8px; align-items:center; margin-top:14px; }
+</style>
+</head>
+<body>
+<div id="app">
+  <header>
+    <h1>Issue Tracker</h1>
+    <span style="color:var(--muted);font-size:13px">Java 21 + SQLite + Vue 3</span>
+  </header>
+  <div class="wrap">
+
+    <div class="row">
+      <select v-model="currentProjectId" @change="onProjectChange" style="min-width:200px">
+        <option value="" disabled>Select a project…</option>
+        <option v-for="p in projects" :key="p.id" :value="p.id">{{ p.name }}</option>
+      </select>
+      <input v-model="newProjectName" placeholder="New project name" @keyup.enter="createProject">
+      <button @click="createProject">Create project</button>
+      <button class="secondary" @click="renameProject" :disabled="!currentProjectId">Rename</button>
+      <button class="danger" @click="deleteProject" :disabled="!currentProjectId">Delete</button>
+    </div>
+
+    <div v-if="error" class="error" @click="error=''">{{ error }}</div>
+
+    <div v-if="!currentProjectId">
+      <div class="empty">Select or create a project to see its board.</div>
+    </div>
+
+    <template v-else>
+      <div class="row">
+        <input v-model="filters.q" placeholder="Search title or description…" @keyup.enter="refresh">
+        <select v-model="filters.status" @change="refresh">
+          <option value="">All statuses</option>
+          <option value="open">Open</option>
+          <option value="in_progress">In progress</option>
+          <option value="done">Done</option>
+        </select>
+        <select v-model="filters.priority" @change="refresh">
+          <option value="">All priorities</option>
+          <option value="low">Low</option>
+          <option value="medium">Medium</option>
+          <option value="high">High</option>
+        </select>
+        <select v-model.number="filters.limit" @change="resetPaging">
+          <option :value="10">10 / page</option>
+          <option :value="25">25 / page</option>
+          <option :value="50">50 / page</option>
+        </select>
+        <button class="secondary" @click="refresh">Refresh</button>
+      </div>
+
+      <div class="row" style="background:#fff;border:1px solid var(--line);border-radius:10px;padding:10px 12px">
+        <input v-model="newIssue.title" placeholder="Issue title (required)" style="flex:1;min-width:180px">
+        <input v-model="newIssue.description" placeholder="Description" style="flex:1;min-width:180px">
+        <select v-model="newIssue.priority">
+          <option value="low">low</option>
+          <option value="medium">medium</option>
+          <option value="high">high</option>
+        </select>
+        <button @click="createIssue">Create issue</button>
+      </div>
+
+      <div class="board">
+        <div class="col" v-for="c in columns" :key="c.key">
+          <h3><span>{{ c.label }}</span><span>{{ stats[c.key] }}</span></h3>
+          <div v-if="issuesByStatus[c.key].length === 0" class="empty">No issues</div>
+          <div class="card" v-for="issue in issuesByStatus[c.key]" :key="issue.id">
+            <div class="title" @click="openIssue(issue)">{{ issue.title }}</div>
+            <div class="desc" v-if="issue.description">{{ issue.description }}</div>
+            <div class="meta">
+              <span class="badge" :class="issue.priority">{{ issue.priority }}</span>
+              <span v-if="issue.priority"> #{{ issue.id }}</span>
+              <span v-if="issue.created_at"> · {{ issue.created_at }}</span>
+            </div>
+            <div class="actions">
+              <button v-for="m in moves(issue)" :key="m.to" @click="moveIssue(issue, m.to)">{{ m.label }}</button>
+              <button class="secondary" @click="openIssue(issue)">Details</button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="pager">
+        <button class="secondary" :disabled="filters.offset <= 0" @click="prevPage">← Prev</button>
+        <span style="color:var(--muted);font-size:13px">offset {{ filters.offset }}, showing {{ issues.length }} of the page</span>
+        <button class="secondary" :disabled="issues.length < filters.limit" @click="nextPage">Next →</button>
+      </div>
+    </template>
+  </div>
+
+  <div class="detail" v-if="selectedIssue" @click.self="closeDetail">
+    <div class="panel">
+      <h2>{{ selectedIssue.title }}</h2>
+      <div class="meta">
+        <span class="badge" :class="selectedIssue.priority">{{ selectedIssue.priority }}</span>
+        <span> · status: {{ selectedIssue.status }}</span>
+        <span v-if="selectedIssue.created_at"> · created {{ selectedIssue.created_at }}</span>
+      </div>
+
+      <div class="field">
+        <label>Title</label>
+        <input v-model="editTitle">
+      </div>
+      <div class="field">
+        <label>Description</label>
+        <textarea v-model="editDescription" rows="3"></textarea>
+      </div>
+      <div class="field">
+        <label>Priority</label>
+        <select v-model="editPriority">
+          <option value="low">low</option>
+          <option value="medium">medium</option>
+          <option value="high">high</option>
+        </select>
+      </div>
+
+      <div class="actions">
+        <button @click="saveIssue">Save changes</button>
+        <button v-for="m in moves(selectedIssue)" :key="m.to" @click="moveIssue(selectedIssue, m.to)">{{ m.label }}</button>
+        <button class="danger" @click="deleteIssue">Delete issue</button>
+        <button class="secondary" @click="closeDetail">Close</button>
+      </div>
+
+      <h3 style="margin-top:18px;font-size:14px">Comments ({{ comments.length }})</h3>
+      <div v-if="comments.length === 0" class="empty">No comments yet.</div>
+      <div class="comment" v-for="cm in comments" :key="cm.id">
+        <div>{{ cm.body }}</div>
+        <div class="who">{{ cm.created_at }}</div>
+      </div>
+      <div class="field">
+        <textarea v-model="newComment" rows="2" placeholder="Add a comment…"></textarea>
+      </div>
+      <button @click="addComment">Add comment</button>
+    </div>
+  </div>
+</div>
+
+<script>
+const { createApp } = Vue;
+
+createApp({
+  data() {
+    return {
+      projects: [],
+      currentProjectId: '',
+      newProjectName: '',
+      newIssue: { title: '', description: '', priority: 'medium' },
+      issues: [],
+      stats: { open: 0, in_progress: 0, done: 0 },
+      filters: { q: '', status: '', priority: '', limit: 50, offset: 0 },
+      error: '',
+      selectedIssue: null,
+      comments: [],
+      newComment: '',
+      editTitle: '',
+      editDescription: '',
+      editPriority: 'medium',
+      columns: [
+        { key: 'open', label: 'Open' },
+        { key: 'in_progress', label: 'In progress' },
+        { key: 'done', label: 'Done' }
+      ]
+    };
+  },
+  computed: {
+    issuesByStatus() {
+      const out = { open: [], in_progress: [], done: [] };
+      for (const i of this.issues) {
+        if (out[i.status]) out[i.status].push(i);
+      }
+      return out;
+    }
+  },
+  methods: {
+    async api(path, opts) {
+      const res = await fetch(path, Object.assign({ headers: { 'Content-Type': 'application/json' } }, opts));
+      const text = await res.text();
+      let data = null;
+      try { data = text ? JSON.parse(text) : null; } catch (e) { data = null; }
+      if (!res.ok) {
+        const msg = (data && data.error) ? data.error : ('HTTP ' + res.status);
+        this.error = msg;
+        throw new Error(msg);
+      }
+      return data;
+    },
+    async loadProjects() {
+      this.projects = await this.api('/api/projects');
+    },
+    async refresh() {
+      if (!this.currentProjectId) return;
+      const f = this.filters;
+      const params = new URLSearchParams();
+      if (f.status) params.set('status', f.status);
+      if (f.priority) params.set('priority', f.priority);
+      if (f.q) params.set('q', f.q);
+      params.set('limit', f.limit);
+      params.set('offset', f.offset);
+      this.issues = await this.api('/api/projects/' + this.currentProjectId + '/issues?' + params);
+      this.stats = await this.api('/api/projects/' + this.currentProjectId + '/stats');
+    },
+    onProjectChange() {
+      this.filters.offset = 0;
+      this.refresh();
+    },
+    resetPaging() { this.filters.offset = 0; this.refresh(); },
+    prevPage() {
+      this.filters.offset = Math.max(0, this.filters.offset - this.filters.limit);
+      this.refresh();
+    },
+    nextPage() {
+      this.filters.offset += this.filters.limit;
+      this.refresh();
+    },
+    async createIssue() {
+      if (!this.newIssue.title.trim()) { this.error = 'Issue title is required'; return; }
+      try {
+        await this.api('/api/projects/' + this.currentProjectId + '/issues', {
+          method: 'POST',
+          body: JSON.stringify({ title: this.newIssue.title, description: this.newIssue.description, priority: this.newIssue.priority })
+        });
+        this.newIssue = { title: '', description: '', priority: 'medium' };
+        await this.refresh();
+      } catch (e) { /* error already set */ }
+    },
+    async createProject() {
+      if (!this.newProjectName.trim()) { this.error = 'Project name is required'; return; }
+      try {
+        const p = await this.api('/api/projects', { method: 'POST', body: JSON.stringify({ name: this.newProjectName }) });
+        this.newProjectName = '';
+        await this.loadProjects();
+        this.currentProjectId = p.id;
+        this.filters.offset = 0;
+        await this.refresh();
+      } catch (e) { /* error already set */ }
+    },
+    async renameProject() {
+      const p = this.projects.find(x => x.id == this.currentProjectId);
+      const name = prompt('New name for project', p ? p.name : '');
+      if (name === null) return;
+      try {
+        await this.api('/api/projects/' + this.currentProjectId, { method: 'PUT', body: JSON.stringify({ name }) });
+        await this.loadProjects();
+      } catch (e) { /* error already set */ }
+    },
+    async deleteProject() {
+      const p = this.projects.find(x => x.id == this.currentProjectId);
+      if (!confirm('Delete project "' + (p ? p.name : '') + '"?')) return;
+      try {
+        await this.api('/api/projects/' + this.currentProjectId, { method: 'DELETE' });
+        this.currentProjectId = '';
+        this.issues = [];
+        this.stats = { open: 0, in_progress: 0, done: 0 };
+        await this.loadProjects();
+      } catch (e) { /* error already set */ }
+    },
+    moves(issue) {
+      const map = {
+        open: [{ to: 'in_progress', label: 'Start' }],
+        in_progress: [{ to: 'done', label: 'Done' }, { to: 'open', label: 'Reopen' }],
+        done: []
+      };
+      return map[issue.status] || [];
+    },
+    async moveIssue(issue, to) {
+      try {
+        await this.api('/api/issues/' + issue.id + '/status', { method: 'PATCH', body: JSON.stringify({ status: to }) });
+        await this.refresh();
+        if (this.selectedIssue && this.selectedIssue.id === issue.id) {
+          this.selectedIssue = await this.api('/api/issues/' + issue.id);
+        }
+      } catch (e) { /* error already set */ }
+    },
+    async openIssue(issue) {
+      this.selectedIssue = await this.api('/api/issues/' + issue.id);
+      this.editTitle = this.selectedIssue.title;
+      this.editDescription = this.selectedIssue.description;
+      this.editPriority = this.selectedIssue.priority;
+      this.newComment = '';
+      this.comments = await this.api('/api/issues/' + issue.id + '/comments');
+    },
+    closeDetail() {
+      this.selectedIssue = null;
+      this.comments = [];
+    },
+    async saveIssue() {
+      if (!this.selectedIssue) return;
+      try {
+        await this.api('/api/issues/' + this.selectedIssue.id, {
+          method: 'PUT',
+          body: JSON.stringify({ title: this.editTitle, description: this.editDescription, priority: this.editPriority })
+        });
+        this.selectedIssue = await this.api('/api/issues/' + this.selectedIssue.id);
+        await this.refresh();
+      } catch (e) { /* error already set */ }
+    },
+    async deleteIssue() {
+      if (!this.selectedIssue) return;
+      if (!confirm('Delete this issue?')) return;
+      try {
+        await this.api('/api/issues/' + this.selectedIssue.id, { method: 'DELETE' });
+        this.closeDetail();
+        await this.refresh();
+      } catch (e) { /* error already set */ }
+    },
+    async addComment() {
+      if (!this.newComment.trim()) { this.error = 'Comment body is required'; return; }
+      try {
+        await this.api('/api/issues/' + this.selectedIssue.id + '/comments', { method: 'POST', body: JSON.stringify({ body: this.newComment }) });
+        this.newComment = '';
+        this.comments = await this.api('/api/issues/' + this.selectedIssue.id + '/comments');
+      } catch (e) { /* error already set */ }
+    }
+  },
+  async mounted() {
+    try {
+      await this.loadProjects();
+      if (this.projects.length) {
+        this.currentProjectId = this.projects[0].id;
+        await this.refresh();
+      }
+    } catch (e) { /* error already set */ }
+  }
+}).mount('#app');
+</script>
+</body>
+</html>

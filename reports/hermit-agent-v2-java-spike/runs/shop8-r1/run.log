@@ -1,0 +1,346 @@
+== shop: Build a small stock and order management web app for a shop, as a realistic test of Java d…
+    status running, 0 steps
+    status running, 1 steps
+      step 1 cutoff  cutoff:  -> 
+    status running, 2 steps
+      step 2 plan  plan:  -> 
+    status running, 3 steps
+      step 3 files  ok:  -> [5] write_file src/main/java/shop/model/StockMovement.java: created (20 lines, 538 B)
+    status running, 4 steps
+      step 4 files  ok:  -> [4] write_file src/main/java/shop/repository/OrderRepository.java: created (145 lines, 5.9 KB)
+    status running, 5 steps
+      step 5 files  ok:  -> [3] write_file src/main/java/shop/service/ServiceException.java: created (18 lines, 769 B)
+    status running, 6 steps
+      step 6 files  ok:  -> [2] write_file src/main/java/shop/service/ProductService.java: created (173 lines, 8.1 KB)
+    status running, 7 steps
+      step 7 files  ok:  -> [2] write_file src/main/java/shop/service/UserService.java: created (48 lines, 2.1 KB)
+    status running, 8 steps
+      step 8 files  ok:  -> [2] edit_file src/main/java/shop/service/UserService.java: edited (1 change)
+    status running, 9 steps
+      step 9 files  ok:  -> [2] write_file src/main/java/shop/http/Json.java: created (225 lines, 7.9 KB)
+    status running, 10 steps
+      step 10 files  ok:  -> [2] write_file src/main/java/shop/http/AuthHandler.java: created (49 lines, 1.7 KB)
+    status running, 11 steps
+      step 11 files  ok:  -> [2] write_file src/main/java/shop/http/ProductHandler.java: created (187 lines, 6.7 KB)
+    status running, 12 steps
+      step 12 files  ok:  -> [2] edit_file src/main/java/shop/http/ProductHandler.java: edited (2 changes)
+    status running, 13 steps
+      step 13 files  ok:  -> [3] write_file src/main/java/shop/http/ReportHandler.java: created (18 lines, 476 B)
+    status running, 14 steps
+      step 14 files  ok:  -> [1] write_file src/main/java/shop/http/Router.java: created (181 lines, 7.3 KB)
+    status running, 15 steps
+      step 15 files  ok:  -> [2] edit_file src/main/java/shop/http/OrderHandler.java: edited (1 change)
+    status running, 16 steps
+      step 16 files  ok:  -> [2] write_file src/main/java/shop/Main.java: created (61 lines, 2.1 KB)
+    status running, 17 steps
+    status running, 18 steps
+      step 17 code sh ok: cd /workspace && mkdir -p build/classes && find src/main/java -name '*.java' > build/sources.txt && javac -d build/classes -cp /usr/share/ja -> EXIT 1
+      step 18 files  ok:  -> [1] edit_file src/main/java/shop/service/OrderService.java: edited (1 change)
+    status running, 19 steps
+    status running, 20 steps
+      step 19 code sh ok: cd /workspace && javac -d build/classes -cp /usr/share/java/sqlite-jdbc.jar @build/sources.txt 2>&1 | head -60; echo "EXIT ${PIPESTATUS[0]}" -> EXIT 0
+      step 20 code sh ok: cd /workspace && mkdir -p static && cp /usr/share/javascript/vue/vue.global.prod.js static/vue.global.prod.js && ls -la static/ -> -rw-r--r--    1 user     user        174794 Dec  9 20:41 vue.global.prod.js
+    status running, 21 steps
+      step 21 files  ok:  -> [1] write_file static/index.html: created (621 lines, 28.9 KB)
+    status running, 22 steps
+      step 22 files  ok:  -> 71	}
+    status running, 23 steps
+      step 23 files  ok:  -> [2] write_file src/test/java/shop/service/ProductServiceTest.java: created (86 lines, 3.1 KB)
+    status running, 24 steps
+      step 24 files  ok:  -> 175	}
+    status running, 25 steps
+      step 25 files  ok:  -> [1] edit_file src/test/java/shop/service/ProductServiceTest.java: edited (1 change)
+    status running, 26 steps
+      step 26 files  ok:  -> [1] edit_file src/test/java/shop/service/ProductServiceTest.java: edited (1 change)
+    status running, 27 steps
+      step 27 files  ok:  -> 170	}
+    status running, 28 steps
+    status running, 29 steps
+      step 28 code sh ok: cd /workspace && mkdir -p build/test-classes && find src/test/java -name '*.java' > build/test-sources.txt && javac -d build/test-classes -c -> COMPILE EXIT 1
+      step 29 files  ok:  -> [1] edit_file src/main/java/shop/service/ProductService.java: edited (1 change)
+    status running, 30 steps
+      step 30 files  ok:  -> src/main/java/shop/repository/ProductRepository.java:76:     public Optional<Product> findBySku(String sku) {
+    status running, 31 steps
+    status running, 32 steps
+      step 31 code sh ok: cd /workspace && javac -d build/classes -cp /usr/share/java/sqlite-jdbc.jar @build/sources.txt 2>&1 | head -20 && javac -d build/test-classe -> TEST EXIT 1
+    status running, 33 steps
+      step 32 code sh ok: cd /workspace && timeout 120 java -jar /usr/share/java/junit-platform-console-standalone.jar execute --class-path "build/classes:build/test- ->        java.base/jdk.internal.util.Preconditions.outOfBoundsCheckIndex(Preconditions.java:106)
+      step 33 files  ok:  -> 83	}
+    status running, 34 steps
+      step 34 files  ok:  -> 160	                if (c == '"') {
+    status running, 35 steps
+      step 35 files  ok:  -> 160	            st.setLong(2, change);
+    status running, 36 steps
+      step 36 files  ok:  -> 142	}
+    status running, 37 steps
+      step 37 files  ok:  -> 65	        }
+    status running, 38 steps
+      step 38 files  ok:  -> [1] edit_file src/main/java/shop/repository/Db.java: edited (1 change)
+    status running, 39 steps
+      step 39 files  ok:  -> 30	        }
+    status running, 40 steps
+      step 40 files  ok:  -> [1] edit_file src/main/java/shop/repository/ProductRepository.java: edited (1 change)
+    status running, 41 steps
+      step 41 files  ok:  -> [1] edit_file src/main/java/shop/service/ProductService.java: edited (1 change)
+    status running, 42 steps
+      step 42 files  ok:  -> 60	        Order placed = orders.place(o.id);
+    status running, 43 steps
+      step 43 files  ok:  -> [1] edit_file src/test/java/shop/service/OrderServiceTest.java: edited (1 change)
+    status running, 44 steps
+    status running, 45 steps
+      step 44 code sh ok: cd /workspace && javac -d build/classes -cp /usr/share/java/sqlite-jdbc.jar @build/sources.txt 2>&1 | head -20 && javac -d build/test-classe -> TEST EXIT 1
+      step 45 files  ok:  -> [1] edit_file src/main/java/shop/service/ProductService.java: edited (2 changes)
+    status running, 46 steps
+      step 46 files  ok:  -> 150	    }
+    status running, 47 steps
+      step 47 files  ok:  -> 93	        // Apply in one transaction: if any row is invalid nothing is imported.
+    status running, 48 steps
+      step 48 files  ok:  -> [1] edit_file src/main/java/shop/service/ProductService.java: edited (1 change)
+    status running, 49 steps
+    status running, 50 steps
+      step 49 code sh ok: cd /workspace && javac -d build/classes -cp /usr/share/java/sqlite-jdbc.jar @build/sources.txt 2>&1 | head -20 && javac -d build/test-classe -> TEST EXIT 0
+      step 50 plan  plan:  -> 
+    status running, 51 steps
+      step 51 files  ok:  -> [1] write_file build.sh: created (49 lines, 1.7 KB)
+    status running, 52 steps
+      step 52 files  ok:  -> [1] edit_file build.sh: edited (1 change)
+    status running, 53 steps
+      step 53 files  ok:  -> [1] edit_file build.sh: edited (1 change)
+    status running, 54 steps
+      step 54 files  ok:  -> 158	    }
+    status running, 55 steps
+      step 55 files  ok:  -> 61	}
+    status running, 56 steps
+      step 56 files  ok:  -> 183	}
+    status running, 57 steps
+      step 57 files  ok:  -> 187	        m.put("sku", p.sku);
+    status running, 58 steps
+      step 58 files  ok:  -> 99	        } catch (shop.service.ServiceException e) {
+    status running, 59 steps
+      step 59 files  ok:  -> 88	}
+    status running, 60 steps
+      step 60 files  ok:  -> 46	}
+    status running, 61 steps
+      step 61 code sh ok: grep -n "importCsv\|exportCsv\|sku\|name\|priceCents\|stock\|reorderLevel\|split" src/main/java/shop/service/ProductService.java | head -60 -> 194:        if (reorderLevel < 0) throw ServiceException.badRequest("reorder_level must be >= 0");
+    status running, 62 steps
+      step 62 files  ok:  -> 150
+    status running, 63 steps
+      step 63 files  ok:  -> 47	}
+    status running, 64 steps
+      step 64 files  ok:  -> 185	}
+    status running, 65 steps
+      step 65 files  ok:  -> 49	echo "==> Done: dist/shop-1.0.zip"
+    status running, 66 steps
+      step 66 files  ok:  -> 119	        Order o = get(orderId);
+    status running, 67 steps
+      step 67 files  ok:  -> [1] write_file api-test.sh: created (359 lines, 12.1 KB)
+    status running, 68 steps
+      step 68 files  ok:  -> [1] edit_file api-test.sh: edited (1 change)
+    status running, 69 steps
+    status running, 70 steps
+      step 69 code sh ok: cd /workspace && chmod +x build.sh api-test.sh && ./build.sh 2>&1 | tail -30 -> ./build.sh: line 34: build/bundle/MANIFEST.txt: No such file or directory
+      step 70 files  ok:  -> [1] edit_file build.sh: edited (1 change)
+    status running, 71 steps
+    status running, 72 steps
+      step 71 code sh ok: cd /workspace && ./build.sh 2>&1 | tail -8; echo "=== dist ==="; ls -la dist/ -> -rwxr-xr-x    1 user     user            65 Dec  9 21:09 start.sh
+      step 72 files  ok:  -> [1] edit_file build.sh: edited (1 change)
+    status running, 73 steps
+    status running, 74 steps
+      step 73 code sh ok: cd /workspace && ./build.sh 2>&1 | tail -6; echo "=== dist ==="; ls -la dist/; echo "=== zip contents ==="; python3 -c "import zipfile; prin -> start.sh
+    status running, 75 steps
+      step 74 code sh ok: cd /workspace && ./api-test.sh dist/shop.jar 8090 2>&1 | tail -60 -> 	at shop.Main.main(Main.java:25)
+      step 75 files  ok:  -> 71	}
+    status running, 76 steps
+      step 76 code sh ok: cd /workspace && grep -rn "jdbc:sqlite\|new Db\|:memory:\|journal" src/test/java/ 2>/dev/null; echo "---tmp---"; ls -la /tmp/ | head; df -h  -> tmpfs                   498.8M      3.9M    494.9M   1% /tmp
+    status running, 77 steps
+      step 77 files  ok:  -> [1] edit_file src/main/java/shop/repository/Db.java: edited (1 change)
+    status running, 78 steps
+    status running, 79 steps
+      step 78 code sh ok: cd /workspace && rm -f shop.db shop.db-shm shop.db-wal && ./build.sh 2>&1 | tail -5 && echo "=== api-test ===" && ./api-test.sh dist/shop.ja -> shop running on http://localhost:8080 (db: shop.db)
+      step 79 files  ok:  -> [1] edit_file api-test.sh: edited (1 change)
+    status running, 80 steps
+    status running, 81 steps
+      step 80 code sh ok: cd /workspace && rm -f shop.db && ./api-test.sh dist/shop.jar 8090 2>&1 | tail -80 -> ==> 10 TEST(S) FAILED
+      step 81 files  ok:  -> 80	                "SELECT id, sku, name, price_cents, stock, reorder_level FROM products WHERE sku = ?")) {
+    status running, 82 steps
+      step 82 files  ok:  -> 160	        if (u == null) app.sendError(ex, 401, "authentication required");
+    status running, 83 steps
+      step 83 files  ok:  -> 79	            app.sendJson(ex, 201, toMap(app.orders.get(orderId)));
+    status running, 84 steps
+      step 84 files  ok:  -> 60	        skipWs(s, pos);
+    status running, 85 steps
+      step 85 files  ok:  -> [1] edit_file src/main/java/shop/service/OrderService.java: edited (1 change)
+    status running, 86 steps
+      step 86 files  ok:  -> 48	}
+    status running, 87 steps
+      step 87 files  ok:  -> 359	exit "$FAILS"
+    status running, 88 steps
+      step 88 files  ok:  -> 100	            }
+    status running, 89 steps
+    status running, 90 steps
+      step 89 code sh ok: cd /workspace && which jq; rm -f /tmp/t.db; export PORT=8095 DB_FILE=/tmp/t.db; nohup java -jar dist/shop.jar >/tmp/s.log 2>&1 & echo $! >/t -> {"id":1,"customerName":"A","status":"draft","createdAt":1796851254042,"totalCents":2000,"lines":[{"id":1,"productId":1,"productSku":"SKU1","productName":"Widget
+      step 90 files  ok:  -> 170
+    status running, 91 steps
+      step 91 files  ok:  -> [1] edit_file src/main/java/shop/http/Router.java: edited (1 change)
+    status running, 92 steps
+      step 92 files  ok:  -> [1] edit_file api-test.sh: edited (2 changes)
+    status running, 93 steps
+    status running, 94 steps
+      step 93 code sh ok: cd /workspace && ./build.sh 2>&1 | tail -4 && echo "=== api-test ===" && ./api-test.sh dist/shop.jar 8090 2>&1 | tail -50 -> ==> ALL TESTS PASSED
+    status running, 95 steps
+      step 94 code sh ok: cd / && rm -rf /tmp/deploy && mkdir -p /tmp/deploy && cd /tmp/deploy && python3 -c "import zipfile; zipfile.ZipFile('/workspace/dist/shop-1. -> ==> ALL TESTS PASSED
+    status running, 96 steps
+      step 95 code sh ok: cd /workspace && rm -f /tmp/f.db; export PORT=8093 DB_FILE=/tmp/f.db; nohup java -jar dist/shop.jar >/tmp/f.log 2>&1 & echo $! >/tmp/fpid; f -> RESULT: 5 problem(s)
+    status running, 97 steps
+      step 96 code sh ok: cd /workspace && grep -n "localStorage\|name=\|id=\|v-model\|Log in\|login\|input\|button" static/index.html | head -60 -> 313:                  <select v-model="u.role" @change="changeRole(u)" style="width:auto">
+      step 97 code sh ok: cd /workspace && grep -n "localStorage" static/index.html -> 396:      localStorage.removeItem('token'); localStorage.removeItem('user');
+    status running, 98 steps
+      step 98 files  ok:  -> 400	    const summary = ref(null);
+    status running, 99 steps
+      step 99 files  ok:  -> [1] edit_file static/index.html: edited (4 changes)
+    status running, 100 steps
+    status running, 101 steps
+      step 100 code sh ok: cd /workspace && ./build.sh 2>&1 | tail -3 && rm -f /tmp/f.db; export PORT=8093 DB_FILE=/tmp/f.db; nohup java -jar dist/shop.jar >/tmp/f.log -> RESULT: ok
+    status running, 102 steps
+      step 101 code sh ok: cd /workspace && rm -f /tmp/f2.db; export PORT=8094 DB_FILE=/tmp/f2.db; nohup java -jar dist/shop.jar >/tmp/f2.log 2>&1 & echo $! >/tmp/fpid -> RESULT: ok
+      step 102 files  ok:  -> 200	          </div>
+    status running, 103 steps
+    status running, 104 steps
+      step 103 code sh ok: cd /workspace && rm -f /tmp/f3.db; export PORT=8095 DB_FILE=/tmp/f3.db; nohup java -jar dist/shop.jar >/tmp/f3.log 2>&1 & echo $! >/tmp/fpid -> RESULT: 4 problem(s)
+      step 104 files  ok:  -> [1] edit_file static/index.html: edited (2 changes)
+    status running, 105 steps
+    status running, 106 steps
+      step 105 code sh ok: cd /workspace && grep -n "v-model\|name=\"\|New order\|customer\|Add line\|New user\|username\|password" static/index.html | sed -n '1,80p' -> 590:      if (!confirm('Delete user ' + u.username + '?')) return;
+      step 106 files  ok:  -> 335	      </section>
+    status running, 107 steps
+      step 107 files  ok:  -> 545	    function openLineEdit(l){ lineEdit.value = { id:l.id, quantity:l.quantity, unitPriceCents:l.unitPriceCents }; }
+    status running, 108 steps
+      step 108 files  ok:  -> [1] edit_file static/index.html: edited (2 changes)
+    status running, 109 steps
+      step 109 files  ok:  -> [1] edit_file static/index.html: edited (2 changes)
+    status running, 110 steps
+      step 110 files  ok:  -> 215	        <div class="row" style="margin-bottom:12px">
+    status running, 111 steps
+    status running, 112 steps
+      step 111 code sh ok: cd /workspace && grep -n "Import\|New product\|@click=\"newProduct\|@click=\"importCsv\|fileInput\|type=\"file\"" static/index.html -> 499:        ok('Imported ' + r.imported + ' row(s).');
+    status running, 113 steps
+      step 112 code sh ok: cd /workspace && ./build.sh > build.log 2>&1; echo "build exit $?"; tail -25 build.log -> ==> Done: dist/shop-1.0.zip
+    status running, 114 steps
+      step 113 code sh ok: cd /workspace && ./api-test.sh > api.log 2>&1; echo "api-test exit $?"; grep -iE "PASS|FAIL|ERROR|passed|failed|assert" api.log | tail -40 -> ==> ALL TESTS PASSED
+    status running, 115 steps
+      step 114 code sh ok: cd /workspace && rm -f /tmp/ui.db && PORT=8099 DB_FILE=/tmp/ui.db ADMIN_PASSWORD=admin nohup java -jar dist/shop.jar > /tmp/uiserver.log 2>& -> pid 3282
+    status running, 116 steps
+      step 115 code sh ok: cd /workspace && check-page http://localhost:8099/ --fill 'input[name=username]' 'admin' --fill 'input[name=password]' 'admin' --click 'text -> RESULT: ok
+    status running, 117 steps
+      step 116 code sh ok: cd /workspace && check-page http://localhost:8099/ --fill 'input[name=username]' 'admin' --fill 'input[name=password]' 'admin' --click 'text -> RESULT: ok
+    status running, 118 steps
+      step 117 code sh ok: cd /workspace && check-page http://localhost:8099/ --fill 'input[name=username]' 'admin' --fill 'input[name=password]' 'admin' --click 'text -> RESULT: 4 problem(s)
+      step 118 code sh error: cd /workspace && grep -n "return {" static/index.html; grep -n "newCustomer\|lineForm\|lineEdit" static/index.html | grep -i "return\|newCus -> The command exited with status 1.
+    status running, 119 steps
+      step 119 files  ok:  -> 634	</html>
+    status running, 120 steps
+      step 120 files  ok:  -> [1] edit_file static/index.html: edited (1 change)
+    status running, 121 steps
+    status running, 122 steps
+      step 121 code sh ok: cd /workspace && kill $(cat /tmp/uiserver.pid) 2>/dev/null; ./build.sh > build.log 2>&1; echo "build exit $?"; rm -f /tmp/ui.db; PORT=8099 D -> up
+    status running, 123 steps
+      step 122 code sh ok: cd /workspace && check-page http://localhost:8099/ --fill 'input[name=username]' 'admin' --fill 'input[name=password]' 'admin' --click 'text -> RESULT: 4 problem(s)
+      step 123 code sh ok: cd /workspace && echo "saved pid: $(cat /tmp/uiserver.pid)"; echo "--- processes listening on 8099 ---"; (ss -ltnp 2>/dev/null | grep 8099)  ->  3287  3:59   java -jar dist/shop.jar
+    status running, 124 steps
+    status running, 125 steps
+      step 124 code sh ok: cd /workspace && kill 3287 2>/dev/null; sleep 2; ps -eo pid,args 2>/dev/null | grep "[j]ava -jar dist/shop.jar" || echo "no shop server runn ->  3507 java -jar dist/shop.jar
+    status running, 126 steps
+      step 125 code sh ok: cd /workspace && check-page http://localhost:8099/ --fill 'input[name=username]' 'admin' --fill 'input[name=password]' 'admin' --click 'text -> RESULT: 4 problem(s)
+    status running, 127 steps
+      step 126 code sh ok: cd /workspace && check-page http://localhost:8099/ --fill 'input[name=username]' 'admin' --fill 'input[name=password]' 'admin' --click 'text -> RESULT: ok
+      step 127 files  ok:  -> 232	        <div class="card">
+    status running, 128 steps
+      step 128 code sh ok: cd /workspace && grep -n "newCustomer" static/index.html; echo "--- console check via a tiny probe ---"; curl -s --max-time 5 http://localho -> 1
+    status running, 129 steps
+    status running, 130 steps
+      step 129 code sh ok: cd /workspace && check-page --help 2>&1 | head -40 -> The page runs in the browser's sandbox and reaches only this server (no internet).
+    status running, 131 steps
+      step 130 code sh ok: cd /workspace && check-page http://localhost:8099/ --fill 'input[name=username]' 'admin' --fill 'input[name=password]' 'admin' --click 'text -> RESULT: ok
+    status running, 132 steps
+      step 131 code sh ok: cd /workspace && check-page http://localhost:8099/ --fill 'input[name=username]' 'admin' --fill 'input[name=password]' 'admin' --click 'text ->   No orders. Create a draft to get started.
+    status running, 133 steps
+      step 132 code sh ok: cd /workspace && check-page http://localhost:8099/ --fill 'input[name=username]' 'admin' --fill 'input[name=password]' 'admin' --click 'text -> RESULT: ok
+      step 133 code sh ok: cd /workspace && grep -n "banner" static/index.html; echo "=== newOrder + newCustomer ==="; sed -n '515,530p' static/index.html ->     async function openOrder(id){
+    status running, 134 steps
+      step 134 code sh ok: cd /workspace && grep -n "function openCreate\|function openEdit\|function saveProduct\|function doAdjust\|function addLine\|function create ->     }
+    status running, 135 steps
+    status running, 136 steps
+      step 135 code sh ok: cd /workspace && check-page http://localhost:8099/ --fill 'input[name=username]' 'admin' --fill 'input[name=password]' 'admin' --click 'text ->   No orders. Create a draft to get started.
+      step 136 files  ok:  -> [1] edit_file static/index.html: edited (3 changes)
+    status running, 137 steps
+    status running, 138 steps
+      step 137 code sh error: cd /workspace && kill $(ps -eo pid,args | grep "[j]ava -jar dist/shop.jar" | awk '{print $1}') 2>/dev/null; sleep 2; ./build.sh > build.log  -> The command exited with status -15.
+      step 138 code sh error: cd /workspace && ps -eo pid,args 2>/dev/null | grep "[j]ava -jar" || echo "no java server running"; echo "--- build.log tail ---"; tail -3 b -> The command exited with status 1.
+    status running, 139 steps
+    status running, 140 steps
+      step 139 code sh ok: cd /workspace && ls -la dist/shop.jar; echo "--- start server ---"; rm -f /tmp/ui.db; PORT=8099 DB_FILE=/tmp/ui.db ADMIN_PASSWORD=admin nohu -> up
+    status running, 141 steps
+      step 140 code sh ok: cd /workspace && check-page http://localhost:8099/ --fill 'input[name=username]' 'admin' --fill 'input[name=password]' 'admin' --click 'text -> RESULT: 4 problem(s)
+    status running, 142 steps
+      step 141 code sh ok: cd /workspace && check-page http://localhost:8099/ --fill 'input[name=username]' 'admin' --fill 'input[name=password]' 'admin' --click 'text -> RESULT: ok
+    status running, 143 steps
+      step 142 code sh ok: cd /workspace && check-page http://localhost:8099/ --fill 'input[name=username]' 'admin' --fill 'input[name=password]' 'admin' --click 'text -> RESULT: ok
+      step 143 files  ok:  -> [1] edit_file static/index.html: edited (1 change)
+    status running, 144 steps
+    status running, 145 steps
+      step 144 code sh ok: cd /workspace && OLD=$(cat /tmp/uiserver.pid 2>/dev/null); [ -n "$OLD" ] && kill "$OLD" 2>/dev/null; sleep 2; ./build.sh > build.log 2>&1; e -> up
+    status running, 146 steps
+      step 145 code sh ok: cd /workspace && check-page http://localhost:8099/ --fill 'input[name=username]' 'admin' --fill 'input[name=password]' 'admin' --click 'text -> RESULT: ok
+    status running, 147 steps
+      step 146 code sh ok: cd /workspace && check-page http://localhost:8099/ --fill 'input[name=username]' 'admin' --fill 'input[name=password]' 'admin' --click 'text ->   Order #1 — Alice
+    status running, 148 steps
+      step 147 code sh ok: cd /workspace && check-page http://localhost:8099/ --fill 'input[name=username]' 'admin' --fill 'input[name=password]' 'admin' --click 'text -> RESULT: ok
+      step 148 files  ok:  -> 300	            <button v-if="order.status==='draft'" @click="deleteOrder()">Delete draft</button>
+    status running, 149 steps
+      step 149 files  ok:  -> [1] edit_file static/index.html: edited (2 changes)
+    status running, 150 steps
+    status running, 151 steps
+      step 150 code sh ok: cd /workspace && OLD=$(cat /tmp/uiserver.pid 2>/dev/null); [ -n "$OLD" ] && kill "$OLD" 2>/dev/null; sleep 2; ./build.sh > build.log 2>&1; e -> up
+    status running, 152 steps
+      step 151 code sh ok: cd /workspace && check-page http://localhost:8099/ --fill 'input[name=username]' 'admin' --fill 'input[name=password]' 'admin' --click 'text ->   SKU-1 — Widget	2	10.00	20.00
+    status running, 153 steps
+      step 152 code sh ok: cd /workspace && check-page http://localhost:8099/ --fill 'input[name=username]' 'admin' --fill 'input[name=password]' 'admin' --click 'text -> RESULT: 1 problem(s)
+      step 153 files  ok:  -> [1] edit_file static/index.html: edited (1 change)
+    status running, 154 steps
+      step 154 files  ok:  -> 165	          <div class="row" style="margin-bottom:10px">
+    status running, 155 steps
+      step 155 files  ok:  -> 212
+    status running, 156 steps
+      step 156 code sh ok: cd /workspace && grep -n "Create user\|changeRole\|deleteUser\|@click=\"doAdjust\|@click=\"closeAdjust\|@click=\"openAdjust\|@click=\"savePr -> 627:      uItems, uForm, createUser, changeRole, deleteUser,
+    status running, 157 steps
+      step 157 files  ok:  -> [1] edit_file static/index.html: edited (4 changes)
+    status running, 158 steps
+    status running, 159 steps
+      step 158 code sh ok: cd /workspace && OLD=$(cat /tmp/uiserver.pid 2>/dev/null); [ -n "$OLD" ] && kill "$OLD" 2>/dev/null; sleep 2; ./build.sh > build.log 2>&1; e -> up
+    status running, 160 steps
+      step 159 code sh ok: cd /workspace && check-page http://localhost:8099/ --fill 'input[name=username]' 'admin' --fill 'input[name=password]' 'admin' --click 'text ->   shipped
+    status running, 161 steps
+      step 160 code sh ok: cd /workspace && check-page http://localhost:8099/ --fill 'input[name=username]' 'admin' --fill 'input[name=password]' 'admin' --click 'text ->   +50 — initial stock (12/9/2026, 10:58:22 PM)
+    status running, 162 steps
+      step 161 code sh ok: cd /workspace && check-page http://localhost:8099/ --fill 'input[name=username]' 'admin' --fill 'input[name=password]' 'admin' --click 'text ->   clerk
+    status running, 163 steps
+      step 162 code sh ok: cd /workspace && check-page http://localhost:8099/ --fill 'input[name=username]' 'bob' --fill 'input[name=password]' 'pass' --click 'text=Lo -> RESULT: ok
+      step 163 code sh ok: kill $(cat /tmp/uiserver.pid) 2>/dev/null; echo stopped -> stopped
+    status running, 164 steps
+      step 164 files  ok:  -> 185	}
+    status running, 165 steps
+      step 165 files  ok:  -> [1] write_file README.md: created (186 lines, 7.1 KB)
+    status running, 166 steps
+    status running, 167 steps
+      step 166 code sh ok: cd /workspace && ./build.sh > build.log 2>&1; echo "build exit $?"; tail -25 build.log -> ==> Done: dist/shop-1.0.zip
+      step 167 files  ok:  -> 60	nohup java -jar "$JAR" >"$LOG" 2>&1 &
+    status running, 168 steps
+    status running, 169 steps
+      step 168 code sh ok: cd /workspace && rm -rf /tmp/deploy-test && mkdir -p /tmp/deploy-test && unzip -q dist/shop-1.0.zip -d /tmp/deploy-test && ls -la /tmp/deplo -> ==> ALL TESTS PASSED
+      step 169 code sh ok: cd /workspace && rm -rf /tmp/deploy-test && echo "=== start.sh ===" && cat dist/start.sh && echo "" && echo "=== bundle contents ===" && unz ->    174794  12-09-2026 22:02   static/vue.global.prod.js
+    status running, 170 steps
+      step 170 plan  plan:  -> 
+    status done, 171 steps
+  -> done, 171 steps (71 shell), 5655.9 s, check PASS
+
+1/1 tasks passed; screenshots and results.json in ~/ws/hermit-agent-lab/2026-12-08-java-spike/results/shop8-r1

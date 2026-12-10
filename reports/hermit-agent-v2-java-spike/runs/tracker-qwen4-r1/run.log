@@ -1,0 +1,264 @@
+== tracker: Build a small issue tracker web app, as a realistic test of Java development.
+Backend: Jav…
+    status running, 0 steps
+    status running, 2 steps
+      step 1 plan  plan:  -> 
+    status running, 3 steps
+      step 2 code sh ok: java -version 2>&1; ls /usr/share/java/; ls /usr/share/javascript/vue/; which sqlite3 -> /usr/bin/sqlite3
+      step 3 files  ok:  -> [6] write_file src/main/java/issuetracker/service/AppException.java: created (19 lines, 713 B)
+    status running, 4 steps
+      step 4 files  ok:  -> [4] write_file src/main/java/issuetracker/repository/CommentRepository.java: created (77 lines, 2.9 KB)
+    status running, 5 steps
+      step 5 files  ok:  -> [1] write_file src/main/java/issuetracker/service/IssueService.java: created (200 lines, 8.2 KB)
+    status running, 6 steps
+      step 6 files  ok:  -> [1] write_file src/main/java/issuetracker/http/Json.java: created (188 lines, 6.7 KB)
+    status running, 7 steps
+      step 7 files  ok:  -> [1] write_file src/main/java/issuetracker/http/ApiHandler.java: created (242 lines, 10.3 KB)
+    status running, 8 steps
+      step 8 files  ok:  -> [1] edit_file src/main/java/issuetracker/service/IssueService.java: edited (1 change)
+    status running, 9 steps
+      step 9 files  ok:  -> [3] edit_file src/main/java/issuetracker/service/IssueService.java: edited (1 change)
+    status running, 10 steps
+      step 10 files  ok:  -> [2] write_file src/main/java/issuetracker/Main.java: created (64 lines, 2.3 KB)
+    status running, 11 steps
+      step 11 files  ok:  -> [2] write_file static/index.html: created (378 lines, 16.6 KB)
+    status running, 12 steps
+      step 12 code sh ok: cp /usr/share/javascript/vue/vue.global.prod.js static/vue.global.prod.js && ls -la static/ -> -rw-r--r--    1 user     user        174794 Dec  9 22:28 vue.global.prod.js
+    status running, 13 steps
+      step 13 files  ok:  -> [2] write_file build.sh: created (75 lines, 2.3 KB)
+    status running, 14 steps
+      step 14 files  ok:  -> [1] write_file api-test.sh: created (182 lines, 8.7 KB)
+    status running, 15 steps
+    status running, 16 steps
+      step 15 code sh ok: chmod +x build.sh api-test.sh && which zip || echo "no zip"; ./build.sh > build.log 2>&1; echo "exit $?"; tail -30 build.log -> 1 error
+      step 16 files  ok:  -> [1] edit_file src/main/java/issuetracker/http/ApiHandler.java: edited (2 changes)
+    status running, 17 steps
+      step 17 code sh ok: python3 - <<'EOF' -> 164:curl -s -X PUT -H 'Content-Type: application/json' -d '{"status":"done"}' "$BASE/api/issues/1/status" >/dev/null
+    status running, 18 steps
+    status running, 19 steps
+      step 18 code sh error: python3 - <<'EOF' -> The command exited with status 2.
+      step 19 code  ok: import os -> patched
+    status running, 20 steps
+    status running, 21 steps
+      step 20 code sh ok: rm -rf dist issue-tracker-1.0.zip; ./build.sh > build.log 2>&1; echo "exit $?"; tail -25 build.log -> [         4 tests failed          ]
+      step 21 code sh ok: grep -B3 "AssertionFailedError\|expected:" build.log | head -50 ->     => org.opentest4j.AssertionFailedError: Unexpected exception type thrown, expected: <issuetracker.service.AppException> but was: <java.lang.IllegalArgumentE
+    status running, 22 steps
+      step 22 code  ok: import sqlite3, os -> '%%' (2,)
+    status running, 23 steps
+    status running, 24 steps
+      step 23 code sh ok: cat > /tmp/Dbg.java <<'EOF' -> plain: 2
+    status running, 25 steps
+      step 24 code sh ok: cat > /tmp/Dbg2.java <<'EOF' -> count plain: 2
+    status running, 26 steps
+      step 25 code sh ok: java -cp build/classes:/usr/share/java/sqlite-jdbc.jar:/tmp Dbg; echo ---; java -cp build/classes:/usr/share/java/sqlite-jdbc.jar:/tmp Dbg2 -> count plain: 2
+      step 26 code  ok: import subprocess, os, shutil -> 
+    status running, 27 steps
+    status running, 28 steps
+      step 27 code sh ok: cat > /tmp/Dbg3.java <<'EOF' -> count und: 0
+      step 28 code sh ok: sed -n '/LIKE/,+6p' src/main/java/issuetracker/repository/IssueRepository.java; sed -n '/static Filter of/,+20p' src/main/java/issuetracker/ ->         args.add(f.limit()); args.add(f.offset());
+    status running, 29 steps
+      step 29 code sh ok: sed -n '/static String escape/,+8p' src/main/java/issuetracker/repository/IssueRepository.java; grep -n "escape" src/main/java/issuetracker/ -> 145:    private static String escape(String s) {
+    status running, 30 steps
+    status running, 31 steps
+      step 30 code sh ok: python3 - <<'PYEOF' -> [         2 tests failed          ]
+      step 31 code sh ok: grep -B2 -A4 "AssertionFailedError" build.log | head -30 ->     MethodSource [className = 'issuetracker.service.IssueServiceTest', methodName = 'fullPathWorks', methodParameterTypes = '']
+    status running, 32 steps
+      step 32 files  ok:  -> 248	    }
+    status running, 34 steps
+      step 33 files  ok:  -> [1] edit_file src/test/java/issuetracker/service/IssueServiceTest.java: edited (1 change)
+    status running, 35 steps
+      step 34 code sh ok: ./build.sh > build.log 2>&1; echo "exit $?"; tail -12 build.log -> [         2 tests failed          ]
+      step 35 code sh ok: grep -B1 -A4 "AssertionFailedError" build.log ->     MethodSource [className = 'issuetracker.service.IssueServiceTest', methodName = 'fullPathWorks', methodParameterTypes = '']
+    status running, 36 steps
+      step 36 files  ok:  -> 248	    }
+    status running, 37 steps
+      step 37 files  ok:  -> [1] edit_file src/test/java/issuetracker/service/IssueServiceTest.java: edited (1 change)
+    status running, 38 steps
+    status running, 39 steps
+      step 38 code sh ok: ./build.sh > build.log 2>&1; echo "exit $?"; grep -E "tests successful|tests failed|OK:" build.log -> [         1 tests failed          ]
+      step 39 code sh error: grep -B1 -A4 "AssertionFailedError" build.log -> The command exited with status 1.
+    status running, 40 steps
+      step 40 code sh ok: grep -A8 "Failures" build.log | head -20 -> Test run finished after 15444 ms
+    status running, 41 steps
+      step 41 files  ok:  -> [1] edit_file src/test/java/issuetracker/service/IssueServiceTest.java: edited (1 change)
+    status running, 42 steps
+    status running, 43 steps
+      step 42 code sh ok: ./build.sh > build.log 2>&1; echo "exit $?"; grep -E "tests successful|tests failed|OK:" build.log; ls -la dist/ -> -rw-r--r--    1 user     user      12190227 Dec  9 22:42 issue-tracker-1.0.zip
+    status running, 44 steps
+      step 43 code sh ok: ./api-test.sh > test.log 2>&1; echo "exit $?"; tail -15 test.log -> 7 of 40 checks FAILED
+      step 44 code sh ok: grep FAIL test.log -> 7 of 40 checks FAILED
+    status running, 45 steps
+      step 45 code  ok: s=open('api-test.sh').read() -> ok
+    status running, 46 steps
+    status running, 47 steps
+      step 46 code sh ok: ./api-test.sh > test.log 2>&1; echo "exit $?"; grep FAIL test.log; tail -3 test.log -> 3 of 45 checks FAILED
+      step 47 files  ok:  -> 175	check "unknown api path -> 404" 404 'error' "$BASE/api/nope"
+    status running, 49 steps
+      step 48 code  ok: s=open('api-test.sh').read() -> ok
+    status running, 50 steps
+      step 49 code sh ok: ./api-test.sh > test.log 2>&1; echo "exit $?"; grep FAIL test.log; tail -2 test.log -> 1 of 47 checks FAILED
+      step 50 code  ok: s=open('api-test.sh').read() -> ok
+    status running, 51 steps
+    status running, 52 steps
+      step 51 code sh ok: ./api-test.sh > test.log 2>&1; echo "exit $?"; grep FAIL test.log; tail -2 test.log -> All 48 checks passed
+    status running, 53 steps
+      step 52 code sh ok: python3 -c "import zipfile,sys,os,shutil -> -rw-r--r--    1 user     user           146 Dec  9 22:44 start.sh
+    status running, 54 steps
+      step 53 code sh error: cd /tmp/fresh/bundle && chmod +x start.sh && (PORT=8099 DB_FILE=/tmp/fresh/db.sqlite ./start.sh > /tmp/fresh/server.log 2>&1 &) && sleep 6 & -> The command exited with status 7.
+    status running, 55 steps
+      step 54 code sh ok: cat /tmp/fresh/server.log; ls /tmp/fresh -> server.log
+    status running, 56 steps
+      step 55 code sh ok: cd /tmp/fresh/bundle && chmod +x start.sh && DB_FILE=/tmp/fresh/db.sqlite PORT=8099 nohup java -jar issue-tracker.jar > /tmp/fresh/server.lo -> {"projects":[]}
+    status running, 57 steps
+      step 56 code sh ok: kill $(cat /tmp/fresh/pid) 2>/dev/null; cd /workspace && PORT=8099 DB_FILE=/tmp/fresh/db.sqlite ./api-test.sh > /tmp/fresh/test.log 2>&1; ec -> All 48 checks passed
+      step 57 files  ok:  -> 11		at issuetracker.Main.main(Main.java:25)
+    status running, 58 steps
+      step 58 code sh ok: ps aux | grep -i "issue-tracker\|java" | grep -v grep; ls /proc | grep -E '^[0-9]+$' | head -> 152
+    status running, 59 steps
+    status running, 60 steps
+      step 59 code sh ok: kill 1628; sleep 1; ps aux | grep java | grep -v grep; echo done -> done
+    status running, 62 steps
+      step 60 code sh error: cd /tmp && rm -rf fresh && python3 -c "import zipfile; zipfile.ZipFile('/workspace/dist/issue-tracker-1.0.zip').extractall('/tmp/fresh')" && -> The command exited with status 2.
+      step 61 code sh ok: ps aux | grep java | grep -v grep; echo ---; cat /tmp/fresh/server.log 2>/dev/null | head -5 -> Database: /tmp/fresh/db.sqlite
+    status running, 63 steps
+      step 62 code sh ok: kill 1926; sleep 1; cd /workspace && PORT=8099 DB_FILE=/tmp/fresh/db.sqlite ./api-test.sh > /tmp/fresh/test.log 2>&1; echo "exit $?"; grep F -> no leftover java
+    status running, 64 steps
+      step 63 code sh ok: kill 1962 2>/dev/null; sleep 1; ps aux | grep java | grep -v grep; echo ok; curl -s --max-time 5 http://localhost:8099/api/projects; echo "p -> port free
+    status running, 65 steps
+      step 64 code sh ok: nohup java -jar build/issue-tracker.jar > /tmp/dev.log 2>&1 & sleep 6; curl -s --max-time 5 http://localhost:8080/api/projects; echo; head - -> 
+      step 65 code sh ok: cat /tmp/dev.log; curl -s --max-time 5 http://localhost:8080/api/projects; echo -> 
+    status running, 66 steps
+    status running, 67 steps
+      step 66 code sh ok: sleep 8; cat /tmp/dev.log; ps aux | grep java | grep -v grep; curl -s --max-time 5 http://localhost:8080/api/projects; echo -> {"projects":[]}
+    status running, 68 steps
+      step 67 code sh ok: curl -s --max-time 5 http://localhost:8080/ -o /tmp/page.html; wc -c /tmp/page.html; which check-page; curl -s --max-time 5 http://localhost -> 200 application/javascript; charset=utf-8
+    status running, 69 steps
+      step 68 code sh ok: check-page http://localhost:8080/ --fill 'input[placeholder*="project"]' 'Test Project' 2>&1 | head -40 -> RESULT: ok
+    status running, 70 steps
+      step 69 code sh ok: check-page http://localhost:8080/ --fill 'input[placeholder*="project"]' 'Test Project' --click 'text=Create project' 2>&1 | head -40 ->   Nothing here.
+    status running, 71 steps
+      step 70 code sh ok: check-page http://localhost:8080/ --click 'text=Test Project' --fill 'input[placeholder*="issue"]' 'First bug' --click 'text=Add issue' 2>&1 -> RESULT: 1 problem(s)
+      step 71 code sh ok: grep -n 'v-model\|placeholder\|Add issue' static/index.html | head -30 -> 161:        <input v-model="commentForm.body" placeholder="Write a comment" @keyup.enter="addComment" style="flex:1;min-width:160px">
+    status running, 72 steps
+    status running, 73 steps
+      step 72 code sh ok: check-page http://localhost:8080/ --fill 'input[placeholder="Issue title"]' 'First bug' --click 'text=Add issue' 2>&1 | tail -25 -> RESULT: ok
+    status running, 74 steps
+      step 73 code sh ok: check-page http://localhost:8080/ --fill 'input[placeholder="Your name"]' 'ann' --click 'text=Add issue' 2>&1 | tail -8; echo ===; check-pag -> RESULT: 1 problem(s)
+    status running, 75 steps
+      step 74 code sh ok: check-page http://localhost:8080/ --click 'text=First bug' --fill 'input[placeholder="Write a comment"]' 'looks broken' --click 'text=Add co ->   Apply
+      step 75 code sh ok: sed -n '155,168p' static/index.html -> </div>
+    status running, 76 steps
+    status running, 77 steps
+      step 76 code sh ok: check-page http://localhost:8080/ --fill 'input[placeholder="Write a comment"]' 'looks broken' --click 'text=Comment' 2>&1 | tail -20; echo  -> RESULT: ok
+    status running, 78 steps
+      step 77 code sh ok: check-page http://localhost:8080/ --fill 'input[placeholder="Write a comment"]' 'looks broken' --click 'text=Comment' 2>&1 | grep -E "RESULT -> RESULT: 1 problem(s)
+    status running, 79 steps
+      step 78 code sh ok: check-page http://localhost:8080/ --fill 'input[placeholder="Write a comment"]' 'looks broken' --click 'text=Comment' > /tmp/cp.log 2>&1; ec ->   High
+    status running, 80 steps
+      step 79 code sh ok: check-page http://localhost:8080/ --click 'text=First bug' --fill 'input[placeholder="Write a comment"]' 'looks broken' --click 'text=Commen ->   Medium
+      step 80 code sh ok: grep -n "addComment\|async addComment" static/index.html; sed -n '/async addComment/,+15p' static/index.html -> </html>
+    status running, 82 steps
+      step 81 code sh ok: grep -n "async api\|const api" static/index.html; sed -n '/^const api/,+20p' static/index.html -> 
+      step 82 code sh ok: grep -n "api(" static/index.html | head -5; sed -n '/function api/,+25p' static/index.html ->       issues: [],
+    status running, 83 steps
+    status running, 84 steps
+      step 83 code sh error: check-page http://localhost:8080/ --click 'text=First bug' --fill 'input[placeholder="Write a comment"]' 'looks broken' --click 'text=Commen -> The command exited with status 1.
+      step 84 code sh ok: cat /tmp/cp2.log -> RESULT: ok
+    status running, 85 steps
+      step 85 code sh ok: sed -n '/function selectIssue/,+10p' static/index.html; sed -n '/selectIssue()/,+10p' static/index.html | head -12; grep -n "@click" static/ -> 162:        <button class="primary" @click="addComment" :disabled="!commentForm.body.trim()">Comment</button>
+    status running, 87 steps
+      step 86 code sh ok: sed -n '/async openIssue/,+12p' static/index.html ->       this.editing = true;
+      step 87 code sh ok: sed -n '/async addComment/,+14p' static/index.html -> </body>
+    status running, 88 steps
+      step 88 code sh ok: curl -s -X POST -H 'Content-Type: application/json' -d '{"body":"test"}' http://localhost:8080/api/issues/1/comments | head -3 -> {"id":1,"issueId":1,"author":"","body":"test","createdAt":"2026-12-09T22:47:31Z"}
+    status running, 89 steps
+    status running, 90 steps
+      step 89 code sh ok: check-page http://localhost:8080/ --click 'text=First bug' --fill 'input[placeholder="Write a comment"]' 'looks broken' --click 'text=Commen -> RESULT: ok
+      step 90 code sh ok: sed -n '/v-model="moveTo"/,+8p' static/index.html; sed -n '/async moveIssue/,+12p' static/index.html ->     async openIssue(i) {
+    status running, 91 steps
+    status running, 92 steps
+      step 91 code sh ok: check-page http://localhost:8080/ --click 'text=First bug' --select 'select' 'In progress' --click 'text=Move' > /tmp/cp4.log 2>&1; grep -E  ->   Open
+      step 92 code sh ok: sed -n '/allowedMoves/,+8p' static/index.html | head -12 ->       return map[issue.status] || [];
+    status running, 93 steps
+    status running, 94 steps
+      step 93 code sh ok: check-page http://localhost:8080/ --click 'text=First bug' --select 'select' 'in_progress' --click 'text=Move' > /tmp/cp5.log 2>&1; grep -E  ->   Done
+      step 94 code sh ok: sed -n '/label(/,+3p' static/index.html | head -6; sed -n '/moveTo = /p' static/index.html | head ->       this.moveTo = '';
+    status running, 95 steps
+      step 95 code sh ok: sed -n '/moveTo: /p' static/index.html | head -3; grep -n "moveTo" static/index.html | head -> 331:      this.moveTo = '';
+    status running, 96 steps
+      step 96 code sh ok: sed -n '/async openIssue/,+10p' static/index.html; grep -n "this.error" static/index.html | head; sed -n '/id="error"/,+2p' static/index.htm -> 350:        this.error = '';
+    status running, 97 steps
+    status running, 99 steps
+      step 97 code sh error: check-page http://localhost:8080/ --click 'text=First bug' --fill 'input[placeholder="Write a comment"]' 'looks broken' --click 'text=Commen -> The command exited with status 1.
+      step 98 code sh ok: grep -n "check-page\|--fill\|not found" /tmp/cp6.log | head; sed -n '/Comment</p' /dev/null; grep -n 'text=Comment' /tmp/cp6.log -> 6:  3. click text=Comment -> ok · no requests
+    status running, 100 steps
+      step 99 code sh ok: curl -s -X POST -H 'Content-Type: application/json' -d '{"body":"zzz"}' http://localhost:8080/api/issues/1/comments; echo; curl -s http://lo -> [{"id":1,"issueId":1,"author":"","body":"test","createdAt":"2026-12-09T22:47:31Z"},{"id":2,"issueId":1,"author":"","body":"zzz","createdAt":"2026-12-09T22:47:50
+    status running, 101 steps
+      step 100 code sh error: check-page http://localhost:8080/ --click 'text=First bug' --click 'text=Comment' > /tmp/cp7.log 2>&1; head -8 /tmp/cp7.log; grep -A6 "Page  -> The command exited with status 1.
+      step 101 code sh ok: grep -n -i -B3 -A6 "comment" static/index.html | head -80 -> 376-</script>
+    status running, 102 steps
+    status running, 103 steps
+      step 102 code sh ok: check-page http://localhost:8080/ --click 'text=First bug' --fill 'input[placeholder="Write a comment"]' 'looks broken' --click 'button.prim ->   Issue Tracker
+    status running, 104 steps
+      step 103 code sh error: check-page http://localhost:8080/ --click 'text=First bug' --fill 'input[placeholder="Write a comment"]' 'looks broken' --press Enter > /tmp -> The command exited with status 1.
+    status running, 105 steps
+      step 104 code sh ok: check-page http://localhost:8080/ --click 'text=First bug' --fill 'input[placeholder="Write a comment"]' 'looks broken' --press Enter > /tmp ->     --fill SELECTOR TEXT      type into an input or textarea (replaces its value)
+      step 105 code sh ok: check-page --help 2>&1 | sed -n 10,30p -> The page runs in the browser's sandbox and reaches only this server (no internet).
+    status running, 106 steps
+    status running, 107 steps
+      step 106 code sh ok: check-page http://localhost:8080/ --click 'text=First bug' --fill 'input[placeholder="Write a comment"]' 'looks broken' --press 'input[place -> dAt":"2026-12-09T22:47:31Z"},{"id":2,"issueId":1,"author":"","body":"zzz","createdAt":"2026-12-09T22:47:50Z"},{"id":3,"issueId":1,"author":"","body":"looks brok
+      step 107 code sh ok: grep -n "Move\|moveTo" static/index.html -> 331:      this.moveTo = '';
+    status running, 108 steps
+      step 108 code sh ok: sed -n 120,150p static/index.html; sed -n 300,330p static/index.html ->       this.commentForm.body = '';
+    status running, 109 steps
+    status running, 110 steps
+      step 109 code sh ok: curl -s http://localhost:8080/api/projects/1/issues | python3 -m json.tool | head -20; grep -n "v-model=\"filters.status\"\|v-model=\"filter -> 96:      <select v-model="filters.priority" @change="loadIssues">
+      step 110 code sh ok: sed -n 128,138p static/index.html ->         <button @click="closeIssue">Close</button>
+    status running, 111 steps
+    status running, 113 steps
+      step 111 code sh ok: check-page http://localhost:8080/ --click 'text=First bug' --select '.modal select' 'in_progress' --click 'text=Move' > /tmp/cpa.log 2>&1; s -> "status":"in_progress"
+      step 112 plan  plan:  -> 
+      step 113 code sh ok: sed -n 60,120p static/index.html ->       <button @click="nextPage" :disabled="offset + limit >= total && !hasFilters">Next</button>
+    status running, 114 steps
+    status running, 115 steps
+      step 114 code sh ok: check-page http://localhost:8080/ --fill 'input[placeholder="New project name"]' 'UI Project' --click 'text=Create project' --wait 500 --fil ->   Create project
+      step 115 files  ok:  -> [1] write_file ui-test.sh: created (52 lines, 2.3 KB)
+    status running, 116 steps
+    status running, 117 steps
+      step 116 code sh ok: chmod +x ui-test.sh && kill 2219 2>/dev/null; sleep 1; ./build.sh > build.log 2>&1; echo "build exit $?"; tail -5 build.log -> OK: dist/issue-tracker-1.0.zip
+    status running, 119 steps
+      step 117 code sh ok: ./api-test.sh > test.log 2>&1; echo "api exit $?"; tail -3 test.log; ./ui-test.sh > ui-test.log 2>&1; echo "ui exit $?"; tail -10 ui-test.lo -> ./ui-test.sh: line 23: `  fi'
+      step 118 files  ok:  -> [1] edit_file ui-test.sh: edited (1 change)
+    status running, 120 steps
+      step 119 code sh ok: bash -n ui-test.sh && ./ui-test.sh > ui-test.log 2>&1; echo "ui exit $?"; cat ui-test.log -> 5 UI check(s) failed
+      step 120 files  ok:  -> [1] write_file ui-test.sh: replaced (50 lines, 2.2 KB)
+    status running, 121 steps
+    status running, 122 steps
+      step 121 code sh ok: ./ui-test.sh > ui-test.log 2>&1; echo "ui exit $?"; grep -E "^(ok|FAIL|All|[0-9])" ui-test.log -> All UI checks passed
+    status running, 123 steps
+      step 122 code sh error: rm -rf /tmp/fresh && mkdir -p /tmp/fresh && cd /tmp/fresh && python3 -m zipfile -e /workspace/dist/issue-tracker-1.0.zip . && ls -la && chmo -> The command exited with status 2.
+    status running, 124 steps
+      step 123 code sh ok: python3 -c "import zipfile; print(zipfile.ZipFile('/workspace/dist/issue-tracker-1.0.zip').namelist())" -> ['bundle/README.txt', 'bundle/issue-tracker.jar', 'bundle/start.sh']
+      step 124 code sh ok: grep -n "zip\|bundle" build.sh -> 82:echo "OK: dist/issue-tracker-1.0.zip"
+    status running, 125 steps
+      step 125 code sh ok: sed -n 68,82p build.sh -> echo "OK: dist/issue-tracker-1.0.zip"
+    status running, 126 steps
+      step 126 files  ok:  -> [1] edit_file build.sh: edited (1 change)
+    status running, 127 steps
+    status running, 128 steps
+      step 127 code sh ok: cd /workspace && ./build.sh > build.log 2>&1; echo "build exit $?"; python3 -c "import zipfile; print(zipfile.ZipFile('dist/issue-tracker-1. -> exec java -jar issue-tracker.jar
+    status running, 129 steps
+      step 128 code sh ok: cd /tmp/fresh && PORT=8092 DB_FILE=/tmp/fresh/fresh.db nohup ./start.sh > server.log 2>&1 & echo $! > /tmp/fresh/server.pid; for i in $(seq  -> {"projects":[{"id":2,"name":"Second"}]}
+    status running, 130 steps
+      step 129 code sh ok: kill $(cat /tmp/fresh/server.pid) 2>/dev/null; sleep 1; curl -s --max-time 2 http://localhost:8092/api/projects && echo "STILL RUNNING" || e -> {"projects":[{"id":2,"name":"Second"}]}STILL RUNNING
+      step 130 code sh error: ls /proc/*/cmdline 2>/dev/null | while read f; do tr '\0' ' ' < "$f" 2>/dev/null | grep -q "issue-tracker.jar" && echo "${f%/cmdline}: $(tr  -> The command exited with status 1.
+    status running, 131 steps
+    status running, 132 steps
+      step 131 code sh ok: kill 3517 2>/dev/null; sleep 1; curl -s --max-time 2 http://localhost:8092/api/projects && echo "STILL RUNNING" || echo "server stopped" -> server stopped
+      step 132 files  ok:  -> [1] write_file README.md: created (90 lines, 4.0 KB)
+    status running, 133 steps
+      step 133 final  unverified:  -> 
+    status done, 134 steps
+  -> done, 134 steps (100 shell), 1842.9 s, check PASS
+
+1/1 tasks passed; screenshots and results.json in ~/ws/hermit-agent-lab/2026-12-08-java-spike/results/tracker-qwen4-r1

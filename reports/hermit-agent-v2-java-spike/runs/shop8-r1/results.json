@@ -1,0 +1,1380 @@
+[
+ {
+  "task": "shop",
+  "status": "done",
+  "ok": true,
+  "seconds": 5655.9,
+  "steps": [
+   {
+    "n": 1,
+    "kind": "cutoff",
+    "lang": "",
+    "status": "cutoff",
+    "code": "",
+    "output": ""
+   },
+   {
+    "n": 2,
+    "kind": "plan",
+    "lang": "",
+    "status": "plan",
+    "code": "",
+    "output": ""
+   },
+   {
+    "n": 3,
+    "kind": "files",
+    "lang": "",
+    "status": "ok",
+    "code": "",
+    "output": "ava/shop/model/Product.java: created (20 lines, 508 B)\n[3] write_file src/main/java/shop/model/Order.java: created (26 lines, 715 B)\n[4] write_file src/main/java/shop/model/OrderLine.java: created (20 lines, 626 B)\n[5] write_file src/main/java/shop/model/StockMovement.java: created (20 lines, 538 B)"
+   },
+   {
+    "n": 4,
+    "kind": "files",
+    "lang": "",
+    "status": "ok",
+    "code": "",
+    "output": " lines, 2.8 KB)\n[2] write_file src/main/java/shop/repository/UserRepository.java: created (85 lines, 3.2 KB)\n[3] write_file src/main/java/shop/repository/ProductRepository.java: created (156 lines, 6.5 KB)\n[4] write_file src/main/java/shop/repository/OrderRepository.java: created (145 lines, 5.9 KB)"
+   },
+   {
+    "n": 5,
+    "kind": "files",
+    "lang": "",
+    "status": "ok",
+    "code": "",
+    "output": "[1] write_file src/main/java/shop/auth/PasswordHasher.java: created (50 lines, 1.8 KB)\n[2] write_file src/main/java/shop/auth/SessionManager.java: created (30 lines, 811 B)\n[3] write_file src/main/java/shop/service/ServiceException.java: created (18 lines, 769 B)"
+   },
+   {
+    "n": 6,
+    "kind": "files",
+    "lang": "",
+    "status": "ok",
+    "code": "",
+    "output": "[1] write_file src/main/java/shop/service/AuthService.java: created (47 lines, 1.5 KB)\n[2] write_file src/main/java/shop/service/ProductService.java: created (173 lines, 8.1 KB)"
+   },
+   {
+    "n": 7,
+    "kind": "files",
+    "lang": "",
+    "status": "ok",
+    "code": "",
+    "output": "[1] write_file src/main/java/shop/service/OrderService.java: created (170 lines, 7.5 KB)\n[2] write_file src/main/java/shop/service/UserService.java: created (48 lines, 2.1 KB)"
+   },
+   {
+    "n": 8,
+    "kind": "files",
+    "lang": "",
+    "status": "ok",
+    "code": "",
+    "output": "[1] edit_file src/main/java/shop/repository/OrderRepository.java: edited (1 change)\n[2] edit_file src/main/java/shop/service/UserService.java: edited (1 change)"
+   },
+   {
+    "n": 9,
+    "kind": "files",
+    "lang": "",
+    "status": "ok",
+    "code": "",
+    "output": "[1] edit_file src/main/java/shop/repository/ProductRepository.java: edited (1 change)\n[2] write_file src/main/java/shop/http/Json.java: created (225 lines, 7.9 KB)"
+   },
+   {
+    "n": 10,
+    "kind": "files",
+    "lang": "",
+    "status": "ok",
+    "code": "",
+    "output": "[1] write_file src/main/java/shop/http/App.java: created (73 lines, 2.8 KB)\n[2] write_file src/main/java/shop/http/AuthHandler.java: created (49 lines, 1.7 KB)"
+   },
+   {
+    "n": 11,
+    "kind": "files",
+    "lang": "",
+    "status": "ok",
+    "code": "",
+    "output": "[1] edit_file src/main/java/shop/http/AuthHandler.java: edited (1 change)\n[2] write_file src/main/java/shop/http/ProductHandler.java: created (187 lines, 6.7 KB)"
+   },
+   {
+    "n": 12,
+    "kind": "files",
+    "lang": "",
+    "status": "ok",
+    "code": "",
+    "output": "[1] edit_file src/main/java/shop/service/ProductService.java: edited (1 change)\n[2] edit_file src/main/java/shop/http/ProductHandler.java: edited (2 changes)"
+   },
+   {
+    "n": 13,
+    "kind": "files",
+    "lang": "",
+    "status": "ok",
+    "code": "",
+    "output": "[1] write_file src/main/java/shop/http/OrderHandler.java: created (183 lines, 6.3 KB)\n[2] write_file src/main/java/shop/http/UserHandler.java: created (88 lines, 2.9 KB)\n[3] write_file src/main/java/shop/http/ReportHandler.java: created (18 lines, 476 B)"
+   },
+   {
+    "n": 14,
+    "kind": "files",
+    "lang": "",
+    "status": "ok",
+    "code": "",
+    "output": "[1] write_file src/main/java/shop/http/Router.java: created (181 lines, 7.3 KB)"
+   },
+   {
+    "n": 15,
+    "kind": "files",
+    "lang": "",
+    "status": "ok",
+    "code": "",
+    "output": "[1] edit_file src/main/java/shop/http/Router.java: edited (1 change)\n[2] edit_file src/main/java/shop/http/OrderHandler.java: edited (1 change)"
+   },
+   {
+    "n": 16,
+    "kind": "files",
+    "lang": "",
+    "status": "ok",
+    "code": "",
+    "output": "[1] write_file src/main/java/shop/http/StaticHandler.java: created (62 lines, 2.3 KB)\n[2] write_file src/main/java/shop/Main.java: created (61 lines, 2.1 KB)"
+   },
+   {
+    "n": 17,
+    "kind": "code",
+    "lang": "sh",
+    "status": "ok",
+    "code": "cd /workspace && mkdir -p build/classes && find src/main/java -name '*.java' > build/sources.txt && javac -d build/classes -cp /usr/share/java/sqlite-jdbc.jar @build/sources.txt 2>&1 | head -60; echo \"EXIT ${PIPESTATUS[0]}\"\n",
+    "output": "p/service/OrderService.java:62: error: cannot find symbol\n                .orElseThrow(() -> ServiceException.notFound(\"line \" + lineId + \" not found in order \" + orderId));\n                ^\n  symbol:   method orElseThrow(()->Servic[...]erId))\n  location: interface Stream<OrderLine>\n1 error\nEXIT 1\n"
+   },
+   {
+    "n": 18,
+    "kind": "files",
+    "lang": "",
+    "status": "ok",
+    "code": "",
+    "output": "[1] edit_file src/main/java/shop/service/OrderService.java: edited (1 change)"
+   },
+   {
+    "n": 19,
+    "kind": "code",
+    "lang": "sh",
+    "status": "ok",
+    "code": "cd /workspace && javac -d build/classes -cp /usr/share/java/sqlite-jdbc.jar @build/sources.txt 2>&1 | head -60; echo \"EXIT ${PIPESTATUS[0]}\"\n",
+    "output": "EXIT 0\n"
+   },
+   {
+    "n": 20,
+    "kind": "code",
+    "lang": "sh",
+    "status": "ok",
+    "code": "cd /workspace && mkdir -p static && cp /usr/share/javascript/vue/vue.global.prod.js static/vue.global.prod.js && ls -la static/\n",
+    "output": "total 8\ndrwxr-xr-x    2 user     user          4096 Dec  9 20:41 .\ndrwxr-xr-x    5 user     user          4096 Dec  9 20:41 ..\n-rw-r--r--    1 user     user        174794 Dec  9 20:41 vue.global.prod.js\n"
+   },
+   {
+    "n": 21,
+    "kind": "files",
+    "lang": "",
+    "status": "ok",
+    "code": "",
+    "output": "[1] write_file static/index.html: created (621 lines, 28.9 KB)"
+   },
+   {
+    "n": 22,
+    "kind": "files",
+    "lang": "",
+    "status": "ok",
+    "code": "",
+    "output": "R NOT NULL,\n61\t                    reason TEXT NOT NULL,\n62\t                    username TEXT,\n63\t                    time INTEGER NOT NULL\n64\t                );\"\"\");\n65\t        }\n66\t    }\n67\t\n68\t    public void close() {\n69\t        try { conn.close(); } catch (SQLException ignored) {}\n70\t    }\n71\t}"
+   },
+   {
+    "n": 23,
+    "kind": "files",
+    "lang": "",
+    "status": "ok",
+    "code": "",
+    "output": "[1] write_file src/test/java/shop/service/OrderServiceTest.java: created (142 lines, 4.5 KB)\n[2] write_file src/test/java/shop/service/ProductServiceTest.java: created (86 lines, 3.1 KB)"
+   },
+   {
+    "n": 24,
+    "kind": "files",
+    "lang": "",
+    "status": "ok",
+    "code": "",
+    "output": "empty\");\n171\t        if (priceCents <= 0) throw ServiceException.badRequest(\"price must be above 0\");\n172\t        if (stock < 0) throw ServiceException.badRequest(\"stock must be >= 0\");\n173\t        if (reorderLevel < 0) throw ServiceException.badRequest(\"reorder_level must be >= 0\");\n174\t    }\n175\t}"
+   },
+   {
+    "n": 25,
+    "kind": "files",
+    "lang": "",
+    "status": "ok",
+    "code": "",
+    "output": "[1] edit_file src/test/java/shop/service/ProductServiceTest.java: edited (1 change)"
+   },
+   {
+    "n": 26,
+    "kind": "files",
+    "lang": "",
+    "status": "ok",
+    "code": "",
+    "output": "[1] edit_file src/test/java/shop/service/ProductServiceTest.java: edited (1 change)"
+   },
+   {
+    "n": 27,
+    "kind": "files",
+    "lang": "",
+    "status": "ok",
+    "code": "",
+    "output": ").commit(); } catch (SQLException e) { throw new RuntimeException(e); }\n165\t    }\n166\t    private void dbRollback() {\n167\t        try { orders.dbConnection().rollback(); orders.dbConnection().setAutoCommit(true); }\n168\t        catch (SQLException e) { throw new RuntimeException(e); }\n169\t    }\n170\t}"
+   },
+   {
+    "n": 28,
+    "kind": "code",
+    "lang": "sh",
+    "status": "ok",
+    "code": "cd /workspace && mkdir -p build/test-classes && find src/test/java -name '*.java' > build/test-sources.txt && javac -d build/test-classes -cp \"build/classes:/usr/share/java/sqlite-jdbc.jar:/usr/share/java/junit-platform-console-standalone.jar\" @build/test-sources.txt 2>&1 | head -40; echo \"COMPILE E",
+    "output": " type ProductService\nsrc/test/java/shop/service/ProductServiceTest.java:81: error: cannot find symbol\n        assertTrue(products.findBySku(\"A\").isEmpty());\n                           ^\n  symbol:   method findBySku(String)\n  location: variable products of type ProductService\n2 errors\nCOMPILE EXIT 1\n"
+   },
+   {
+    "n": 29,
+    "kind": "files",
+    "lang": "",
+    "status": "ok",
+    "code": "",
+    "output": "[1] edit_file src/main/java/shop/service/ProductService.java: edited (1 change)"
+   },
+   {
+    "n": 30,
+    "kind": "files",
+    "lang": "",
+    "status": "ok",
+    "code": "",
+    "output": "[1] search_files \"findBySku\" in src/main/java/shop/repository/ProductRepository.java: 1 match in 1 file\nsrc/main/java/shop/repository/ProductRepository.java:76:     public Optional<Product> findBySku(String sku) {"
+   },
+   {
+    "n": 31,
+    "kind": "code",
+    "lang": "sh",
+    "status": "ok",
+    "code": "cd /workspace && javac -d build/classes -cp /usr/share/java/sqlite-jdbc.jar @build/sources.txt 2>&1 | head -20 && javac -d build/test-classes -cp \"build/classes:/usr/share/java/sqlite-jdbc.jar:/usr/share/java/junit-platform-console-standalone.jar\" @build/test-sources.txt 2>&1 | head -20 && timeout 1",
+    "output": "         5 containers successful ]\n[         0 containers failed     ]\n[        16 tests found           ]\n[         0 tests skipped         ]\n[        16 tests started         ]\n[         0 tests aborted         ]\n[        13 tests successful      ]\n[         3 tests failed          ]\n\nTEST EXIT 1\n"
+   },
+   {
+    "n": 32,
+    "kind": "code",
+    "lang": "sh",
+    "status": "ok",
+    "code": "cd /workspace && timeout 120 java -jar /usr/share/java/junit-platform-console-standalone.jar execute --class-path \"build/classes:build/test-classes:/usr/share/java/sqlite-jdbc.jar\" --scan-class-path --disable-ansi-colors 2>&1 | grep -A6 \"MethodSource\" | head -60\n",
+    "output": "raft(OrderServiceTest.java:128)\n     Caused by: java.lang.IndexOutOfBoundsException: Index 0 out of bounds for length 0\n       java.base/jdk.internal.util.Preconditions.outOfBounds(Preconditions.java:100)\n       java.base/jdk.internal.util.Preconditions.outOfBoundsCheckIndex(Preconditions.java:106)\n"
+   },
+   {
+    "n": 33,
+    "kind": "files",
+    "lang": "",
+    "status": "ok",
+    "code": "",
+    "output": "rtFailsAtomicallyOnBadRow() {\n78\t        String csv = \"sku,name,price,stock,reorder\\nA,Apple,100,5,1\\nBAD,,0,-1,0\\n\";\n79\t        assertThrows(ServiceException.class, () -> products.importCsv(csv));\n80\t        // nothing imported\n81\t        assertTrue(products.findBySku(\"A\").isEmpty());\n82\t    }\n83\t}"
+   },
+   {
+    "n": 34,
+    "kind": "files",
+    "lang": "",
+    "status": "ok",
+    "code": "",
+    "output": "ist<String> out = new java.util.ArrayList<>();\n155\t        StringBuilder cur = new StringBuilder();\n156\t        boolean inQuotes = false;\n157\t        for (int i = 0; i < line.length(); i++) {\n158\t            char c = line.charAt(i);\n159\t            if (inQuotes) {\n160\t                if (c == '\"') {"
+   },
+   {
+    "n": 35,
+    "kind": "files",
+    "lang": "",
+    "status": "ok",
+    "code": "",
+    "output": "aredStatement st = db.conn.prepareStatement(\n157\t                \"INSERT INTO stock_movements (product_id, change, reason, username, time) VALUES (?, ?, ?, ?, ?)\",\n158\t                Statement.RETURN_GENERATED_KEYS)) {\n159\t            st.setLong(1, productId);\n160\t            st.setLong(2, change);"
+   },
+   {
+    "n": 36,
+    "kind": "files",
+    "lang": "",
+    "status": "ok",
+    "code": "",
+    "output": "e(o.id);\n135\t        assertThrows(ServiceException.class, () -> orders.get(o.id));\n136\t\n137\t        Order p = draft(\"Bob\");\n138\t        orders.addLine(p.id, appleId, 1, null);\n139\t        orders.place(p.id);\n140\t        assertThrows(ServiceException.class, () -> orders.delete(p.id));\n141\t    }\n142\t}"
+   },
+   {
+    "n": 37,
+    "kind": "files",
+    "lang": "",
+    "status": "ok",
+    "code": "",
+    "output": "CREMENT,\n59\t                    product_id INTEGER NOT NULL REFERENCES products(id),\n60\t                    change INTEGER NOT NULL,\n61\t                    reason TEXT NOT NULL,\n62\t                    username TEXT,\n63\t                    time INTEGER NOT NULL\n64\t                );\"\"\");\n65\t        }"
+   },
+   {
+    "n": 38,
+    "kind": "files",
+    "lang": "",
+    "status": "ok",
+    "code": "",
+    "output": "[1] edit_file src/main/java/shop/repository/Db.java: edited (1 change)"
+   },
+   {
+    "n": 39,
+    "kind": "files",
+    "lang": "",
+    "status": "ok",
+    "code": "",
+    "output": " <= reorder_level\");\n25\t        String order;\n26\t        switch (sort == null ? \"name\" : sort) {\n27\t            case \"sku\" -> order = \"ORDER BY sku COLLATE NOCASE\";\n28\t            case \"stock\" -> order = \"ORDER BY stock\";\n29\t            default -> order = \"ORDER BY name COLLATE NOCASE\";\n30\t        }"
+   },
+   {
+    "n": 40,
+    "kind": "files",
+    "lang": "",
+    "status": "ok",
+    "code": "",
+    "output": "[1] edit_file src/main/java/shop/repository/ProductRepository.java: edited (1 change)"
+   },
+   {
+    "n": 41,
+    "kind": "files",
+    "lang": "",
+    "status": "ok",
+    "code": "",
+    "output": "[1] edit_file src/main/java/shop/service/ProductService.java: edited (1 change)"
+   },
+   {
+    "n": 42,
+    "kind": "files",
+    "lang": "",
+    "status": "ok",
+    "code": "",
+    "output": "sertEquals(2, l.quantity);\n53\t        assertEquals(100, l.unitPriceCents); // price captured from product\n54\t    }\n55\t\n56\t    @Test\n57\t    void placeConsumesStock() {\n58\t        Order o = draft(\"Alice\");\n59\t        orders.addLine(o.id, appleId, 3, null);\n60\t        Order placed = orders.place(o.id);"
+   },
+   {
+    "n": 43,
+    "kind": "files",
+    "lang": "",
+    "status": "ok",
+    "code": "",
+    "output": "[1] edit_file src/test/java/shop/service/OrderServiceTest.java: edited (1 change)"
+   },
+   {
+    "n": 44,
+    "kind": "code",
+    "lang": "sh",
+    "status": "ok",
+    "code": "cd /workspace && javac -d build/classes -cp /usr/share/java/sqlite-jdbc.jar @build/sources.txt 2>&1 | head -20 && javac -d build/test-classes -cp \"build/classes:/usr/share/java/sqlite-jdbc.jar:/usr/share/java/junit-platform-console-standalone.jar\" @build/test-sources.txt 2>&1 | head -20 && timeout 1",
+    "output": "         5 containers successful ]\n[         0 containers failed     ]\n[        16 tests found           ]\n[         0 tests skipped         ]\n[        16 tests started         ]\n[         0 tests aborted         ]\n[        15 tests successful      ]\n[         1 tests failed          ]\n\nTEST EXIT 1\n"
+   },
+   {
+    "n": 45,
+    "kind": "files",
+    "lang": "",
+    "status": "ok",
+    "code": "",
+    "output": "[1] edit_file src/main/java/shop/service/ProductService.java: edited (2 changes)"
+   },
+   {
+    "n": 46,
+    "kind": "files",
+    "lang": "",
+    "status": "ok",
+    "code": "",
+    "output": "   throw new RuntimeException(e);\n144\t        } finally {\n145\t            if (!ok) {\n146\t                try { c.rollback(); } catch (java.sql.SQLException ignored) {}\n147\t            }\n148\t            try { c.setAutoCommit(wasAuto); } catch (java.sql.SQLException ignored) {}\n149\t        }\n150\t    }"
+   },
+   {
+    "n": 47,
+    "kind": "files",
+    "lang": "",
+    "status": "ok",
+    "code": "",
+    "output": ".trim().equalsIgnoreCase(\"name\")\n90\t                || !header[2].trim().equalsIgnoreCase(\"price\")) {\n91\t            throw ServiceException.badRequest(\"CSV header must be sku,name,price[,reorder_level]\");\n92\t        }\n93\t        // Apply in one transaction: if any row is invalid nothing is imported."
+   },
+   {
+    "n": 48,
+    "kind": "files",
+    "lang": "",
+    "status": "ok",
+    "code": "",
+    "output": "[1] edit_file src/main/java/shop/service/ProductService.java: edited (1 change)"
+   },
+   {
+    "n": 49,
+    "kind": "code",
+    "lang": "sh",
+    "status": "ok",
+    "code": "cd /workspace && javac -d build/classes -cp /usr/share/java/sqlite-jdbc.jar @build/sources.txt 2>&1 | head -20 && javac -d build/test-classes -cp \"build/classes:/usr/share/java/sqlite-jdbc.jar:/usr/share/java/junit-platform-console-standalone.jar\" @build/test-sources.txt 2>&1 | head -20 && timeout 1",
+    "output": "         5 containers successful ]\n[         0 containers failed     ]\n[        16 tests found           ]\n[         0 tests skipped         ]\n[        16 tests started         ]\n[         0 tests aborted         ]\n[        16 tests successful      ]\n[         0 tests failed          ]\n\nTEST EXIT 0\n"
+   },
+   {
+    "n": 50,
+    "kind": "plan",
+    "lang": "",
+    "status": "plan",
+    "code": "",
+    "output": ""
+   },
+   {
+    "n": 51,
+    "kind": "files",
+    "lang": "",
+    "status": "ok",
+    "code": "",
+    "output": "[1] write_file build.sh: created (49 lines, 1.7 KB)"
+   },
+   {
+    "n": 52,
+    "kind": "files",
+    "lang": "",
+    "status": "ok",
+    "code": "",
+    "output": "[1] edit_file build.sh: edited (1 change)"
+   },
+   {
+    "n": 53,
+    "kind": "files",
+    "lang": "",
+    "status": "ok",
+    "code": "",
+    "output": "[1] edit_file build.sh: edited (1 change)"
+   },
+   {
+    "n": 54,
+    "kind": "files",
+    "lang": "",
+    "status": "ok",
+    "code": "",
+    "output": "53\t    private Order requireDraft(long orderId) {\n154\t        Order o = get(orderId);\n155\t        if (!\"draft\".equals(o.status))\n156\t            throw ServiceException.conflict(\"lines can only be changed while the order is a draft, order \" + o.id + \" is \" + o.status);\n157\t        return o;\n158\t    }"
+   },
+   {
+    "n": 55,
+    "kind": "files",
+    "lang": "",
+    "status": "ok",
+    "code": "",
+    "output": "turn v == null || v.isBlank() ? def : v;\n52\t    }\n53\t\n54\t    private static int envInt(String name, int def) {\n55\t        try {\n56\t            return Integer.parseInt(env(name, String.valueOf(def)));\n57\t        } catch (NumberFormatException e) {\n58\t            return def;\n59\t        }\n60\t    }\n61\t}"
+   },
+   {
+    "n": 56,
+    "kind": "files",
+    "lang": "",
+    "status": "ok",
+    "code": "",
+    "output": "            lm.put(\"productSku\", l.productSku);\n176\t            lm.put(\"productName\", l.productName);\n177\t            lm.put(\"quantity\", l.quantity);\n178\t            lm.put(\"unitPriceCents\", l.unitPriceCents);\n179\t            return lm;\n180\t        }).toList());\n181\t        return m;\n182\t    }\n183\t}"
+   },
+   {
+    "n": 57,
+    "kind": "files",
+    "lang": "",
+    "status": "ok",
+    "code": "",
+    "output": "equals(u.role)) { app.sendError(ex, 403, \"admin role required\"); return null; }\n181\t        return u;\n182\t    }\n183\t\n184\t    public static Map<String, Object> toMap(Product p) {\n185\t        Map<String, Object> m = new LinkedHashMap<>();\n186\t        m.put(\"id\", p.id);\n187\t        m.put(\"sku\", p.sku);"
+   },
+   {
+    "n": 58,
+    "kind": "files",
+    "lang": "",
+    "status": "ok",
+    "code": "",
+    "output": "void delete(HttpExchange ex, long id) throws IOException {\n94\t        User u = requireAdmin(ex);\n95\t        if (u == null) return;\n96\t        try {\n97\t            app.products.delete(id);\n98\t            app.sendJson(ex, 200, Map.of(\"ok\", true));\n99\t        } catch (shop.service.ServiceException e) {"
+   },
+   {
+    "n": 59,
+    "kind": "files",
+    "lang": "",
+    "status": "ok",
+    "code": "",
+    "output": "rn null; }\n78\t        return u;\n79\t    }\n80\t\n81\t    public static Map<String, Object> toMap(User u) {\n82\t        Map<String, Object> m = new LinkedHashMap<>();\n83\t        m.put(\"id\", u.id);\n84\t        m.put(\"username\", u.username);\n85\t        m.put(\"role\", u.role);\n86\t        return m;\n87\t    }\n88\t}"
+   },
+   {
+    "n": 60,
+    "kind": "files",
+    "lang": "",
+    "status": "ok",
+    "code": "",
+    "output": "\"authentication required\"); return; }\n41\t        String token = h.substring(7).trim();\n42\t        if (app.sessions.get(token) == null) { app.sendError(ex, 401, \"authentication required\"); return; }\n43\t        app.auth.logout(token);\n44\t        app.sendJson(ex, 200, Map.of(\"ok\", true));\n45\t    }\n46\t}"
+   },
+   {
+    "n": 61,
+    "kind": "code",
+    "lang": "sh",
+    "status": "ok",
+    "code": "grep -n \"importCsv\\|exportCsv\\|sku\\|name\\|priceCents\\|stock\\|reorderLevel\\|split\" src/main/java/shop/service/ProductService.java | head -60\n",
+    "output": "me must not be empty\");\n192:        if (priceCents <= 0) throw ServiceException.badRequest(\"price must be above 0\");\n193:        if (stock < 0) throw ServiceException.badRequest(\"stock must be >= 0\");\n194:        if (reorderLevel < 0) throw ServiceException.badRequest(\"reorder_level must be >= 0\");\n"
+   },
+   {
+    "n": 62,
+    "kind": "files",
+    "lang": "",
+    "status": "ok",
+    "code": "",
+    "output": "row new RuntimeException(e);\n143\t        } finally {\n144\t            if (!ok) {\n145\t                try { c.rollback(); } catch (java.sql.SQLException ignored) {}\n146\t            }\n147\t            try { c.setAutoCommit(wasAuto); } catch (java.sql.SQLException ignored) {}\n148\t        }\n149\t    }\n150\t"
+   },
+   {
+    "n": 63,
+    "kind": "files",
+    "lang": "",
+    "status": "ok",
+    "code": "",
+    "output": " ServiceException(401, \"authentication required\");\n39\t        return u;\n40\t    }\n41\t\n42\t    public User requireAdmin(String token) {\n43\t        User u = require(token);\n44\t        if (!\"admin\".equals(u.role)) throw ServiceException.forbidden(\"admin role required\");\n45\t        return u;\n46\t    }\n47\t}"
+   },
+   {
+    "n": 64,
+    "kind": "files",
+    "lang": "",
+    "status": "ok",
+    "code": "",
+    "output": "rFormatException e) {\n177\t            app.sendError(ex, 400, \"id must be a positive integer\");\n178\t            return -1;\n179\t        }\n180\t    }\n181\t\n182\t    private void methodNotAllowed(HttpExchange ex) throws IOException {\n183\t        app.sendError(ex, 405, \"method not allowed\");\n184\t    }\n185\t}"
+   },
+   {
+    "n": 65,
+    "kind": "files",
+    "lang": "",
+    "status": "ok",
+    "code": "",
+    "output": ".sh <<'EOF'\n41\t#!/usr/bin/env bash\n42\tcd \"$(dirname \"$0\")\"\n43\texec java -jar shop.jar\n44\tEOF\n45\tcp build/bundle-start.sh dist/start.sh\n46\tchmod +x dist/start.sh\n47\t# zip: shop.jar + start.sh\n48\tcd dist && zip -q -r ../dist/shop-1.0.zip shop.jar start.sh && cd ..\n49\techo \"==> Done: dist/shop-1.0.zip\""
+   },
+   {
+    "n": 66,
+    "kind": "files",
+    "lang": "",
+    "status": "ok",
+    "code": "",
+    "output": "quals(o.status))\n113\t            throw ServiceException.conflict(\"order \" + o.id + \" can't be shipped from status \" + o.status);\n114\t        orders.setStatus(o.id, \"shipped\");\n115\t        return get(o.id);\n116\t    }\n117\t\n118\t    public Order cancel(long orderId) {\n119\t        Order o = get(orderId);"
+   },
+   {
+    "n": 67,
+    "kind": "files",
+    "lang": "",
+    "status": "ok",
+    "code": "",
+    "output": "[1] write_file api-test.sh: created (359 lines, 12.1 KB)"
+   },
+   {
+    "n": 68,
+    "kind": "files",
+    "lang": "",
+    "status": "ok",
+    "code": "",
+    "output": "[1] edit_file api-test.sh: edited (1 change)"
+   },
+   {
+    "n": 69,
+    "kind": "code",
+    "lang": "sh",
+    "status": "ok",
+    "code": "cd /workspace && chmod +x build.sh api-test.sh && ./build.sh 2>&1 | tail -30\n",
+    "output": "java.base/java.util.zip.ZipFile.<init>(ZipFile.java:151)\n\tat jdk.jartool/sun.tools.jar.Main.extract(Main.java:1407)\n\tat jdk.jartool/sun.tools.jar.Main.run(Main.java:391)\n\tat jdk.jartool/sun.tools.jar.Main.main(Main.java:1702)\n./build.sh: line 34: build/bundle/MANIFEST.txt: No such file or directory\n"
+   },
+   {
+    "n": 70,
+    "kind": "files",
+    "lang": "",
+    "status": "ok",
+    "code": "",
+    "output": "[1] edit_file build.sh: edited (1 change)"
+   },
+   {
+    "n": 71,
+    "kind": "code",
+    "lang": "sh",
+    "status": "ok",
+    "code": "cd /workspace && ./build.sh 2>&1 | tail -8; echo \"=== dist ===\"; ls -la dist/\n",
+    "output": "Done: dist/shop-1.0.zip\n=== dist ===\ntotal 11983\ndrwxr-xr-x    2 user     user          4096 Dec  9 21:09 .\ndrwxr-xr-x    6 user     user          4096 Dec  9 21:08 ..\n-rw-r--r--    1 user     user      12261845 Dec  9 21:09 shop.jar\n-rwxr-xr-x    1 user     user            65 Dec  9 21:09 start.sh\n"
+   },
+   {
+    "n": 72,
+    "kind": "files",
+    "lang": "",
+    "status": "ok",
+    "code": "",
+    "output": "[1] edit_file build.sh: edited (1 change)"
+   },
+   {
+    "n": 73,
+    "kind": "code",
+    "lang": "sh",
+    "status": "ok",
+    "code": "cd /workspace && ./build.sh 2>&1 | tail -6; echo \"=== dist ===\"; ls -la dist/; echo \"=== zip contents ===\"; python3 -c \"import zipfile; print('\\n'.join(zipfile.ZipFile('dist/shop-1.0.zip').namelist()))\"\n",
+    "output": "rwxr-xr-x    6 user     user          4096 Dec  9 21:11 ..\n-rw-r--r--    1 user     user      12225844 Dec  9 21:11 shop-1.0.zip\n-rw-r--r--    1 user     user      12261845 Dec  9 21:11 shop.jar\n-rwxr-xr-x    1 user     user            65 Dec  9 21:11 start.sh\n=== zip contents ===\nshop.jar\nstart.sh\n"
+   },
+   {
+    "n": 74,
+    "kind": "code",
+    "lang": "sh",
+    "status": "ok",
+    "code": "cd /workspace && ./api-test.sh dist/shop.jar 8090 2>&1 | tail -60\n",
+    "output": "0(JDBC3Statement.java:56)\n\tat org.sqlite.jdbc3.JDBC3Statement.withConnectionTimeout(JDBC3Statement.java:464)\n\tat org.sqlite.jdbc3.JDBC3Statement.execute(JDBC3Statement.java:44)\n\tat shop.repository.Db.createSchema(Db.java:25)\n\tat shop.repository.Db.<init>(Db.java:20)\n\tat shop.Main.main(Main.java:25)\n"
+   },
+   {
+    "n": 75,
+    "kind": "files",
+    "lang": "",
+    "status": "ok",
+    "code": "",
+    "output": "R NOT NULL,\n61\t                    reason TEXT NOT NULL,\n62\t                    username TEXT,\n63\t                    time INTEGER NOT NULL\n64\t                );\"\"\");\n65\t        }\n66\t    }\n67\t\n68\t    public void close() {\n69\t        try { conn.close(); } catch (SQLException ignored) {}\n70\t    }\n71\t}"
+   },
+   {
+    "n": 76,
+    "kind": "code",
+    "lang": "sh",
+    "status": "ok",
+    "code": "cd /workspace && grep -rn \"jdbc:sqlite\\|new Db\\|:memory:\\|journal\" src/test/java/ 2>/dev/null; echo \"---tmp---\"; ls -la /tmp/ | head; df -h /tmp 2>/dev/null\n",
+    "output": "--    1 user     user         36864 Dec  9 21:08 shop-test10465985636819175671.db\n-rw-r--r--    1 user     user         36864 Dec  9 20:52 shop-test10736517004914216129.db\nFilesystem                Size      Used Available Use% Mounted on\ntmpfs                   498.8M      3.9M    494.9M   1% /tmp\n"
+   },
+   {
+    "n": 77,
+    "kind": "files",
+    "lang": "",
+    "status": "ok",
+    "code": "",
+    "output": "[1] edit_file src/main/java/shop/repository/Db.java: edited (1 change)"
+   },
+   {
+    "n": 78,
+    "kind": "code",
+    "lang": "sh",
+    "status": "ok",
+    "code": "cd /workspace && rm -f shop.db shop.db-shm shop.db-wal && ./build.sh 2>&1 | tail -5 && echo \"=== api-test ===\" && ./api-test.sh dist/shop.jar 8090 2>&1 | tail -60\n",
+    "output": "[         0 tests failed          ]\n\n==> Building bundle (dist/shop-1.0.zip)\nwrote dist/shop-1.0.zip\n==> Done: dist/shop-1.0.zip\n=== api-test ===\n==> Starting server (jar: dist/shop.jar, port: 8090, fresh db)\nserver did not become ready\nshop running on http://localhost:8080 (db: shop.db)\n"
+   },
+   {
+    "n": 79,
+    "kind": "files",
+    "lang": "",
+    "status": "ok",
+    "code": "",
+    "output": "[1] edit_file api-test.sh: edited (1 change)"
+   },
+   {
+    "n": 80,
+    "kind": "code",
+    "lang": "sh",
+    "status": "ok",
+    "code": "cd /workspace && rm -f shop.db && ./api-test.sh dist/shop.jar 8090 2>&1 | tail -80\n",
+    "output": "id must be a positive integer\"})\n-- report\n  FAIL: summary revenue: expected body to contain '\"revenue_shipped_cents\":4500' (body: {\"orders\":{\"draft\":1,\"cancelled\":1,\"shipped\":1,\"placed\":0},\"revenue_shipped_cents\":3000,\"low_stock\":[\"shop.model.Product@5ed66849\"]})\n-- frontend\n\n==> 10 TEST(S) FAILED\n"
+   },
+   {
+    "n": 81,
+    "kind": "files",
+    "lang": "",
+    "status": "ok",
+    "code": "",
+    "output": "untimeException(e); }\n75\t        return Optional.empty();\n76\t    }\n77\t\n78\t    public Optional<Product> findBySku(String sku) {\n79\t        try (PreparedStatement st = db.conn.prepareStatement(\n80\t                \"SELECT id, sku, name, price_cents, stock, reorder_level FROM products WHERE sku = ?\")) {"
+   },
+   {
+    "n": 82,
+    "kind": "files",
+    "lang": "",
+    "status": "ok",
+    "code": "",
+    "output": "        app.sendError(ex, 400, \"body must be JSON\");\n154\t            return null;\n155\t        }\n156\t    }\n157\t\n158\t    private User requireUser(HttpExchange ex) throws IOException {\n159\t        User u = app.bearerUser(ex);\n160\t        if (u == null) app.sendError(ex, 401, \"authentication required\");"
+   },
+   {
+    "n": 83,
+    "kind": "files",
+    "lang": "",
+    "status": "ok",
+    "code": "",
+    "output": "ty == null) {\n74\t            app.sendError(ex, 400, \"productId and quantity are required\");\n75\t            return;\n76\t        }\n77\t        try {\n78\t            OrderLine l = app.orders.addLine(orderId, productId, quantity, price);\n79\t            app.sendJson(ex, 201, toMap(app.orders.get(orderId)));"
+   },
+   {
+    "n": 84,
+    "kind": "files",
+    "lang": "",
+    "status": "ok",
+    "code": "",
+    "output": "') { pos[0]++; break; }\n52\t            throw new RuntimeException(\"expected ',' or '}'\");\n53\t        }\n54\t        return m;\n55\t    }\n56\t\n57\t    private static List<Object> array(String s, int[] pos) {\n58\t        List<Object> a = new ArrayList<>();\n59\t        pos[0]++; // [\n60\t        skipWs(s, pos);"
+   },
+   {
+    "n": 85,
+    "kind": "files",
+    "lang": "",
+    "status": "ok",
+    "code": "",
+    "output": "[1] edit_file src/main/java/shop/service/OrderService.java: edited (1 change)"
+   },
+   {
+    "n": 86,
+    "kind": "files",
+    "lang": "",
+    "status": "ok",
+    "code": "",
+    "output": "als(u.role) && users.countAdmins() == 1)\n40\t            throw ServiceException.conflict(\"can't delete the last admin\");\n41\t        users.delete(id);\n42\t    }\n43\t\n44\t    private User withoutHash(User u) {\n45\t        User c = new User(u.id, u.username, null, u.role);\n46\t        return c;\n47\t    }\n48\t}"
+   },
+   {
+    "n": 87,
+    "kind": "files",
+    "lang": "",
+    "status": "ok",
+    "code": "",
+    "output": "req GET /index.html\n348\tcheck 200 \"index.html served\"\n349\treq GET /vue.global.prod.js\n350\tcheck 200 \"vue served\"\n351\t\n352\t# ---------- finish ----------\n353\techo\n354\tif [ \"$FAILS\" -eq 0 ]; then\n355\t  echo \"==> ALL TESTS PASSED\"\n356\telse\n357\t  echo \"==> $FAILS TEST(S) FAILED\"\n358\tfi\n359\texit \"$FAILS\""
+   },
+   {
+    "n": 88,
+    "kind": "files",
+    "lang": "",
+    "status": "ok",
+    "code": "",
+    "output": "                Product p = products.findById(e.getKey()).orElseThrow();\n 98\t                products.setStock(e.getKey(), p.stock - e.getValue());\n 99\t                products.insertMovement(e.getKey(), -e.getValue(), \"order \" + o.id + \" placed\", null, System.currentTimeMillis());\n100\t            }"
+   },
+   {
+    "n": 89,
+    "kind": "code",
+    "lang": "sh",
+    "status": "ok",
+    "code": "cd /workspace && which jq; rm -f /tmp/t.db; export PORT=8095 DB_FILE=/tmp/t.db; nohup java -jar dist/shop.jar >/tmp/s.log 2>&1 & echo $! >/tmp/spid; for i in $(seq 1 40); do c=$(curl -s -o /dev/null -w '%{http_code}' --max-time 3 http://localhost:8095/api/products 2>/dev/null); [ \"$c\" = 401 ] && bre",
+    "output": "\",\"name\":\"Widget\",\"priceCents\":1000,\"stock\":10,\"reorderLevel\":2}\nP1=null\nO1=1\n--- addLine response:\n{\"id\":1,\"customerName\":\"A\",\"status\":\"draft\",\"createdAt\":1796851254042,\"totalCents\":2000,\"lines\":[{\"id\":1,\"productId\":1,\"productSku\":\"SKU1\",\"productName\":\"Widget\",\"quantity\":2,\"unitPriceCents\":1000}]}\n"
+   },
+   {
+    "n": 90,
+    "kind": "files",
+    "lang": "",
+    "status": "ok",
+    "code": "",
+    "output": "          else app.sendError(ex, 404, \"not found\");\n161\t            }\n162\t\n163\t            default -> app.sendError(ex, 404, \"not found\");\n164\t        }\n165\t    }\n166\t\n167\t    private String seg4(HttpExchange ex, String[] parts) {\n168\t        return parts.length > 4 ? parts[3] : null;\n169\t    }\n170\t"
+   },
+   {
+    "n": 91,
+    "kind": "files",
+    "lang": "",
+    "status": "ok",
+    "code": "",
+    "output": "[1] edit_file src/main/java/shop/http/Router.java: edited (1 change)"
+   },
+   {
+    "n": 92,
+    "kind": "files",
+    "lang": "",
+    "status": "ok",
+    "code": "",
+    "output": "[1] edit_file api-test.sh: edited (2 changes)"
+   },
+   {
+    "n": 93,
+    "kind": "code",
+    "lang": "sh",
+    "status": "ok",
+    "code": "cd /workspace && ./build.sh 2>&1 | tail -4 && echo \"=== api-test ===\" && ./api-test.sh dist/shop.jar 8090 2>&1 | tail -50\n",
+    "output": "ip)\nwrote dist/shop-1.0.zip\n==> Done: dist/shop-1.0.zip\n=== api-test ===\n==> Starting server (jar: dist/shop.jar, port: 8090, fresh db)\n==> Server ready\n-- auth\n-- products (admin)\n-- clerk 403 (products)\n-- orders\n-- product delete rules\n-- users (admin)\n-- report\n-- frontend\n\n==> ALL TESTS PASSED\n"
+   },
+   {
+    "n": 94,
+    "kind": "code",
+    "lang": "sh",
+    "status": "ok",
+    "code": "cd / && rm -rf /tmp/deploy && mkdir -p /tmp/deploy && cd /tmp/deploy && python3 -c \"import zipfile; zipfile.ZipFile('/workspace/dist/shop-1.0.zip').extractall('.')\" && ls -la && echo \"=== start via start.sh ===\" && chmod +x start.sh && export PORT=8091 DB_FILE=/tmp/deploy/shop.db; nohup ./start.sh >",
+    "output": " start.sh ===\nready=401\n=== run api-test against deployed jar ===\n==> Starting server (jar: /tmp/deploy/shop.jar, port: 8092, fresh db)\n==> Server ready\n-- auth\n-- products (admin)\n-- clerk 403 (products)\n-- orders\n-- product delete rules\n-- users (admin)\n-- report\n-- frontend\n\n==> ALL TESTS PASSED\n"
+   },
+   {
+    "n": 95,
+    "kind": "code",
+    "lang": "sh",
+    "status": "ok",
+    "code": "cd /workspace && rm -f /tmp/f.db; export PORT=8093 DB_FILE=/tmp/f.db; nohup java -jar dist/shop.jar >/tmp/f.log 2>&1 & echo $! >/tmp/fpid; for i in $(seq 1 40); do c=$(curl -s -o /dev/null -w '%{http_code}' --max-time 3 http://localhost:8093/api/products 2>/dev/null); [ \"$c\" = 401 ] && break; sleep ",
+    "output": "column 24868\nActions:\n  1. fill input[name=username] 'admin' -> not found: input[name=username]\n  2. fill input[name=password] 'admin' -> not found: input[name=password]\n  3. click text=Log in -> not found: text=Log in\nPage text after loading:\n  \nPage text after the actions:\n  \nRESULT: 5 problem(s)\n"
+   },
+   {
+    "n": 96,
+    "kind": "code",
+    "lang": "sh",
+    "status": "ok",
+    "code": "cd /workspace && grep -n \"localStorage\\|name=\\|id=\\|v-model\\|Log in\\|login\\|input\\|button\" static/index.html | head -60\n",
+    "output": "order.status==='draft'||order.status==='placed'\" class=\"danger\" @click=\"transition('cancel')\">Cancel</button>\n297:            <button v-if=\"order.status==='draft'\" @click=\"deleteOrder()\">Delete draft</button>\n313:                  <select v-model=\"u.role\" @change=\"changeRole(u)\" style=\"width:auto\">\n"
+   },
+   {
+    "n": 97,
+    "kind": "code",
+    "lang": "sh",
+    "status": "ok",
+    "code": "cd /workspace && grep -n \"localStorage\" static/index.html\n",
+    "output": "e.getItem('token') || '');\n346:    const user = ref(JSON.parse(localStorage.getItem('user') || 'null'));\n388:        localStorage.setItem('token', r.token);\n389:        localStorage.setItem('user', JSON.stringify(r.user));\n396:      localStorage.removeItem('token'); localStorage.removeItem('user');\n"
+   },
+   {
+    "n": 98,
+    "kind": "files",
+    "lang": "",
+    "status": "ok",
+    "code": "",
+    "output": "sync function doLogout(){\n394\t      try { await api('/api/logout', { method:'POST' }); } catch(e){}\n395\t      token.value=''; user.value=null;\n396\t      localStorage.removeItem('token'); localStorage.removeItem('user');\n397\t    }\n398\t\n399\t    // ---- dashboard ----\n400\t    const summary = ref(null);"
+   },
+   {
+    "n": 99,
+    "kind": "files",
+    "lang": "",
+    "status": "ok",
+    "code": "",
+    "output": "[1] edit_file static/index.html: edited (4 changes)"
+   },
+   {
+    "n": 100,
+    "kind": "code",
+    "lang": "sh",
+    "status": "ok",
+    "code": "cd /workspace && ./build.sh 2>&1 | tail -3 && rm -f /tmp/f.db; export PORT=8093 DB_FILE=/tmp/f.db; nohup java -jar dist/shop.jar >/tmp/f.log 2>&1 & echo $! >/tmp/fpid; for i in $(seq 1 40); do c=$(curl -s -o /dev/null -w '%{http_code}' --max-time 3 http://localhost:8093/api/products 2>/dev/null); [ ",
+    "output": "Password\n  Log in\nPage text after the actions:\n  Shop\n  Dashboard\n  Products\n  Orders\n  Users\n  admin \u00b7 admin\n  Log out\n  Dashboard\n  Orders by status\n  placed\t0\n  shipped\t0\n  cancelled\t0\n  draft\t0\n  Revenue (shipped)\n  \n  0.00\n  \n  Low stock\n  All products are above their reorder level.\nRESULT: ok\n"
+   },
+   {
+    "n": 101,
+    "kind": "code",
+    "lang": "sh",
+    "status": "ok",
+    "code": "cd /workspace && rm -f /tmp/f2.db; export PORT=8094 DB_FILE=/tmp/f2.db; nohup java -jar dist/shop.jar >/tmp/f2.log 2>&1 & echo $! >/tmp/fpid; for i in $(seq 1 40); do c=$(curl -s -o /dev/null -w '%{http_code}' --max-time 3 http://localhost:8094/api/products 2>/dev/null); [ \"$c\" = 401 ] && break; sle",
+    "output": "rt: default\n  Sort: name\n  Sort: sku\n  Sort: stock\n  \u00a0\n  low stock\n  Products 1\u20130 of 0\n  \u2190 Prev\n  Next \u2192\n  No products match. Try clearing the search or filter.\n  + New product\n  Import CSV:\n  Export CSV\n  New product\n  SKU\n  Name\n  Price (cents)\n  Stock\n  Reorder level\n  Create\n  Cancel\nRESULT: ok\n"
+   },
+   {
+    "n": 102,
+    "kind": "files",
+    "lang": "",
+    "status": "ok",
+    "code": "",
+    "output": "field\"><label>Reason</label><input v-model=\"adjustReason\"></div>\n196\t          </div>\n197\t          <div class=\"row\" style=\"margin-bottom:12px\">\n198\t            <button class=\"primary\" @click=\"doAdjust\">Apply</button>\n199\t            <button @click=\"closeAdjust()\">Close</button>\n200\t          </div>"
+   },
+   {
+    "n": 103,
+    "kind": "code",
+    "lang": "sh",
+    "status": "ok",
+    "code": "cd /workspace && rm -f /tmp/f3.db; export PORT=8095 DB_FILE=/tmp/f3.db; nohup java -jar dist/shop.jar >/tmp/f3.log 2>&1 & echo $! >/tmp/fpid; for i in $(seq 1 40); do c=$(curl -s -o /dev/null -w '%{http_code}' --max-time 3 http://localhost:8095/api/products 2>/dev/null); [ \"$c\" = 401 ] && break; sle",
+    "output": "t\n  Sort: name\n  Sort: sku\n  Sort: stock\n  \u00a0\n  low stock\n  Products 1\u20130 of 0\n  \u2190 Prev\n  Next \u2192\n  No products match. Try clearing the search or filter.\n  + New product\n  Import CSV:\n  Export CSV\n  New product\n  SKU\n  Name\n  Price (cents)\n  Stock\n  Reorder level\n  Create\n  Cancel\nRESULT: 4 problem(s)\n"
+   },
+   {
+    "n": 104,
+    "kind": "files",
+    "lang": "",
+    "status": "ok",
+    "code": "",
+    "output": "[1] edit_file static/index.html: edited (2 changes)"
+   },
+   {
+    "n": 105,
+    "kind": "code",
+    "lang": "sh",
+    "status": "ok",
+    "code": "cd /workspace && grep -n \"v-model\\|name=\\\"\\|New order\\|customer\\|Add line\\|New user\\|username\\|password\" static/index.html | sed -n '1,80p'\n",
+    "output": "/users', { method:'POST', body:{ username:uForm.value.username, password:uForm.value.password, role:uForm.value.role } });\n579:        ok('User created.'); uForm.value = { username:'', password:'', role:'clerk' }; await loadUsers();\n590:      if (!confirm('Delete user ' + u.username + '?')) return;\n"
+   },
+   {
+    "n": 106,
+    "kind": "files",
+    "lang": "",
+    "status": "ok",
+    "code": "",
+    "output": "label>\n330\t              <select v-model=\"uForm.role\"><option value=\"clerk\">clerk</option><option value=\"admin\">admin</option></select>\n331\t            </div>\n332\t          </div>\n333\t          <button class=\"primary\" @click=\"createUser()\">Create user</button>\n334\t        </div>\n335\t      </section>"
+   },
+   {
+    "n": 107,
+    "kind": "files",
+    "lang": "",
+    "status": "ok",
+    "code": "",
+    "output": "   ok('Line added.');\n541\t        lineForm.value = { productId:null, quantity:1, unitPriceCents:null };\n542\t        await refreshOrder();\n543\t      } catch(e){ fail(e); }\n544\t    }\n545\t    function openLineEdit(l){ lineEdit.value = { id:l.id, quantity:l.quantity, unitPriceCents:l.unitPriceCents }; }"
+   },
+   {
+    "n": 108,
+    "kind": "files",
+    "lang": "",
+    "status": "ok",
+    "code": "",
+    "output": "[1] edit_file static/index.html: edited (2 changes)"
+   },
+   {
+    "n": 109,
+    "kind": "files",
+    "lang": "",
+    "status": "ok",
+    "code": "",
+    "output": "[1] edit_file static/index.html: edited (2 changes)"
+   },
+   {
+    "n": 110,
+    "kind": "files",
+    "lang": "",
+    "status": "ok",
+    "code": "",
+    "output": "        <span class=\"muted\">({{when(m.time)}}{{m.username?' \u00b7 '+m.username:''}})</span>\n208\t            </li>\n209\t          </ul>\n210\t        </div>\n211\t      </section>\n212\t\n213\t      <!-- ORDERS -->\n214\t      <section v-if=\"view==='orders'\">\n215\t        <div class=\"row\" style=\"margin-bottom:12px\">"
+   },
+   {
+    "n": 111,
+    "kind": "code",
+    "lang": "sh",
+    "status": "ok",
+    "code": "cd /workspace && grep -n \"Import\\|New product\\|@click=\\\"newProduct\\|@click=\\\"importCsv\\|fileInput\\|type=\\\"file\\\"\" static/index.html\n",
+    "output": ">\n168:            <label class=\"muted\" style=\"margin:0\">Import CSV:\n169:              <input type=\"file\" accept=\".csv,text/csv\" @change=\"importCsv\" style=\"width:auto\">\n175:            <h2>{{productForm.id ? 'Edit product' : 'New product'}}</h2>\n499:        ok('Imported ' + r.imported + ' row(s).');\n"
+   },
+   {
+    "n": 112,
+    "kind": "code",
+    "lang": "sh",
+    "status": "ok",
+    "code": "cd /workspace && ./build.sh > build.log 2>&1; echo \"build exit $?\"; tail -25 build.log\n",
+    "output": "16 tests found           ]\n[         0 tests skipped         ]\n[        16 tests started         ]\n[         0 tests aborted         ]\n[        16 tests successful      ]\n[         0 tests failed          ]\n\n==> Building bundle (dist/shop-1.0.zip)\nwrote dist/shop-1.0.zip\n==> Done: dist/shop-1.0.zip\n"
+   },
+   {
+    "n": 113,
+    "kind": "code",
+    "lang": "sh",
+    "status": "ok",
+    "code": "cd /workspace && ./api-test.sh > api.log 2>&1; echo \"api-test exit $?\"; grep -iE \"PASS|FAIL|ERROR|passed|failed|assert\" api.log | tail -40\n",
+    "output": "api-test exit 0\n==> ALL TESTS PASSED\n"
+   },
+   {
+    "n": 114,
+    "kind": "code",
+    "lang": "sh",
+    "status": "ok",
+    "code": "cd /workspace && rm -f /tmp/ui.db && PORT=8099 DB_FILE=/tmp/ui.db ADMIN_PASSWORD=admin nohup java -jar dist/shop.jar > /tmp/uiserver.log 2>&1 & echo $! > /tmp/uiserver.pid; for i in $(seq 1 60); do if curl -s --max-time 2 -o /dev/null -w '%{http_code}' http://localhost:8099/ | grep -q 200; then echo",
+    "output": "up\npid 3282\n"
+   },
+   {
+    "n": 115,
+    "kind": "code",
+    "lang": "sh",
+    "status": "ok",
+    "code": "cd /workspace && check-page http://localhost:8099/ --fill 'input[name=username]' 'admin' --fill 'input[name=password]' 'admin' --click 'text=Log in' 2>&1 | head -40\n",
+    "output": "Password\n  Log in\nPage text after the actions:\n  Shop\n  Dashboard\n  Products\n  Orders\n  Users\n  admin \u00b7 admin\n  Log out\n  Dashboard\n  Orders by status\n  draft\t0\n  cancelled\t0\n  shipped\t0\n  placed\t0\n  Revenue (shipped)\n  \n  0.00\n  \n  Low stock\n  All products are above their reorder level.\nRESULT: ok\n"
+   },
+   {
+    "n": 116,
+    "kind": "code",
+    "lang": "sh",
+    "status": "ok",
+    "code": "cd /workspace && check-page http://localhost:8099/ --fill 'input[name=username]' 'admin' --fill 'input[name=password]' 'admin' --click 'text=Log in' --click 'text=Products' --click 'text=+ New product' --fill 'input[name=p-sku]' 'SKU-1' --fill 'input[name=p-name]' 'Widget' --fill 'input[name=p-price",
+    "output": " admin\n  Log out\n  Product created.\n  Search (sku or name)\n  \u00a0\n  Sort: default\n  Sort: name\n  Sort: sku\n  Sort: stock\n  \u00a0\n  low stock\n  Products 1\u20131 of 1\n  \u2190 Prev\n  Next \u2192\n  SKU\tNAME\tPRICE\tSTOCK\tREORDER\n  SKU-1\tWidget\t10.00\t50\t5\tAdjustEditDelete\n  + New product\n  Import CSV:\n  Export CSV\nRESULT: ok\n"
+   },
+   {
+    "n": 117,
+    "kind": "code",
+    "lang": "sh",
+    "status": "ok",
+    "code": "cd /workspace && check-page http://localhost:8099/ --fill 'input[name=username]' 'admin' --fill 'input[name=password]' 'admin' --click 'text=Log in' --click 'text=Orders' --fill 'input[name=o-customer]' 'Alice' --click 'text=+ New order' --select 'select[name=l-product]' '1' --fill 'input[name=l-qty",
+    "output": " Shop\n  \n  Sign in to continue\n  \n  Username\n  Password\n  Log in\nPage text after the actions:\n  Shop\n  Dashboard\n  Products\n  Orders\n  Users\n  admin \u00b7 admin\n  Log out\n  Status\n  All\n  draft\n  placed\n  shipped\n  cancelled\n  + New order\n  No orders. Create a draft to get started.\nRESULT: 4 problem(s)\n"
+   },
+   {
+    "n": 118,
+    "kind": "code",
+    "lang": "sh",
+    "status": "error",
+    "code": "cd /workspace && grep -n \"return {\" static/index.html; grep -n \"newCustomer\\|lineForm\\|lineEdit\" static/index.html | grep -i \"return\\|newCustomer,\"\n",
+    "output": "617:    return {\nThe command exited with status 1."
+   },
+   {
+    "n": 119,
+    "kind": "files",
+    "lang": "",
+    "status": "ok",
+    "code": "",
+    "output": "lineEdit,\n626\t      reloadOrders, newOrder, openOrder, closeOrder, addLine, openLineEdit, saveLine, removeLine, transition, deleteOrder,\n627\t      uItems, uForm, createUser, changeRole, deleteUser,\n628\t      go, fmt, when\n629\t    };\n630\t  }\n631\t}).mount('#app');\n632\t</script>\n633\t</body>\n634\t</html>"
+   },
+   {
+    "n": 120,
+    "kind": "files",
+    "lang": "",
+    "status": "ok",
+    "code": "",
+    "output": "[1] edit_file static/index.html: edited (1 change)"
+   },
+   {
+    "n": 121,
+    "kind": "code",
+    "lang": "sh",
+    "status": "ok",
+    "code": "cd /workspace && kill $(cat /tmp/uiserver.pid) 2>/dev/null; ./build.sh > build.log 2>&1; echo \"build exit $?\"; rm -f /tmp/ui.db; PORT=8099 DB_FILE=/tmp/ui.db ADMIN_PASSWORD=admin nohup java -jar dist/shop.jar > /tmp/uiserver.log 2>&1 & echo $! > /tmp/uiserver.pid; for i in $(seq 1 60); do if curl -s",
+    "output": "build exit 0\nup\n"
+   },
+   {
+    "n": 122,
+    "kind": "code",
+    "lang": "sh",
+    "status": "ok",
+    "code": "cd /workspace && check-page http://localhost:8099/ --fill 'input[name=username]' 'admin' --fill 'input[name=password]' 'admin' --click 'text=Log in' --click 'text=Products' --click 'text=+ New product' --fill 'input[name=p-sku]' 'SKU-1' --fill 'input[name=p-name]' 'Widget' --fill 'input[name=p-price",
+    "output": "nue\n  \n  Username\n  Password\n  Log in\nPage text after the actions:\n  Shop\n  Dashboard\n  Products\n  Orders\n  Users\n  admin \u00b7 admin\n  Log out\n  sku SKU-1 already exists\n  Status\n  All\n  draft\n  placed\n  shipped\n  cancelled\n  + New order\n  No orders. Create a draft to get started.\nRESULT: 4 problem(s)\n"
+   },
+   {
+    "n": 123,
+    "kind": "code",
+    "lang": "sh",
+    "status": "ok",
+    "code": "cd /workspace && echo \"saved pid: $(cat /tmp/uiserver.pid)\"; echo \"--- processes listening on 8099 ---\"; (ss -ltnp 2>/dev/null | grep 8099) || echo \"ss unavailable\"; echo \"--- java procs ---\"; ps -eo pid,etime,args 2>/dev/null | grep \"[j]ava -jar dist/shop.jar\" || echo \"none via ps\"\n",
+    "output": "saved pid: 3461\n--- processes listening on 8099 ---\nss unavailable\n--- java procs ---\n 3287  3:59   java -jar dist/shop.jar\n"
+   },
+   {
+    "n": 124,
+    "kind": "code",
+    "lang": "sh",
+    "status": "ok",
+    "code": "cd /workspace && kill 3287 2>/dev/null; sleep 2; ps -eo pid,args 2>/dev/null | grep \"[j]ava -jar dist/shop.jar\" || echo \"no shop server running\"; rm -f /tmp/ui.db /tmp/uiserver.pid; PORT=8099 DB_FILE=/tmp/ui.db ADMIN_PASSWORD=admin nohup java -jar dist/shop.jar > /tmp/uiserver.log 2>&1 & echo $! > /",
+    "output": " echo \"started pid $(cat /tmp/uiserver.pid)\"; for i in $(seq 1 60); do if curl -s --max-time 2 -o /dev/null -w '%{http_code}' http://localhost:8099/ | grep -q 200; then echo \"up\"; break; fi; sleep 1; done; ps -eo pid,args 2>/dev/null | grep \"[j]ava -jar dist/shop.jar\" \n 3507 java -jar dist/shop.jar\n"
+   },
+   {
+    "n": 125,
+    "kind": "code",
+    "lang": "sh",
+    "status": "ok",
+    "code": "cd /workspace && check-page http://localhost:8099/ --fill 'input[name=username]' 'admin' --fill 'input[name=password]' 'admin' --click 'text=Log in' --click 'text=Products' --click 'text=+ New product' --fill 'input[name=p-sku]' 'SKU-1' --fill 'input[name=p-name]' 'Widget' --fill 'input[name=p-price",
+    "output": "to continue\n  \n  Username\n  Password\n  Log in\nPage text after the actions:\n  Shop\n  Dashboard\n  Products\n  Orders\n  Users\n  admin \u00b7 admin\n  Log out\n  Product created.\n  Status\n  All\n  draft\n  placed\n  shipped\n  cancelled\n  + New order\n  No orders. Create a draft to get started.\nRESULT: 4 problem(s)\n"
+   },
+   {
+    "n": 126,
+    "kind": "code",
+    "lang": "sh",
+    "status": "ok",
+    "code": "cd /workspace && check-page http://localhost:8099/ --fill 'input[name=username]' 'admin' --fill 'input[name=password]' 'admin' --click 'text=Log in' --click 'text=Orders' --fill 'input[name=o-customer]' 'Alice' --click 'text=+ New order' 2>&1 | tail -30\n",
+    "output": "loading:\n  Shop\n  \n  Sign in to continue\n  \n  Username\n  Password\n  Log in\nPage text after the actions:\n  Shop\n  Dashboard\n  Products\n  Orders\n  Users\n  admin \u00b7 admin\n  Log out\n  Status\n  All\n  draft\n  placed\n  shipped\n  cancelled\n  + New order\n  No orders. Create a draft to get started.\nRESULT: ok\n"
+   },
+   {
+    "n": 127,
+    "kind": "files",
+    "lang": "",
+    "status": "ok",
+    "code": "",
+    "output": "ss=\"row\" style=\"gap:8px\">\n227\t            <input name=\"o-customer\" v-model=\"newCustomer\" placeholder=\"Customer name\" style=\"width:180px\">\n228\t            <button class=\"primary small\" @click=\"newOrder()\">+ New order</button>\n229\t          </div>\n230\t        </div>\n231\t\n232\t        <div class=\"card\">"
+   },
+   {
+    "n": 128,
+    "kind": "code",
+    "lang": "sh",
+    "status": "ok",
+    "code": "cd /workspace && grep -n \"newCustomer\" static/index.html; echo \"--- console check via a tiny probe ---\"; curl -s --max-time 5 http://localhost:8099/ | grep -c \"o-customer\"\n",
+    "output": "-model=\"newCustomer\" placeholder=\"Customer name\" style=\"width:180px\">\n518:    const newCustomer = ref('');\n520:      const name = newCustomer.value.trim();\n525:        newCustomer.value = '';\n625:      oStatus, oItems, order, lineForm, lineEdit, newCustomer,\n--- console check via a tiny probe ---\n1\n"
+   },
+   {
+    "n": 129,
+    "kind": "code",
+    "lang": "sh",
+    "status": "ok",
+    "code": "cd /workspace && check-page --help 2>&1 | head -40\n",
+    "output": "or, or text=Label for the element showing that text.\nExit status 1 when the page has errors: uncaught exceptions, console errors, failed\nrequests (no answer or 5xx), an action whose element wasn't found, or no page.\nThe page runs in the browser's sandbox and reaches only this server (no internet).\n\n"
+   },
+   {
+    "n": 130,
+    "kind": "code",
+    "lang": "sh",
+    "status": "ok",
+    "code": "cd /workspace && check-page http://localhost:8099/ --fill 'input[name=username]' 'admin' --fill 'input[name=password]' 'admin' --click 'text=Log in' --click 'text=Orders' --wait 800 --fill 'input[name=o-customer]' 'Alice' --wait 300 --click 'text=+ New order' --wait 800 2>&1 | tail -30\n",
+    "output": "loading:\n  Shop\n  \n  Sign in to continue\n  \n  Username\n  Password\n  Log in\nPage text after the actions:\n  Shop\n  Dashboard\n  Products\n  Orders\n  Users\n  admin \u00b7 admin\n  Log out\n  Status\n  All\n  draft\n  placed\n  shipped\n  cancelled\n  + New order\n  No orders. Create a draft to get started.\nRESULT: ok\n"
+   },
+   {
+    "n": 131,
+    "kind": "code",
+    "lang": "sh",
+    "status": "ok",
+    "code": "cd /workspace && check-page http://localhost:8099/ --fill 'input[name=username]' 'admin' --fill 'input[name=password]' 'admin' --click 'text=Log in' --click 'text=Orders' --fill 'input[name=o-customer]' 'Alice' --click 'text=+ New order' --wait 500 2>&1 | grep -iE \"customer|draft|banner|error|No ord",
+    "output": "  5. fill input[name=o-customer] 'Alice' -> ok \u00b7 no requests\n  draft\n  No orders. Create a draft to get started.\n"
+   },
+   {
+    "n": 132,
+    "kind": "code",
+    "lang": "sh",
+    "status": "ok",
+    "code": "cd /workspace && check-page http://localhost:8099/ --fill 'input[name=username]' 'admin' --fill 'input[name=password]' 'admin' --click 'text=Log in' --click 'text=Orders' --fill 'input[name=o-customer]' 'Alice' --click 'text=+ New order' --wait 500 2>&1 | sed -n '/Page text after the actions/,$p'\n",
+    "output": "Page text after the actions:\n  Shop\n  Dashboard\n  Products\n  Orders\n  Users\n  admin \u00b7 admin\n  Log out\n  Status\n  All\n  draft\n  placed\n  shipped\n  cancelled\n  + New order\n  No orders. Create a draft to get started.\nRESULT: ok\n"
+   },
+   {
+    "n": 133,
+    "kind": "code",
+    "lang": "sh",
+    "status": "ok",
+    "code": "cd /workspace && grep -n \"banner\" static/index.html; echo \"=== newOrder + newCustomer ===\"; sed -n '515,530p' static/index.html\n",
+    "output": "     try {\n        const o = await api('/api/orders', { method:'POST', body:{ customerName:name } });\n        ok('Draft order created.');\n        newCustomer.value = '';\n        await reloadOrders();\n        await openOrder(o.id);\n      } catch(e){ fail(e); }\n    }\n    async function openOrder(id){\n"
+   },
+   {
+    "n": 134,
+    "kind": "code",
+    "lang": "sh",
+    "status": "ok",
+    "code": "cd /workspace && grep -n \"function openCreate\\|function openEdit\\|function saveProduct\\|function doAdjust\\|function addLine\\|function createUser\" static/index.html; echo \"=== openCreate+saveProduct ===\"; sed -n '/function openCreate/,/^    }/p' static/index.html | head -30\n",
+    "output": "ts), stock:Number(f.stock), reorderLevel:Number(f.reorderLevel) };\n          await api('/api/products', { method:'POST', body });\n          ok('Product created.');\n        }\n        productForm.value = null;\n        await reloadProducts(); await loadAllProducts();\n      } catch(e){ fail(e); }\n    }\n"
+   },
+   {
+    "n": 135,
+    "kind": "code",
+    "lang": "sh",
+    "status": "ok",
+    "code": "cd /workspace && check-page http://localhost:8099/ --fill 'input[name=username]' 'admin' --fill 'input[name=password]' 'admin' --click 'text=Log in' --click 'text=Products' --click 'text=+ New product' --fill 'input[name=p-sku]' 'SKU-2' --fill 'input[name=p-name]' 'Gadget' --fill 'input[name=p-price",
+    "output": "0\n  11. click text=Create -> ok \u00b7 requests: POST /api/products 201, GET /api/products?limit=25&offset=0 200, GET /api/products?limit=1000&sort=sku 200\n  12. click text=Orders -> ok \u00b7 requests: GET /api/orders 200, GET /api/products?limit=1000&sort=sku 200\n  No orders. Create a draft to get started.\n"
+   },
+   {
+    "n": 136,
+    "kind": "files",
+    "lang": "",
+    "status": "ok",
+    "code": "",
+    "output": "[1] edit_file static/index.html: edited (3 changes)"
+   },
+   {
+    "n": 137,
+    "kind": "code",
+    "lang": "sh",
+    "status": "error",
+    "code": "cd /workspace && kill $(ps -eo pid,args | grep \"[j]ava -jar dist/shop.jar\" | awk '{print $1}') 2>/dev/null; sleep 2; ./build.sh > build.log 2>&1; echo \"build exit $?\"; rm -f /tmp/ui.db; PORT=8099 DB_FILE=/tmp/ui.db ADMIN_PASSWORD=admin nohup java -jar dist/shop.jar > /tmp/uiserver.log 2>&1 & for i i",
+    "output": "The command exited with status -15."
+   },
+   {
+    "n": 138,
+    "kind": "code",
+    "lang": "sh",
+    "status": "error",
+    "code": "cd /workspace && ps -eo pid,args 2>/dev/null | grep \"[j]ava -jar\" || echo \"no java server running\"; echo \"--- build.log tail ---\"; tail -3 build.log 2>/dev/null; echo \"--- dist jar mtime ---\"; ls -la --time-style=+%H:%M:%S dist/shop.jar 2>/dev/null\n",
+    "output": "no java server running\n--- build.log tail ---\n==> Building bundle (dist/shop-1.0.zip)\nwrote dist/shop-1.0.zip\n==> Done: dist/shop-1.0.zip\n--- dist jar mtime ---\nThe command exited with status 1."
+   },
+   {
+    "n": 139,
+    "kind": "code",
+    "lang": "sh",
+    "status": "ok",
+    "code": "cd /workspace && ls -la dist/shop.jar; echo \"--- start server ---\"; rm -f /tmp/ui.db; PORT=8099 DB_FILE=/tmp/ui.db ADMIN_PASSWORD=admin nohup java -jar dist/shop.jar > /tmp/uiserver.log 2>&1 & echo $! > /tmp/uiserver.pid; for i in $(seq 1 60); do if curl -s --max-time 2 -o /dev/null -w '%{http_code}",
+    "output": "-rw-r--r--    1 user     user      12262252 Dec  9 21:40 dist/shop.jar\n--- start server ---\nup\n"
+   },
+   {
+    "n": 140,
+    "kind": "code",
+    "lang": "sh",
+    "status": "ok",
+    "code": "cd /workspace && check-page http://localhost:8099/ --fill 'input[name=username]' 'admin' --fill 'input[name=password]' 'admin' --click 'text=Log in' --click 'text=Products' --click 'text=+ New product' --fill 'input[name=p-sku]' 'SKU-1' --fill 'input[name=p-name]' 'Widget' --fill 'input[name=p-price",
+    "output": "duct] '1' -> not found: select[name=l-product]\n  16. fill input[name=l-qty] '2' -> not found: input[name=l-qty]\n  17. click text=Add line -> not found: text=Add line\n  18. click text=Place order -> not found: text=Place order\n  placed\n  No orders. Create a draft to get started.\nRESULT: 4 problem(s)\n"
+   },
+   {
+    "n": 141,
+    "kind": "code",
+    "lang": "sh",
+    "status": "ok",
+    "code": "cd /workspace && check-page http://localhost:8099/ --fill 'input[name=username]' 'admin' --fill 'input[name=password]' 'admin' --click 'text=Log in' --click 'text=Orders' --fill 'input[name=o-customer]' 'Alice' --click 'text=+ New order' --wait 500 2>&1 | sed -n '/Page text after the actions/,$p'\n",
+    "output": "Page text after the actions:\n  Shop\n  Dashboard\n  Products\n  Orders\n  Users\n  admin \u00b7 admin\n  Log out\n  Status\n  All\n  draft\n  placed\n  shipped\n  cancelled\n  + New order\n  No orders. Create a draft to get started.\nRESULT: ok\n"
+   },
+   {
+    "n": 142,
+    "kind": "code",
+    "lang": "sh",
+    "status": "ok",
+    "code": "cd /workspace && check-page http://localhost:8099/ --fill 'input[name=username]' 'admin' --fill 'input[name=password]' 'admin' --click 'text=Log in' --click 'text=Orders' --click 'text=+ New order' --wait 500 2>&1 | sed -n '/Page text after the actions/,$p'\n",
+    "output": "Page text after the actions:\n  Shop\n  Dashboard\n  Products\n  Orders\n  Users\n  admin \u00b7 admin\n  Log out\n  Status\n  All\n  draft\n  placed\n  shipped\n  cancelled\n  + New order\n  No orders. Create a draft to get started.\nRESULT: ok\n"
+   },
+   {
+    "n": 143,
+    "kind": "files",
+    "lang": "",
+    "status": "ok",
+    "code": "",
+    "output": "[1] edit_file static/index.html: edited (1 change)"
+   },
+   {
+    "n": 144,
+    "kind": "code",
+    "lang": "sh",
+    "status": "ok",
+    "code": "cd /workspace && OLD=$(cat /tmp/uiserver.pid 2>/dev/null); [ -n \"$OLD\" ] && kill \"$OLD\" 2>/dev/null; sleep 2; ./build.sh > build.log 2>&1; echo \"build exit $?\"; tail -2 build.log; rm -f /tmp/ui.db; PORT=8099 DB_FILE=/tmp/ui.db ADMIN_PASSWORD=admin nohup java -jar dist/shop.jar > /tmp/uiserver.log 2>",
+    "output": "build exit 0\nwrote dist/shop-1.0.zip\n==> Done: dist/shop-1.0.zip\nup\n"
+   },
+   {
+    "n": 145,
+    "kind": "code",
+    "lang": "sh",
+    "status": "ok",
+    "code": "cd /workspace && check-page http://localhost:8099/ --fill 'input[name=username]' 'admin' --fill 'input[name=password]' 'admin' --click 'text=Log in' --click 'text=Orders' --click 'button[name=btn-new-order]' --wait 500 2>&1 | sed -n '/Page text after the actions/,$p'\n",
+    "output": "Page text after the actions:\n  Shop\n  Dashboard\n  Products\n  Orders\n  Users\n  admin \u00b7 admin\n  Log out\n  Enter a customer name\n  Status\n  All\n  draft\n  placed\n  shipped\n  cancelled\n  + New order\n  No orders. Create a draft to get started.\nRESULT: ok\n"
+   },
+   {
+    "n": 146,
+    "kind": "code",
+    "lang": "sh",
+    "status": "ok",
+    "code": "cd /workspace && check-page http://localhost:8099/ --fill 'input[name=username]' 'admin' --fill 'input[name=password]' 'admin' --click 'text=Log in' --click 'text=Products' --click 'text=+ New product' --fill 'input[name=p-sku]' 'SKU-1' --fill 'input[name=p-name]' 'Widget' --fill 'input[name=p-price",
+    "output": "\u00b7 no requests\n  16. fill input[name=l-qty] '2' -> ok \u00b7 no requests\n  17. click text=Add line -> ok \u00b7 no requests\n  18. click text=Place order -> ok \u00b7 requests: POST /api/orders/1/place 409, GET /api/orders/1 200, GET /api/orders 200\n  order 1 is empty and can't be placed\n  placed\n  Order #1 \u2014 Alice\n"
+   },
+   {
+    "n": 147,
+    "kind": "code",
+    "lang": "sh",
+    "status": "ok",
+    "code": "cd /workspace && check-page http://localhost:8099/ --fill 'input[name=username]' 'admin' --fill 'input[name=password]' 'admin' --click 'text=Log in' --click 'text=Products' --click 'text=+ New product' --fill 'input[name=p-sku]' 'SKU-1' --fill 'input[name=p-name]' 'Widget' --fill 'input[name=p-price",
+    "output": "New order\n  #\tCUSTOMER\tSTATUS\tLINES\tTOTAL\n  1\tAlice\tdraft\t0\t0.00\tOpen\n  2\tAlice\tdraft\t0\t0.00\tOpen\n  Order #2 \u2014 Alice\n  draft\n  Close\n  Product\n  Select\u2026\n  SKU-1 \u2014 Widget (10.00)\n  Qty\n  Unit price (cents)\n  \u00a0\n  Add line\n  This order has no lines yet.\n  Place order\n  Cancel\n  Delete draft\nRESULT: ok\n"
+   },
+   {
+    "n": 148,
+    "kind": "files",
+    "lang": "",
+    "status": "ok",
+    "code": "",
+    "output": "d'\" class=\"primary\" @click=\"transition('ship')\">Ship</button>\n299\t            <button v-if=\"order.status==='draft'||order.status==='placed'\" class=\"danger\" @click=\"transition('cancel')\">Cancel</button>\n300\t            <button v-if=\"order.status==='draft'\" @click=\"deleteOrder()\">Delete draft</button>"
+   },
+   {
+    "n": 149,
+    "kind": "files",
+    "lang": "",
+    "status": "ok",
+    "code": "",
+    "output": "[1] edit_file static/index.html: edited (2 changes)"
+   },
+   {
+    "n": 150,
+    "kind": "code",
+    "lang": "sh",
+    "status": "ok",
+    "code": "cd /workspace && OLD=$(cat /tmp/uiserver.pid 2>/dev/null); [ -n \"$OLD\" ] && kill \"$OLD\" 2>/dev/null; sleep 2; ./build.sh > build.log 2>&1; echo \"build exit $?\"; rm -f /tmp/ui.db; PORT=8099 DB_FILE=/tmp/ui.db ADMIN_PASSWORD=admin nohup java -jar dist/shop.jar > /tmp/uiserver.log 2>&1 & echo $! > /tmp",
+    "output": "build exit 0\nup\n"
+   },
+   {
+    "n": 151,
+    "kind": "code",
+    "lang": "sh",
+    "status": "ok",
+    "code": "cd /workspace && check-page http://localhost:8099/ --fill 'input[name=username]' 'admin' --fill 'input[name=password]' 'admin' --click 'text=Log in' --click 'text=Products' --click 'text=+ New product' --fill 'input[name=p-sku]' 'SKU-1' --fill 'input[name=p-name]' 'Widget' --fill 'input[name=p-price",
+    "output": "ders/1/lines 201, GET /api/orders/1 200, GET /api/orders 200\n  18. click button[name=btn-place] -> ok \u00b7 requests: POST /api/orders/1/place 200, GET /api/orders/1 200, GET /api/orders 200\n  Order placed.\n  placed\n  1\tAlice\tplaced\t0\t0.00\tOpen\n  Order #1 \u2014 Alice\n  placed\n  SKU-1 \u2014 Widget\t2\t10.00\t20.00\n"
+   },
+   {
+    "n": 152,
+    "kind": "code",
+    "lang": "sh",
+    "status": "ok",
+    "code": "cd /workspace && check-page http://localhost:8099/ --fill 'input[name=username]' 'admin' --fill 'input[name=password]' 'admin' --click 'text=Log in' --click 'text=Orders' --click 'text=Open' --click 'button[name=btn-ship]' --wait 500 2>&1 | grep -E \"POST /api|Order shipped|shipped|problem|Order #\"\n",
+    "output": "Requests (6): GET / 200 \u00b7 GET /vue.global.prod.js 200 \u00b7 POST /api/login 200 \u00b7 GET /api/reports/summary 200 \u00b7 GET /api/orders 200 \u00b7 GET /api/products?limit=1000&sort=sku 200\n  3. click text=Log in -> ok \u00b7 requests: POST /api/login 200, GET /api/reports/summary 200\n  shipped\nRESULT: 1 problem(s)\n"
+   },
+   {
+    "n": 153,
+    "kind": "files",
+    "lang": "",
+    "status": "ok",
+    "code": "",
+    "output": "[1] edit_file static/index.html: edited (1 change)"
+   },
+   {
+    "n": 154,
+    "kind": "files",
+    "lang": "",
+    "status": "ok",
+    "code": "",
+    "output": "lick=\"deleteProduct(p)\">Delete</button>\n157\t                  </template>\n158\t                </td>\n159\t              </tr>\n160\t            </tbody>\n161\t          </table>\n162\t        </div>\n163\t\n164\t        <div v-if=\"isAdmin\" class=\"card\">\n165\t          <div class=\"row\" style=\"margin-bottom:10px\">"
+   },
+   {
+    "n": 155,
+    "kind": "files",
+    "lang": "",
+    "status": "ok",
+    "code": "",
+    "output": "d\">\n205\t              <span class=\"money\">{{m.change>0?'+':''}}{{m.change}}</span>\n206\t              \u2014 {{m.reason}}\n207\t              <span class=\"muted\">({{when(m.time)}}{{m.username?' \u00b7 '+m.username:''}})</span>\n208\t            </li>\n209\t          </ul>\n210\t        </div>\n211\t      </section>\n212\t"
+   },
+   {
+    "n": 156,
+    "kind": "code",
+    "lang": "sh",
+    "status": "ok",
+    "code": "cd /workspace && grep -n \"Create user\\|changeRole\\|deleteUser\\|@click=\\\"doAdjust\\|@click=\\\"closeAdjust\\|@click=\\\"openAdjust\\|@click=\\\"saveProduct\\|@click=\\\"deleteProduct\" static/index.html\n",
+    "output": "     <td><button class=\"small danger\" @click=\"deleteUser(u)\">Delete</button></td>\n336:          <button class=\"primary\" @click=\"createUser()\">Create user</button>\n587:    async function changeRole(u){\n594:    async function deleteUser(u){\n627:      uItems, uForm, createUser, changeRole, deleteUser,\n"
+   },
+   {
+    "n": 157,
+    "kind": "files",
+    "lang": "",
+    "status": "ok",
+    "code": "",
+    "output": "[1] edit_file static/index.html: edited (4 changes)"
+   },
+   {
+    "n": 158,
+    "kind": "code",
+    "lang": "sh",
+    "status": "ok",
+    "code": "cd /workspace && OLD=$(cat /tmp/uiserver.pid 2>/dev/null); [ -n \"$OLD\" ] && kill \"$OLD\" 2>/dev/null; sleep 2; ./build.sh > build.log 2>&1; echo \"build exit $?\"; rm -f /tmp/ui.db; PORT=8099 DB_FILE=/tmp/ui.db ADMIN_PASSWORD=admin nohup java -jar dist/shop.jar > /tmp/uiserver.log 2>&1 & echo $! > /tmp",
+    "output": "build exit 0\nup\n"
+   },
+   {
+    "n": 159,
+    "kind": "code",
+    "lang": "sh",
+    "status": "ok",
+    "code": "cd /workspace && check-page http://localhost:8099/ --fill 'input[name=username]' 'admin' --fill 'input[name=password]' 'admin' --click 'text=Log in' --click 'text=Products' --click 'text=+ New product' --fill 'input[name=p-sku]' 'SKU-1' --fill 'input[name=p-name]' 'Widget' --fill 'input[name=p-price",
+    "output": "name=btn-place] -> ok \u00b7 requests: POST /api/orders/1/place 200, GET /api/orders/1 200, GET /api/orders 200\n  19. click button[name=btn-ship] -> ok \u00b7 requests: POST /api/orders/1/ship 200, GET /api/orders/1 200, GET /api/orders 200\n  shipped\n  1\tAlice\tshipped\t0\t0.00\tOpen\n  Order #1 \u2014 Alice\n  shipped\n"
+   },
+   {
+    "n": 160,
+    "kind": "code",
+    "lang": "sh",
+    "status": "ok",
+    "code": "cd /workspace && check-page http://localhost:8099/ --fill 'input[name=username]' 'admin' --fill 'input[name=password]' 'admin' --click 'text=Log in' --click 'text=Products' --click 'button[name=btn-adjust]' --fill 'input[name=adj-change]' '-3' --fill 'input[name=adj-reason]' 'Damaged' --click 'butto",
+    "output": "djust 200, GET /api/products/1/movements 200, GET /api/products/1 200, GET /api/products?limit=25&offset=0 200, GET /api/products?limit=1000&sort=sku 200\n  Stock adjusted.\n  + New product\n  Change (+/-)\n  History\n  -3 \u2014 Damaged (12/9/2026, 10:58:34 PM)\n  +50 \u2014 initial stock (12/9/2026, 10:58:22 PM)\n"
+   },
+   {
+    "n": 161,
+    "kind": "code",
+    "lang": "sh",
+    "status": "ok",
+    "code": "cd /workspace && check-page http://localhost:8099/ --fill 'input[name=username]' 'admin' --fill 'input[name=password]' 'admin' --click 'text=Log in' --click 'text=Users' --fill 'input[name=u-username]' 'bob' --fill 'input[name=u-password]' 'pass' --select 'select[name=u-role]' 'clerk' --click 'butto",
+    "output": "in 200, GET /api/reports/summary 200\n  5. fill input[name=u-username] 'bob' -> ok \u00b7 no requests\n  7. select select[name=u-role] 'clerk' -> ok \u00b7 no requests\n  8. click button[name=btn-create-user] -> ok \u00b7 requests: POST /api/users 201, GET /api/users 200\n  User created.\n  clerk\n  bob\n  clerk\n  clerk\n"
+   },
+   {
+    "n": 162,
+    "kind": "code",
+    "lang": "sh",
+    "status": "ok",
+    "code": "cd /workspace && check-page http://localhost:8099/ --fill 'input[name=username]' 'bob' --fill 'input[name=password]' 'pass' --click 'text=Log in' --click 'text=Products' --wait 500 2>&1 | sed -n '/Page text after the actions/,$p'\n",
+    "output": "e text after the actions:\n  Shop\n  Dashboard\n  Products\n  Orders\n  bob \u00b7 clerk\n  Log out\n  Search (sku or name)\n  \u00a0\n  Sort: default\n  Sort: name\n  Sort: sku\n  Sort: stock\n  \u00a0\n  low stock\n  Products 1\u20131 of 1\n  \u2190 Prev\n  Next \u2192\n  SKU\tNAME\tPRICE\tSTOCK\tREORDER\n  SKU-1\tWidget\t10.00\t45\t5\tAdjust\nRESULT: ok\n"
+   },
+   {
+    "n": 163,
+    "kind": "code",
+    "lang": "sh",
+    "status": "ok",
+    "code": "kill $(cat /tmp/uiserver.pid) 2>/dev/null; echo stopped\n",
+    "output": "stopped\n"
+   },
+   {
+    "n": 164,
+    "kind": "files",
+    "lang": "",
+    "status": "ok",
+    "code": "",
+    "output": "rFormatException e) {\n177\t            app.sendError(ex, 400, \"id must be a positive integer\");\n178\t            return -1;\n179\t        }\n180\t    }\n181\t\n182\t    private void methodNotAllowed(HttpExchange ex) throws IOException {\n183\t        app.sendError(ex, 405, \"method not allowed\");\n184\t    }\n185\t}"
+   },
+   {
+    "n": 165,
+    "kind": "files",
+    "lang": "",
+    "status": "ok",
+    "code": "",
+    "output": "[1] write_file README.md: created (186 lines, 7.1 KB)"
+   },
+   {
+    "n": 166,
+    "kind": "code",
+    "lang": "sh",
+    "status": "ok",
+    "code": "cd /workspace && ./build.sh > build.log 2>&1; echo \"build exit $?\"; tail -25 build.log\n",
+    "output": "16 tests found           ]\n[         0 tests skipped         ]\n[        16 tests started         ]\n[         0 tests aborted         ]\n[        16 tests successful      ]\n[         0 tests failed          ]\n\n==> Building bundle (dist/shop-1.0.zip)\nwrote dist/shop-1.0.zip\n==> Done: dist/shop-1.0.zip\n"
+   },
+   {
+    "n": 167,
+    "kind": "files",
+    "lang": "",
+    "status": "ok",
+    "code": "",
+    "output": "\n54\t# jq FIELD  -> prints .FIELD from BODY\n55\tjqf() { jq -r \"$1\" <<<\"$BODY\" 2>/dev/null; }\n56\t\n57\techo \"==> Starting server (jar: $JAR, port: $PORT, fresh db)\"\n58\tif [ ! -f \"$JAR\" ]; then echo \"jar not found: $JAR\" >&2; exit 2; fi\n59\texport PORT DB_FILE=\"$DB\"\n60\tnohup java -jar \"$JAR\" >\"$LOG\" 2>&1 &"
+   },
+   {
+    "n": 168,
+    "kind": "code",
+    "lang": "sh",
+    "status": "ok",
+    "code": "cd /workspace && rm -rf /tmp/deploy-test && mkdir -p /tmp/deploy-test && unzip -q dist/shop-1.0.zip -d /tmp/deploy-test && ls -la /tmp/deploy-test && echo \"--- running api-test against the unzipped bundle ---\" && ./api-test.sh /tmp/deploy-test/shop.jar 8095 > /tmp/deploy-test/api.log 2>&1; echo \"api",
+    "output": "ing api-test against the unzipped bundle ---\napi-test exit 0\n==> Starting server (jar: /tmp/deploy-test/shop.jar, port: 8095, fresh db)\n==> Server ready\n-- auth\n-- products (admin)\n-- clerk 403 (products)\n-- orders\n-- product delete rules\n-- users (admin)\n-- report\n-- frontend\n\n==> ALL TESTS PASSED\n"
+   },
+   {
+    "n": 169,
+    "kind": "code",
+    "lang": "sh",
+    "status": "ok",
+    "code": "cd /workspace && rm -rf /tmp/deploy-test && echo \"=== start.sh ===\" && cat dist/start.sh && echo \"\" && echo \"=== bundle contents ===\" && unzip -l dist/shop-1.0.zip && echo \"\" && echo \"=== deliverables ===\" && ls -la README.md build.sh api-test.sh dist/shop-1.0.zip dist/shop.jar dist/start.sh && echo",
+    "output": "er      12262343 Dec  9 22:02 dist/shop.jar\n-rwxr-xr-x    1 user     user            65 Dec  9 22:02 dist/start.sh\n\n=== jar has frontend + driver ===\n     3771  12-09-2026 22:02   shop/Main.class\n    30766  12-09-2026 22:02   static/index.html\n   174794  12-09-2026 22:02   static/vue.global.prod.js\n"
+   },
+   {
+    "n": 170,
+    "kind": "plan",
+    "lang": "",
+    "status": "plan",
+    "code": "",
+    "output": ""
+   },
+   {
+    "n": 171,
+    "kind": "final",
+    "lang": "",
+    "status": "",
+    "code": "",
+    "output": ""
+   }
+  ],
+  "answer": "## Shop \u2014 stock & order management web app \u2705\n\nBuilt a complete, self-contained Java 21 shop app (JDK + SQLite JDBC only, no frameworks) with a Vue 3 frontend, and verified every requirement end-to-end.\n\n### What was built\n\n**Backend** (`src/main/java/shop/`, packages `model`, `repository`, `service`, `auth`, `http` + `Main`):\n- **Model** \u2014 `User`, `Product`, `Order`, `OrderLine`, `StockMovement`.\n- **Repository** \u2014 JDBC with prepared statements; schema created on startup.\n- **Service** \u2014 all business rules in one place: order transitions, atomic stock-taking on place, cancel-restore, manual adjustments never below 0, product-in-use delete guard, CSV import (all-or-nothing, names the bad row), and the last-admin guard.\n- **Auth** \u2014 salted **PBKDF2** hashes (`javax.crypto`), in-memory sessions, `Authorization: Bearer` on every `/api` call (else 401), admin vs clerk (403). First start with an empty DB creates `admin` from `ADMIN_PASSWORD` (default `admin`).\n- **HTTP** \u2014 `com.sun.net.httpserver` + a small router; JSON in/out; static handler serves the frontend.\n\n**Frontend** (`static/index.html`, Vue 3, no CDN): login, dashboard (summary), products (search, low-stock filter, sort, paging, stock adjustment + history, admin create/edit/delete/CSV import/export), orders (draft, add/change lines, total, place/ship/cancel with the server's error shown), and admin user management. Clerks don't see admin actions (and the server enforces them anyway).\n\n**Tests:**\n- 16 JUnit tests (`src/test/java`) \u2014 order transitions, place with/without enough stock, cancel-restore, CSV import. **All pass.**\n- `api-test.sh` \u2014 starts the server on a fresh DB, exercises **every endpoint** with `curl` including all error cases (400/401/403/404/409) as both admin and clerk, stops the server, fails on any mismatch. **All pass.**\n\n### Verified\n- `./build.sh` \u2192 compiles, runs the 16 tests (green), builds `dist/shop.jar` + `dist/start.sh` \u2192 `dist/shop-1.0.zip`.\n- **Fresh-deploy proof**: unzipped `dist/shop-1.0.zip` into a folder outside the project, started it standalone, and ran `api-test.sh` against it \u2192 **ALL TESTS PASSED**. The jar bundles the app, the SQLite driver, and the frontend, so it runs with nothing else installed.\n- UI flows confirmed via `check-page`: login \u2192 dashboard, product create, full order lifecycle (create \u2192 add line \u2192 place \u2192 ship, all 200), stock adjustment with history, and user creation.\n\n### Configuration (env vars)\n| Variable | Default | Meaning |\n|---|---|---|\n| `PORT` | `8080` | listen port |\n| `DB_FILE` | `shop.db` | SQLite file path |\n| `ADMIN_PASSWORD` | `admin` | bootstrap admin password (only when no users exist) |\n\n### Deliverables in `/workspace`\n- `src/main/java/shop/\u2026` \u2014 full backend\n- `src/test/java/shop/service/` \u2014 `OrderServiceTest`, `ProductServiceTest`\n- `static/index.html`, `static/vue.global.prod.js` \u2014 frontend\n- `build.sh`, `api-test.sh`\n- `dist/shop.jar`, `dist/start.sh`, `dist/shop-1.0.zip` \u2014 deployable bundle\n- `README.md` \u2014 build, test, deploy, configuration, and the full API reference\n\nRun it: `./build.sh` then `java -jar dist/shop.jar` (or `./start.sh` from the unzipped bundle) and open http://localhost:8080.",
+  "model": ""
+ }
+]

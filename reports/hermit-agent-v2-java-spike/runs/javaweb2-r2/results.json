@@ -1,0 +1,188 @@
+[
+ {
+  "task": "javaweb",
+  "status": "done",
+  "ok": true,
+  "seconds": 502.5,
+  "steps": [
+   {
+    "n": 1,
+    "kind": "files",
+    "lang": "",
+    "status": "ok",
+    "code": "",
+    "output": "[1] write_file src/TodoApp.java: created (293 lines, 10.5 KB)\n[2] write_file static/index.html: created (74 lines, 2.3 KB)"
+   },
+   {
+    "n": 2,
+    "kind": "files",
+    "lang": "",
+    "status": "ok",
+    "code": "",
+    "output": "[1] write_file run.sh: created (10 lines, 292 B)\n[2] write_file test.sh: created (96 lines, 4.2 KB)"
+   },
+   {
+    "n": 3,
+    "kind": "files",
+    "lang": "",
+    "status": "ok",
+    "code": "",
+    "output": "[1] write_file test.sh: replaced (101 lines, 4.0 KB)"
+   },
+   {
+    "n": 4,
+    "kind": "code",
+    "lang": "sh",
+    "status": "error",
+    "code": "chmod +x run.sh test.sh && ./test.sh\n",
+    "output": "on IOException; must be caught or declared to be thrown\n            sendError(ex, 500, \"internal error\");\n                     ^\n3 errors\nserver did not start; log:\nError: Could not find or load main class TodoApp\nCaused by: java.lang.ClassNotFoundException: TodoApp\nThe command exited with status 1."
+   },
+   {
+    "n": 5,
+    "kind": "files",
+    "lang": "",
+    "status": "ok",
+    "code": "",
+    "output": "[1] edit_file src/TodoApp.java: edited (3 changes)"
+   },
+   {
+    "n": 6,
+    "kind": "code",
+    "lang": "sh",
+    "status": "error",
+    "code": "./test.sh\n",
+    "output": "ggled title unchanged (expected [Buy milk], got [null])\nPASS: toggle unknown id is 404\nPASS: delete returns 204\nPASS: delete unknown id is 404\nPASS: final list has two todos\nPASS: final first todo is done\nPASS: final second todo is not done\nFAILED: 4 check(s) failed\nThe command exited with status 1."
+   },
+   {
+    "n": 7,
+    "kind": "code",
+    "lang": "sh",
+    "status": "ok",
+    "code": "cp /usr/share/javascript/vue/vue.global.prod.js static/vue.global.prod.js && ls -la static/\n",
+    "output": "total 11\ndrwxr-xr-x    2 user     user          4096 Dec  9 06:41 .\ndrwxr-xr-x    5 user     user          4096 Dec  9 06:41 ..\n-rw-r--r--    1 user     user          2398 Dec  9 06:39 index.html\n-rw-r--r--    1 user     user        174794 Dec  9 06:41 vue.global.prod.js\n"
+   },
+   {
+    "n": 8,
+    "kind": "files",
+    "lang": "",
+    "status": "ok",
+    "code": "",
+    "output": "[1] edit_file test.sh: edited (3 changes)"
+   },
+   {
+    "n": 9,
+    "kind": "files",
+    "lang": "",
+    "status": "ok",
+    "code": "",
+    "output": "[1] write_file test.sh: replaced (114 lines, 4.3 KB)"
+   },
+   {
+    "n": 10,
+    "kind": "files",
+    "lang": "",
+    "status": "ok",
+    "code": "",
+    "output": "[1] edit_file test.sh: edited (1 change)"
+   },
+   {
+    "n": 11,
+    "kind": "code",
+    "lang": "sh",
+    "status": "ok",
+    "code": "./test.sh\n",
+    "output": "odos\nPASS: list titles\nPASS: toggle returns 200\nPASS: toggled done is true\nPASS: toggled title unchanged\nPASS: toggle unknown id is 404\nPASS: delete returns 204\nPASS: delete unknown id is 404\nPASS: final list has one todo\nPASS: final todo is the toggled one\nPASS: final todo is done\nALL TESTS PASSED\n"
+   },
+   {
+    "n": 12,
+    "kind": "code",
+    "lang": "sh",
+    "status": "ok",
+    "code": "rm -f todos.db; nohup ./run.sh > run.log 2>&1 & echo $! > run.pid; sleep 4; curl -s http://localhost:8080/api/todos; echo; curl -s -o /dev/null -w '%{http_code}\\n' http://localhost:8080/; kill $(cat run.pid) 2>/dev/null; rm -f run.pid run.log\n",
+    "output": "\n000\n"
+   },
+   {
+    "n": 13,
+    "kind": "code",
+    "lang": "sh",
+    "status": "ok",
+    "code": "rm -f todos.db; nohup ./run.sh > run.log 2>&1 & echo $! > run.pid; for i in $(seq 1 30); do if curl -s -o /dev/null http://localhost:8080/api/todos 2>/dev/null; then break; fi; sleep 1; done; curl -s http://localhost:8080/api/todos; echo; curl -s -o /dev/null -w '%{http_code}\\n' http://localhost:808",
+    "output": "\n000\n"
+   },
+   {
+    "n": 14,
+    "kind": "code",
+    "lang": "sh",
+    "status": "ok",
+    "code": "cat run.log 2>/dev/null; echo \"---\"; ls -la\n",
+    "output": "   user           292 Dec  9 06:39 run.sh\n-rw-r--r--    1 user     user            47 Dec  9 06:43 server.log\ndrwxr-xr-x    2 user     user          4096 Dec  9 06:39 src\ndrwxr-xr-x    2 user     user          4096 Dec  9 06:41 static\n-rwxr-xr-x    1 user     user          4414 Dec  9 06:42 test.sh\n"
+   },
+   {
+    "n": 15,
+    "kind": "code",
+    "lang": "sh",
+    "status": "ok",
+    "code": "rm -f todos.db run.log; nohup ./run.sh > run.log 2>&1 & echo $! > run.pid; sleep 25; echo \"log:\"; cat run.log; echo \"---\"; curl -s http://localhost:8080/api/todos; echo; curl -s -o /dev/null -w '%{http_code}\\n' http://localhost:8080/; kill $(cat run.pid) 2>/dev/null; rm -f run.pid\n",
+    "output": "log:\n---\n\n000\n"
+   },
+   {
+    "n": 16,
+    "kind": "code",
+    "lang": "sh",
+    "status": "ok",
+    "code": "rm -f todos.db; ./run.sh > run.log 2>&1 & echo $! > run.pid; for i in $(seq 1 40); do if curl -s -o /dev/null http://localhost:8080/api/todos 2>/dev/null; then break; fi; sleep 1; done; echo \"log:\"; cat run.log; echo \"---\"; curl -s http://localhost:8080/api/todos; echo; curl -s -o /dev/null -w '%{ht",
+    "output": "log:\nTodo server listening on http://localhost:8080\n---\n[]\n200\n"
+   },
+   {
+    "n": 17,
+    "kind": "files",
+    "lang": "",
+    "status": "ok",
+    "code": "",
+    "output": "[1] write_file README.md: created (54 lines, 1.8 KB)"
+   },
+   {
+    "n": 18,
+    "kind": "code",
+    "lang": "sh",
+    "status": "ok",
+    "code": "rm -f todos.db server.log && ./test.sh 2>&1 | tail -3 && ls -la /workspace\n",
+    "output": " user            47 Dec  9 06:46 server.log\ndrwxr-xr-x    2 user     user          4096 Dec  9 06:39 src\ndrwxr-xr-x    2 user     user          4096 Dec  9 06:41 static\n-rwxr-xr-x    1 user     user          4414 Dec  9 06:42 test.sh\n-rw-r--r--    1 user     user         12288 Dec  9 06:46 todos.db\n"
+   },
+   {
+    "n": 19,
+    "kind": "code",
+    "lang": "sh",
+    "status": "ok",
+    "code": "rm -f todos.db server.log\n",
+    "output": ""
+   },
+   {
+    "n": 20,
+    "kind": "final",
+    "lang": "",
+    "status": "unverified",
+    "code": "",
+    "output": ""
+   },
+   {
+    "n": 21,
+    "kind": "code",
+    "lang": "sh",
+    "status": "ok",
+    "code": "ls -la /workspace && head -2 run.sh test.sh\n",
+    "output": "4096 Dec  9 06:41 static\n-rwxr-xr-x    1 user     user          4414 Dec  9 06:42 test.sh\n==> run.sh <==\n#!/usr/bin/env bash\n# Compile and start the todo server on :8080 (override with PORT).\n\n==> test.sh <==\n#!/usr/bin/env bash\n# Start the server, exercise every endpoint, check the answers and the\n"
+   },
+   {
+    "n": 22,
+    "kind": "final",
+    "lang": "",
+    "status": "",
+    "code": "",
+    "output": ""
+   }
+  ],
+  "answer": "Todo web app built and fully tested \u2014 **all 22 checks pass** (`test.sh` \u2192 `ALL TESTS PASSED`).\n\n## Files\n\n| File | What it is |\n|---|---|\n| `src/TodoApp.java` | Whole backend: `com.sun.net.httpserver` HTTP server, SQLite via JDBC (`/usr/share/java/sqlite-jdbc.jar`), serves the static frontend. No frameworks. |\n| `static/index.html` | Vue 3 single-page frontend (list / add / toggle / delete), no CDN |\n| `static/vue.global.prod.js` | Vue 3 global build, served locally by the backend |\n| `run.sh` | Compiles to `build/` and starts the server (default :8080, `PORT` env to override) |\n| `test.sh` | Builds, starts the server, exercises every endpoint with curl, checks answers + static page, stops the server, exits non-zero on any mismatch |\n| `README.md` | Short overview, API table, how to run/test |\n\n## API (all verified by test.sh)\n\n- `GET /api/todos` \u2192 `200` JSON array\n- `POST /api/todos` `{\"title\": \"...\"}` \u2192 `201` created todo (missing title \u2192 `400`)\n- `PUT /api/todos/{id}` \u2192 `200` with `done` flipped (unknown id \u2192 `404`)\n- `DELETE /api/todos/{id}` \u2192 `204` (unknown id \u2192 `404`)\n- `/` \u2192 the Vue page; other files served from `static/` (missing file \u2192 `404`)\n\n## Fixes made along the way\n\n1. **Compile error** \u2014 the `HttpHandler` methods needed `throws IOException` for the `sendError` calls.\n2. **Missing Vue file** \u2014 copied `vue.global.prod.js` into `static/` so the frontend loads without a CDN.\n3. **Test script double-requests** \u2014 the first version issued each mutating request twice (once for status, once for body), which corrupted the expected state; rewrote `test.sh` with a `request` helper that captures status code and body from a single curl call, and routes PASS/FAIL output to stderr so it doesn't pollute captured bodies.\n\nRun it with `bash run.sh` and open http://localhost:8080.",
+  "model": ""
+ }
+]

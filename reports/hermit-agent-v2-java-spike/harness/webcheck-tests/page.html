@@ -1,0 +1,9 @@
+<!DOCTYPE html>
+<html><head><script src="/vue.global.prod.js"></script>
+<script type="application/json">{"not": "js", oops}</script></head>
+<body><div id="app"></div>
+<script>
+  const { createApp } = Vue;
+  createApp({ methods: { async api(p) { return fetch(p); }, async load() { this.items = await api('/x'); } } }).mount('#app');
+</script>
+</body></html>

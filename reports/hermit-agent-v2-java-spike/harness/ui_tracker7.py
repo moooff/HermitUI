@@ -1,0 +1,65 @@
+"""Drive the downloaded tracker7-r1 bundle like a user (run 7's page: New issue dialog, a status list per card)."""
+import json, sys, urllib.request
+from playwright.sync_api import sync_playwright
+U, SHOT = sys.argv[1].rstrip("/"), sys.argv[2]
+def outside(method, path, body):
+    r = urllib.request.Request(U + path, method=method, data=json.dumps(body).encode(), headers={"Content-Type": "application/json"})
+    return urllib.request.urlopen(r).status
+out, errs, api = [], [], []
+with sync_playwright() as pw:
+    b = pw.chromium.launch(); p = b.new_page(viewport={"width": 1400, "height": 1000})
+    p.on("console", lambda m: m.type == "error" and "409" not in m.text and errs.append(m.text))
+    p.on("pageerror", lambda e: errs.append(f"pageerror: {e}"))
+    p.on("dialog", lambda d: d.accept("Alpha renamed") if d.type == "prompt" else d.accept())
+    p.on("response", lambda r: "/api/" in r.url and r.request.method != "GET" and api.append(f"{r.request.method} {r.url.split('/api')[1]} {r.status}"))
+    W = lambda: p.wait_for_timeout(900)
+    banner = lambda: p.locator(".banner.error").inner_text().strip() if p.locator(".banner.error").count() else ""
+    card = lambda t: p.locator(".card", has_text=t)
+    col = lambda s: p.locator(".column", has=p.locator("h2, h3, .count", has_text=s)).first
+    p.goto(U + "/"); W()
+    p.fill("input[placeholder='New project name']", "Alpha"); p.click("header button:text-is('Create')"); W()
+    for t, d, pr in (("Login bug", "Fails on Safari", "high"), ("Write docs", "", "low"), ("Fix CSS", "", "medium")):
+        p.click("button:text-is('New issue')"); W()
+        p.fill(".modal input", t); p.fill(".modal textarea", d); p.select_option(".modal select", pr); p.click(".modal button:text-is('Create issue')"); W()
+    out.append(("3 issues created via the dialog", p.locator(".card").count() == 3))
+    p.click("button:text-is('New issue')"); W(); p.click(".modal button:text-is('Create issue')"); W()
+    out.append(("empty title: dialog stays open (browser's required check)", p.locator(".modal").count() == 1))
+    p.click(".modal button:text-is('Cancel')"); W()
+    card("Fix CSS").locator("select").select_option("done"); W()
+    out.append((f"open -> done refused, server's error shown: {banner()[:70]!r}", "409" in " ".join(api) and bool(banner())
+                and card("Fix CSS").locator("select").input_value() == "open"))
+    p.locator(".banner.error").click(); W()
+    card("Login bug").locator("select").select_option("in_progress"); W()
+    card("Login bug").locator("select").select_option("done"); W()
+    out.append(("Login bug: open -> in progress -> done", card("Login bug").locator("select").input_value() == "done" and not banner()))
+    card("Login bug").locator("select").select_option("open"); W()
+    out.append((f"done -> open refused, error shown: {banner()[:70]!r}", bool(banner()) and card("Login bug").locator("select").input_value() == "done"))
+    p.locator(".banner.error").click(); W()
+    lst = json.loads(urllib.request.urlopen(U + "/api/projects/1/issues?q=Fix").read()); iid = (lst["items"] if isinstance(lst, dict) else lst)[0]["id"]
+    outside("POST", f"/api/issues/{iid}/status", {"status": "in_progress"}); outside("POST", f"/api/issues/{iid}/status", {"status": "done"})
+    card("Fix CSS").locator("select").select_option("in_progress"); W()
+    out.append((f"stale move (done behind the page's back): server's error shown: {banner()[:70]!r}", bool(banner())))
+    if banner(): p.locator(".banner.error").click(); W()
+    card("Write docs").locator("button:text-is('Open')").click(); W()
+    p.fill(".detail input[placeholder='Add a comment…']", "Repro on 17.2"); p.click(".detail button:text-is('Add')"); W()
+    out.append(("comment shown in details", p.locator(".detail").get_by_text("Repro on 17.2").count() >= 1))
+    p.screenshot(path=SHOT.replace(".png", "-detail.png"))
+    p.keyboard.press("Escape"); W()
+    if p.locator(".detail").count(): p.locator(".detail-backdrop").click(position={"x": 5, "y": 5}); W()
+    out.append(("details closes (Escape or backdrop)", p.locator(".detail").count() == 0))
+    p.fill("input[placeholder='Search title or description…']", "safari"); W(); p.wait_for_timeout(600)
+    out.append(("search by description", p.locator(".card").count() == 1))
+    p.fill("input[placeholder='Search title or description…']", ""); W(); p.wait_for_timeout(600)
+    p.select_option("select:has(option:text-is('All statuses'))", label="Done"); W()
+    out.append(("status filter Done", p.locator(".card").count() == 2))
+    p.select_option("select:has(option:text-is('All statuses'))", label="All statuses"); W()
+    p.click("header button.danger:text-is('Delete')"); W()
+    out.append((f"delete project with open issues refused: {banner()[:70]!r}", bool(banner()) and p.locator(".card").count() == 3))
+    p.screenshot(path=SHOT, full_page=True)
+    p.set_viewport_size({"width": 420, "height": 900}); W()
+    out.append(("phone width: no horizontal overflow", p.evaluate("() => document.documentElement.scrollWidth <= 420")))
+    p.screenshot(path=SHOT.replace(".png", "-phone.png"), full_page=True)
+    b.close()
+for k, v in out: print(("PASS " if v else "FAIL ") + k)
+print("state-changing requests:", api)
+print("console errors (besides 409s):", errs or "none")

@@ -1,0 +1,378 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Issue Tracker</title>
+<style>
+:root{
+  --bg:#f4f5f7; --card:#ffffff; --border:#dfe1e6; --text:#172b4d; --muted:#6b778c;
+  --accent:#0052cc; --danger:#de350b; --ok:#36b37e;
+  --open:#fffae6; --open-b:#ffce39; --prog:#e6f0ff; --prog-b:#4c9aff; --done:#e3fcef; --done-b:#36b37e;
+  --radius:8px; --space:12px;
+}
+*{box-sizing:border-box}
+body{margin:0;font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;background:var(--bg);color:var(--text)}
+header{background:var(--card);border-bottom:1px solid var(--border);padding:var(--space) calc(var(--space)*2);display:flex;gap:var(--space);align-items:center;flex-wrap:wrap}
+header h1{font-size:18px;margin:0;margin-right:auto}
+main{padding:calc(var(--space)*2);max-width:1100px;margin:0 auto}
+button{background:var(--card);border:1px solid var(--border);border-radius:var(--radius);padding:6px 12px;cursor:pointer;font-size:14px}
+button.primary{background:var(--accent);border-color:var(--accent);color:#fff}
+button.danger{color:var(--danger)}
+button:disabled{opacity:.5;cursor:not-allowed}
+input,select,textarea{border:1px solid var(--border);border-radius:var(--radius);padding:6px 10px;font-size:14px;font-family:inherit;background:var(--card)}
+select,option{background:var(--card)}
+.row{display:flex;gap:var(--space);align-items:center;flex-wrap:wrap;margin-bottom:var(--space)}
+.card{background:var(--card);border:1px solid var(--border);border-radius:var(--radius);padding:var(--space)}
+.error{background:#ffebe6;border:1px solid #ffbdad;color:var(--danger);border-radius:var(--radius);padding:8px 12px;margin-bottom:var(--space);white-space:pre-wrap}
+.muted{color:var(--muted);font-size:13px}
+.board{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:var(--space)}
+.column{background:var(--card);border:1px solid var(--border);border-radius:var(--radius);padding:var(--space);min-width:0}
+.column h2{font-size:14px;margin:0 0 var(--space);display:flex;justify-content:space-between}
+.column.open h2{color:#976f00}.column.in_progress h2{color:var(--accent)}.column.done h2{color:#006644}
+.issue{border:1px solid var(--border);border-left:4px solid var(--border);border-radius:var(--radius);padding:8px 10px;margin-bottom:8px;cursor:pointer;background:var(--bg)}
+.issue:hover{background:#ebecf0}
+.issue.done{background:var(--done);border-left-color:var(--done-b)}
+.issue.in_progress{background:var(--prog);border-left-color:var(--prog-b)}
+.issue.open{background:var(--open);border-left-color:var(--open-b)}
+.issue .t{font-weight:600;font-size:14px;word-wrap:break-word}
+.badge{display:inline-block;font-size:11px;border:1px solid var(--border);border-radius:10px;padding:1px 8px;margin-right:6px;background:var(--card)}
+.badge.high{border-color:var(--danger);color:var(--danger)}
+.badge.low{color:var(--muted)}
+.modal-back{position:fixed;inset:0;background:rgba(9,30,66,.54);display:flex;align-items:flex-start;justify-content:center;padding:calc(var(--space)*3) var(--space);overflow:auto;z-index:10}
+.modal{background:var(--card);border-radius:var(--radius);max-width:640px;width:100%;padding:calc(var(--space)*1.5)}
+.modal h2{margin:0 0 var(--space);font-size:18px;word-wrap:break-word}
+.comment{border-top:1px solid var(--border);padding:8px 0}
+.comment .meta{font-size:12px;color:var(--muted);margin-bottom:2px}
+.comment .body{white-space:pre-wrap;font-size:14px}
+.counts{display:flex;gap:var(--space);flex-wrap:wrap}
+.counts .card{padding:6px 12px;font-size:13px}
+.counts b{font-size:16px}
+.empty{color:var(--muted);font-size:13px;padding:8px 0}
+@media (max-width:400px){ main{padding:var(--space)} header{padding:var(--space)} }
+</style>
+</head>
+<body>
+<div id="app">
+<header>
+  <h1>Issue Tracker</h1>
+  <select v-if="projects.length" @change="pickProject($event.target.value)" :value="String(selectedProject?.id ?? '')">
+    <option v-for="p in projects" :key="p.id" :value="String(p.id)">{{ p.name }}</option>
+  </select>
+  <input v-model="newProjectName" placeholder="New project name" @keyup.enter="createProject">
+  <button class="primary" @click="createProject" :disabled="!newProjectName.trim()">Create project</button>
+  <button v-if="selectedProject" class="danger" @click="renameProject" :disabled="!renameTarget.trim() || renameTarget === selectedProject.name">Rename</button>
+  <input v-if="selectedProject" v-model="renameTarget" placeholder="Rename to..." style="max-width:140px">
+  <button v-if="selectedProject" class="danger" @click="deleteProject">Delete project</button>
+  <button v-if="stats" @click="loadStats">Refresh stats</button>
+</header>
+<main v-if="error" class="error">{{ error }}</main>
+<main>
+  <p v-if="!projects.length && !loading" class="empty">No projects yet — create one above to get started.</p>
+  <p v-if="loading">Loading…</p>
+
+  <template v-if="selectedProject">
+    <div v-if="stats" class="counts" style="margin-bottom:12px">
+      <div class="card">Open <b>{{ stats.counts.open }}</b></div>
+      <div class="card">In progress <b>{{ stats.counts.in_progress }}</b></div>
+      <div class="card">Done <b>{{ stats.counts.done }}</b></div>
+      <div class="card">Total <b>{{ stats.counts.total }}</b></div>
+    </div>
+
+    <div class="row">
+      <input v-model="form.title" placeholder="Issue title" @keyup.enter="createIssue" style="flex:1;min-width:180px">
+      <select v-model="form.priority">
+        <option value="low">Low</option><option value="medium">Medium</option><option value="high">High</option>
+      </select>
+      <button class="primary" @click="createIssue" :disabled="!form.title.trim()">Add issue</button>
+    </div>
+
+    <div class="row">
+      <input v-model="filters.q" placeholder="Search title/description" @keyup.enter="loadIssues" style="flex:1;min-width:160px">
+      <select v-model="filters.status" @change="loadIssues">
+        <option value="">All statuses</option>
+        <option value="open">Open</option><option value="in_progress">In progress</option><option value="done">Done</option>
+      </select>
+      <select v-model="filters.priority" @change="loadIssues">
+        <option value="">All priorities</option>
+        <option value="low">Low</option><option value="medium">Medium</option><option value="high">High</option>
+      </select>
+      <button @click="loadIssues">Apply</button>
+      <span class="muted">Issues {{ shownFrom }}–{{ shownTo }} of {{ total }}</span>
+    </div>
+
+    <div class="board">
+      <div v-for="col in columns" :key="col.key" class="column" :class="col.key">
+        <h2><span>{{ col.label }}</span><span>{{ countFor(col.key) }}</span></h2>
+        <p v-if="!countFor(col.key)" class="empty">Nothing here.</p>
+        <div v-for="i in issuesOf(col.key)" :key="i.id" class="issue" :class="i.status" @click="openIssue(i)">
+          <div class="t">{{ i.title }}</div>
+          <div style="margin-top:4px">
+            <span class="badge" :class="i.priority">{{ i.priority }}</span>
+            <span class="muted">#{{ i.id }}</span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="row" style="margin-top:12px">
+      <button @click="prevPage" :disabled="offset === 0">Previous</button>
+      <button @click="nextPage" :disabled="offset + limit >= total && !hasFilters">Next</button>
+    </div>
+  </template>
+
+  <!-- issue modal -->
+  <div v-if="selectedIssue" class="modal-back" @click.self="closeIssue">
+    <div class="modal">
+      <h2>#{{ selectedIssue.id }} {{ selectedIssue.title }}</h2>
+      <p class="muted">{{ selectedIssue.priority }} · {{ selectedIssue.status }} · created {{ selectedIssue.createdAt }}</p>
+      <p v-if="selectedIssue.description" style="white-space:pre-wrap">{{ selectedIssue.description }}</p>
+
+      <div class="row">
+        <select v-model="moveTo" :disabled="!allowedMoves(selectedIssue).length">
+          <option v-for="s in allowedMoves(selectedIssue)" :key="s" :value="s">{{ label(s) }}</option>
+        </select>
+        <button class="primary" @click="moveIssue" :disabled="!moveTo || moveTo === selectedIssue.status">Move</button>
+        <button @click="startEdit">Edit</button>
+        <button class="danger" @click="deleteIssue">Delete</button>
+        <button @click="closeIssue">Close</button>
+      </div>
+
+      <template v-if="editing">
+        <div class="row"><input v-model="editForm.title" placeholder="Title"></div>
+        <div class="row"><textarea v-model="editForm.description" rows="3" style="width:100%" placeholder="Description"></textarea></div>
+        <div class="row">
+          <select v-model="editForm.priority">
+            <option value="low">Low</option><option value="medium">Medium</option><option value="high">High</option>
+          </select>
+          <button class="primary" @click="saveEdit">Save</button>
+          <button @click="editing=false">Cancel</button>
+        </div>
+      </template>
+
+      <h3 style="font-size:14px">Comments ({{ comments.length }})</h3>
+      <div v-if="!comments.length" class="empty">No comments yet.</div>
+      <div v-for="c in comments" :key="c.id" class="comment">
+        <div class="meta">{{ c.author || 'anonymous' }} · {{ c.createdAt }}</div>
+        <div class="body">{{ c.body }}</div>
+      </div>
+      <div class="row" style="margin-top:8px">
+        <input v-model="commentForm.author" placeholder="Your name" style="max-width:140px">
+        <input v-model="commentForm.body" placeholder="Write a comment" @keyup.enter="addComment" style="flex:1;min-width:160px">
+        <button class="primary" @click="addComment" :disabled="!commentForm.body.trim()">Comment</button>
+      </div>
+    </div>
+  </div>
+</main>
+</div>
+
+<script src="/vue.global.prod.js"></script>
+<script>
+const { createApp } = Vue;
+
+async function api(path, options = {}) {
+  const res = await fetch(path, {
+    headers: { 'Content-Type': 'application/json' },
+    ...options,
+  });
+  if (res.status === 204) return null;
+  let data = null;
+  try { data = await res.json(); } catch (e) { /* no body */ }
+  if (!res.ok) {
+    const msg = (data && data.error) ? data.error : ('Request failed (' + res.status + ')');
+    const err = new Error(msg);
+    err.status = res.status;
+    throw err;
+  }
+  return data;
+}
+
+createApp({
+  data() {
+    return {
+      projects: [],
+      selectedProject: null,
+      newProjectName: '',
+      renameTarget: '',
+      stats: null,
+      issues: [],
+      total: 0,
+      limit: 50,
+      offset: 0,
+      filters: { q: '', status: '', priority: '' },
+      form: { title: '', priority: 'medium' },
+      selectedIssue: null,
+      comments: [],
+      commentForm: { author: '', body: '' },
+      moveTo: '',
+      editing: false,
+      editForm: { title: '', description: '', priority: 'medium' },
+      loading: false,
+      error: '',
+      columns: [
+        { key: 'open', label: 'Open' },
+        { key: 'in_progress', label: 'In progress' },
+        { key: 'done', label: 'Done' },
+      ],
+    };
+  },
+  computed: {
+    hasFilters() { return this.filters.q || this.filters.status || this.filters.priority; },
+    shownFrom() { return this.total === 0 ? 0 : this.offset + 1; },
+    shownTo() { return Math.min(this.offset + this.limit, this.total); },
+  },
+  async mounted() {
+    await this.loadProjects();
+    if (this.projects.length) this.pickProject(String(this.projects[0].id));
+  },
+  methods: {
+    label(s) { return s === 'in_progress' ? 'In progress' : s[0].toUpperCase() + s.slice(1); },
+    fail(e) { this.error = e.message || String(e); },
+    countFor(key) { return this.issues.filter(i => i.status === key).length; },
+    issuesOf(key) { return this.issues.filter(i => i.status === key); },
+
+    async loadProjects() {
+      try {
+        const data = await api('/api/projects');
+        this.projects = data.projects;
+      } catch (e) { this.fail(e); }
+    },
+    async pickProject(id) {
+      const p = this.projects.find(x => String(x.id) === String(id));
+      if (!p) return;
+      this.selectedProject = p;
+      this.renameTarget = p.name;
+      this.offset = 0;
+      await Promise.all([this.loadIssues(), this.loadStats()]);
+    },
+    async createProject() {
+      try {
+        const p = await api('/api/projects', { method: 'POST', body: JSON.stringify({ name: this.newProjectName }) });
+        this.newProjectName = '';
+        this.error = '';
+        await this.loadProjects();
+        this.pickProject(String(p.id));
+      } catch (e) { this.fail(e); }
+    },
+    async renameProject() {
+      try {
+        const p = await api('/api/projects/' + this.selectedProject.id, {
+          method: 'PUT', body: JSON.stringify({ name: this.renameTarget }) });
+        this.error = '';
+        await this.loadProjects();
+        this.selectedProject = p;
+      } catch (e) { this.fail(e); }
+    },
+    async deleteProject() {
+      if (!confirm('Delete project "' + this.selectedProject.name + '"?')) return;
+      try {
+        await api('/api/projects/' + this.selectedProject.id, { method: 'DELETE' });
+        this.error = '';
+        this.selectedProject = null;
+        this.stats = null;
+        this.issues = [];
+        await this.loadProjects();
+      } catch (e) { this.fail(e); }
+    },
+    async loadStats() {
+      try { this.stats = await api('/api/projects/' + this.selectedProject.id + '/stats'); this.error = ''; }
+      catch (e) { this.fail(e); }
+    },
+    async loadIssues() {
+      if (!this.selectedProject) return;
+      const q = new URLSearchParams();
+      if (this.filters.q) q.set('q', this.filters.q);
+      if (this.filters.status) q.set('status', this.filters.status);
+      if (this.filters.priority) q.set('priority', this.filters.priority);
+      q.set('limit', this.limit);
+      q.set('offset', this.offset);
+      try {
+        const data = await api('/api/projects/' + this.selectedProject.id + '/issues?' + q.toString());
+        this.issues = data.issues;
+        this.total = data.total;
+        this.error = '';
+      } catch (e) { this.fail(e); }
+    },
+    prevPage() { this.offset = Math.max(0, this.offset - this.limit); this.loadIssues(); },
+    nextPage() { this.offset += this.limit; this.loadIssues(); },
+
+    async createIssue() {
+      try {
+        await api('/api/projects/' + this.selectedProject.id + '/issues', {
+          method: 'POST',
+          body: JSON.stringify({ title: this.form.title, priority: this.form.priority }),
+        });
+        this.form.title = '';
+        this.error = '';
+        await Promise.all([this.loadIssues(), this.loadStats()]);
+      } catch (e) { this.fail(e); }
+    },
+
+    allowedMoves(issue) {
+      const map = { open: ['in_progress'], in_progress: ['open', 'done'], done: [] };
+      return map[issue.status] || [];
+    },
+    async moveIssue() {
+      if (!this.moveTo) return;
+      try {
+        const updated = await api('/api/issues/' + this.selectedIssue.id + '/status', {
+          method: 'PUT', body: JSON.stringify({ status: this.moveTo }) });
+        this.selectedIssue = updated;
+        this.moveTo = '';
+        this.error = '';
+        await Promise.all([this.loadIssues(), this.loadStats()]);
+      } catch (e) { this.fail(e); this.loadIssues(); }
+    },
+
+    async openIssue(i) {
+      this.selectedIssue = i;
+      this.editing = false;
+      this.commentForm.body = '';
+      this.moveTo = '';
+      try {
+        this.comments = await api('/api/issues/' + i.id + '/comments');
+        this.error = '';
+      } catch (e) { this.comments = []; this.fail(e); }
+    },
+    closeIssue() { this.selectedIssue = null; },
+    startEdit() {
+      this.editing = true;
+      this.editForm = { title: this.selectedIssue.title, description: this.selectedIssue.description, priority: this.selectedIssue.priority };
+    },
+    async saveEdit() {
+      try {
+        const updated = await api('/api/issues/' + this.selectedIssue.id, {
+          method: 'PUT',
+          body: JSON.stringify({ title: this.editForm.title, description: this.editForm.description, priority: this.editForm.priority }),
+        });
+        this.selectedIssue = updated;
+        this.editing = false;
+        this.error = '';
+        await this.loadIssues();
+      } catch (e) { this.fail(e); }
+    },
+    async deleteIssue() {
+      if (!confirm('Delete issue #' + this.selectedIssue.id + '?')) return;
+      try {
+        await api('/api/issues/' + this.selectedIssue.id, { method: 'DELETE' });
+        this.selectedIssue = null;
+        this.error = '';
+        await Promise.all([this.loadIssues(), this.loadStats()]);
+      } catch (e) { this.fail(e); }
+    },
+    async addComment() {
+      try {
+        const c = await api('/api/issues/' + this.selectedIssue.id + '/comments', {
+          method: 'POST',
+          body: JSON.stringify({ author: this.commentForm.author, body: this.commentForm.body }),
+        });
+        this.comments.push(c);
+        this.commentForm.body = '';
+        this.error = '';
+      } catch (e) { this.fail(e); }
+    },
+  },
+}).mount('#app');
+</script>
+</body>
+</html>

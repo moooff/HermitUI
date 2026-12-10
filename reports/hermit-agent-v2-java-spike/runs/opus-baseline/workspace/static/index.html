@@ -1,0 +1,412 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Issue tracker</title>
+<style>
+  :root {
+    --bg: #f4f5f7; --panel: #fff; --text: #1d2330; --muted: #677084; --line: #dde1e8;
+    --accent: #2f6fde; --accent-text: #fff; --danger: #c62f3b; --ok: #237a45;
+    --open: #2f6fde; --in_progress: #c27a00; --done: #237a45;
+    --low: #6b7380; --medium: #2f6fde; --high: #c62f3b;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; font: 14px/1.45 system-ui, -apple-system, "Segoe UI", sans-serif; background: var(--bg); color: var(--text); }
+  [v-cloak] { display: none; }
+  header { display: flex; flex-wrap: wrap; gap: 10px 16px; align-items: center; padding: 12px 20px; background: var(--panel); border-bottom: 1px solid var(--line); }
+  header h1 { font-size: 18px; margin: 0 12px 0 0; }
+  main { padding: 16px 20px 40px; max-width: 1400px; margin: 0 auto; }
+  .row { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+  .spacer { flex: 1; }
+  input, select, textarea, button { font: inherit; color: inherit; }
+  input, select, textarea { padding: 6px 8px; border: 1px solid var(--line); border-radius: 6px; background: #fff; }
+  textarea { resize: vertical; width: 100%; }
+  input:focus, select:focus, textarea:focus, button:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
+  button { padding: 6px 12px; border: 1px solid var(--line); border-radius: 6px; background: #fff; cursor: pointer; }
+  button:hover:not(:disabled) { border-color: var(--accent); }
+  button:disabled { opacity: .5; cursor: default; }
+  button.primary { background: var(--accent); border-color: var(--accent); color: var(--accent-text); }
+  button.danger { color: var(--danger); }
+  button.small { padding: 2px 8px; font-size: 12px; }
+  .error { display: flex; gap: 12px; align-items: flex-start; background: #fdecee; color: #7d1720; border: 1px solid #f2b8be; border-radius: 8px; padding: 10px 12px; margin-bottom: 12px; }
+  .error .msg { flex: 1; white-space: pre-wrap; }
+  .notice { background: #e8f4ec; color: #17502c; border: 1px solid #b6dcc3; border-radius: 8px; padding: 8px 12px; margin-bottom: 12px; }
+  .panel { background: var(--panel); border: 1px solid var(--line); border-radius: 10px; padding: 12px; margin-bottom: 12px; }
+  .panel h2 { font-size: 14px; margin: 0 0 8px; }
+  .new-issue input[name=title] { flex: 2 1 220px; }
+  .new-issue input[name=description] { flex: 3 1 260px; }
+  .board { display: grid; grid-template-columns: repeat(3, minmax(220px, 1fr)); gap: 12px; }
+  @media (max-width: 760px) { .board { grid-template-columns: 1fr; } }
+  .col { background: #eaecf0; border-radius: 10px; padding: 10px; min-height: 200px; border: 2px solid transparent; transition: border-color .15s, background .15s; }
+  .col.drop { border-color: var(--accent); background: #e1e9f8; }
+  .col h3 { display: flex; align-items: center; gap: 8px; margin: 0 0 10px; font-size: 13px; text-transform: uppercase; letter-spacing: .04em; }
+  .col h3 .dot { width: 10px; height: 10px; border-radius: 50%; }
+  .col h3 .count { color: var(--muted); font-weight: normal; text-transform: none; letter-spacing: 0; }
+  .card { background: var(--panel); border: 1px solid var(--line); border-radius: 8px; padding: 10px; margin-bottom: 8px; cursor: grab; }
+  .card:hover { border-color: #b8c0cc; }
+  .card .title { font-weight: 600; word-break: break-word; }
+  .card .desc { color: var(--muted); font-size: 13px; margin-top: 2px; word-break: break-word; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+  .card .meta { display: flex; gap: 8px; align-items: center; color: var(--muted); font-size: 12px; margin-top: 6px; }
+  .card .actions { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
+  .badge { display: inline-block; padding: 0 7px; border-radius: 10px; font-size: 11px; font-weight: 600; color: #fff; }
+  .empty { color: var(--muted); font-size: 13px; text-align: center; padding: 16px 0; }
+  .pager { margin-top: 12px; color: var(--muted); }
+  .overlay { position: fixed; inset: 0; background: rgba(20, 25, 35, .45); display: flex; align-items: flex-start; justify-content: center; padding: 6vh 16px; overflow: auto; z-index: 10; }
+  .dialog { background: var(--panel); border-radius: 12px; width: min(680px, 100%); padding: 18px 20px; box-shadow: 0 10px 40px rgba(0,0,0,.25); }
+  .dialog h2 { margin: 0 0 12px; font-size: 17px; }
+  .dialog label { display: block; font-size: 12px; color: var(--muted); margin: 10px 0 3px; }
+  .dialog input[type=text] { width: 100%; }
+  .comments { list-style: none; padding: 0; margin: 8px 0; }
+  .comments li { border-left: 3px solid var(--line); padding: 4px 10px; margin-bottom: 8px; white-space: pre-wrap; word-break: break-word; }
+  .comments .when { color: var(--muted); font-size: 12px; }
+  .muted { color: var(--muted); }
+  .welcome { text-align: center; padding: 60px 20px; color: var(--muted); }
+</style>
+</head>
+<body>
+<div id="app" v-cloak>
+  <header>
+    <h1>Issue tracker</h1>
+    <label class="row">Project
+      <select v-model="projectId" @change="openProject" aria-label="Project">
+        <option :value="null" disabled>{{ projects.length ? 'Choose…' : 'No projects yet' }}</option>
+        <option v-for="p in projects" :key="p.id" :value="p.id">{{ p.name }}</option>
+      </select>
+    </label>
+    <template v-if="project">
+      <button class="small" @click="renameProject">Rename</button>
+      <button class="small danger" @click="deleteProject">Delete</button>
+    </template>
+    <span class="spacer"></span>
+    <form class="row" @submit.prevent="createProject">
+      <input v-model="newProjectName" placeholder="New project name" aria-label="New project name" maxlength="100">
+      <button type="submit">Create project</button>
+    </form>
+  </header>
+
+  <main>
+    <div v-if="error" class="error" role="alert">
+      <span class="msg">{{ error }}</span>
+      <button class="small" @click="error = ''" aria-label="Dismiss the error">✕</button>
+    </div>
+    <div v-if="notice" class="notice" role="status">{{ notice }}</div>
+
+    <div v-if="!project" class="welcome">
+      <p v-if="projects.length">Choose a project above, or create a new one.</p>
+      <p v-else>Create your first project to start tracking issues.</p>
+    </div>
+
+    <template v-else>
+      <form class="panel new-issue" @submit.prevent="createIssue">
+        <h2>New issue in {{ project.name }}</h2>
+        <div class="row">
+          <input name="title" v-model="draft.title" placeholder="Issue title (required)" aria-label="Issue title" maxlength="200">
+          <input name="description" v-model="draft.description" placeholder="Description" aria-label="Description">
+          <select v-model="draft.priority" aria-label="Priority">
+            <option value="low">Low</option><option value="medium">Medium</option><option value="high">High</option>
+          </select>
+          <button class="primary" type="submit">Create issue</button>
+        </div>
+      </form>
+
+      <div class="panel row" role="search">
+        <input v-model="filter.q" @input="searchSoon" @keydown.enter.prevent="search" placeholder="Search title or description…" aria-label="Search" style="flex: 1 1 240px">
+        <select v-model="filter.status" @change="search" aria-label="Filter by status">
+          <option value="">All statuses</option>
+          <option v-for="s in STATUSES" :key="s" :value="s">{{ LABEL[s] }}</option>
+        </select>
+        <select v-model="filter.priority" @change="search" aria-label="Filter by priority">
+          <option value="">All priorities</option>
+          <option value="high">High</option><option value="medium">Medium</option><option value="low">Low</option>
+        </select>
+        <button v-if="filtered" @click="clearFilters">Clear filters</button>
+        <span class="muted">{{ summary }}</span>
+      </div>
+
+      <div class="board">
+        <section v-for="s in STATUSES" :key="s" class="col" :class="{ drop: dropTarget === s }"
+                 @dragover.prevent="dropTarget = s" @dragleave="dropTarget === s && (dropTarget = null)" @drop.prevent="drop(s)"
+                 :aria-label="LABEL[s] + ' column'">
+          <h3><span class="dot" :style="{ background: 'var(--' + s + ')' }"></span>{{ LABEL[s] }}
+            <span class="count">{{ columnCount(s) }}</span></h3>
+          <article v-for="i in byStatus[s]" :key="i.id" class="card" draggable="true"
+                   @dragstart="dragged = i" @dragend="dragged = null; dropTarget = null">
+            <div class="title">{{ i.title }}</div>
+            <div v-if="i.description" class="desc">{{ i.description }}</div>
+            <div class="meta">
+              <span>#{{ i.id }}</span>
+              <span class="badge" :style="{ background: 'var(--' + i.priority + ')' }">{{ i.priority }}</span>
+            </div>
+            <div class="actions">
+              <button v-for="t in MOVES[i.status]" :key="t" class="small" @click="move(i, t)">{{ MOVE_LABEL[t] }}</button>
+              <button class="small" @click="openIssue(i)">Details</button>
+            </div>
+          </article>
+          <div v-if="!byStatus[s].length" class="empty">{{ filtered ? 'Nothing matches' : 'No issues' }}</div>
+        </section>
+      </div>
+
+      <div v-if="total > page.limit" class="pager row">
+        <button :disabled="page.offset === 0" @click="goPage(-1)">‹ Previous</button>
+        <span>Issues {{ page.offset + 1 }}–{{ Math.min(page.offset + page.limit, total) }} of {{ total }}</span>
+        <button :disabled="page.offset + page.limit >= total" @click="goPage(1)">Next ›</button>
+      </div>
+      <p class="muted" style="margin-top: 14px">Move an issue with its buttons, by dragging it to another column, or in its details. The server decides which moves are allowed: open → in progress → done, and in progress back to open.</p>
+    </template>
+  </main>
+
+  <div v-if="current" class="overlay" @click.self="closeIssue">
+    <div class="dialog" role="dialog" aria-modal="true" :aria-label="'Issue #' + current.id">
+      <h2>#{{ current.id }} · {{ current.title }}</h2>
+      <div v-if="dialogError" class="error" role="alert"><span class="msg">{{ dialogError }}</span></div>
+      <form @submit.prevent="saveIssue">
+        <label for="edit-title">Title</label>
+        <input id="edit-title" type="text" v-model="edit.title" maxlength="200">
+        <label for="edit-desc">Description</label>
+        <textarea id="edit-desc" v-model="edit.description" rows="3"></textarea>
+        <div class="row" style="margin-top: 10px">
+          <label class="row" style="margin: 0">Priority
+            <select v-model="edit.priority">
+              <option value="low">Low</option><option value="medium">Medium</option><option value="high">High</option>
+            </select>
+          </label>
+          <label class="row" style="margin: 0">Status
+            <select :value="current.status" @change="move(current, $event.target.value, $event)" aria-label="Move to status">
+              <option v-for="s in STATUSES" :key="s" :value="s">{{ LABEL[s] }}</option>
+            </select>
+          </label>
+          <span class="spacer"></span>
+          <button class="primary" type="submit" :disabled="!dirty">Save</button>
+        </div>
+      </form>
+      <p class="muted" style="font-size: 12px">Created {{ when(current.createdAt) }} · updated {{ when(current.updatedAt) }}</p>
+
+      <h3 style="font-size: 14px; margin: 16px 0 4px">Comments ({{ comments.length }})</h3>
+      <ul class="comments">
+        <li v-for="c in comments" :key="c.id">{{ c.body }}<div class="when">{{ when(c.createdAt) }}</div></li>
+        <li v-if="!comments.length" class="muted">No comments yet.</li>
+      </ul>
+      <form @submit.prevent="addComment">
+        <textarea v-model="newComment" rows="2" placeholder="Add a comment…" aria-label="Add a comment"></textarea>
+        <div class="row" style="margin-top: 8px">
+          <button class="danger" type="button" @click="deleteIssue">Delete issue</button>
+          <span class="spacer"></span>
+          <button type="submit">Add comment</button>
+          <button type="button" @click="closeIssue">Close</button>
+        </div>
+      </form>
+    </div>
+  </div>
+</div>
+
+<script src="vue.global.prod.js"></script>
+<script>
+const { createApp } = Vue;
+const STATUSES = ["open", "in_progress", "done"];
+const LABEL = { open: "Open", in_progress: "In progress", done: "Done" };
+const MOVE_LABEL = { open: "Reopen", in_progress: "Start", done: "Done" };
+// The moves offered as buttons; the server enforces the rules either way.
+const MOVES = { open: ["in_progress"], in_progress: ["done", "open"], done: [] };
+const PAGE_SIZE = 50;
+
+/** fetch JSON; a non-2xx answer throws an Error carrying the server's message. */
+async function api(method, path, body) {
+  const opts = { method, headers: {} };
+  if (body !== undefined) { opts.headers["Content-Type"] = "application/json"; opts.body = JSON.stringify(body); }
+  let res;
+  try { res = await fetch("/api" + path, opts); }
+  catch (e) { throw new Error("Cannot reach the server: " + e.message); }
+  if (res.status === 204) return null;
+  const text = await res.text();
+  let data = null;
+  try { data = text ? JSON.parse(text) : null; } catch { /* not JSON */ }
+  if (!res.ok) {
+    const msg = (data && data.error) || text || res.statusText;
+    const err = new Error(`${msg} (HTTP ${res.status})`);
+    err.status = res.status;
+    throw err;
+  }
+  return data;
+}
+
+createApp({
+  data() {
+    return {
+      STATUSES, LABEL, MOVES, MOVE_LABEL,
+      projects: [], projectId: null, newProjectName: "",
+      issues: [], total: 0, stats: null, page: { limit: PAGE_SIZE, offset: 0 },
+      filter: { q: "", status: "", priority: "" },
+      draft: { title: "", description: "", priority: "medium" },
+      error: "", notice: "", dialogError: "",
+      current: null, edit: {}, comments: [], newComment: "",
+      dragged: null, dropTarget: null, searchTimer: null, noticeTimer: null,
+    };
+  },
+  computed: {
+    project() { return this.projects.find(p => p.id === this.projectId) || null; },
+    byStatus() {
+      const out = { open: [], in_progress: [], done: [] };
+      for (const i of this.issues) out[i.status].push(i);
+      return out;
+    },
+    filtered() { return !!(this.filter.q.trim() || this.filter.status || this.filter.priority); },
+    summary() {
+      if (!this.stats) return "";
+      return this.filtered ? `${this.total} of ${this.stats.total} issues match` : `${this.stats.total} issues`;
+    },
+    dirty() {
+      return this.current && (this.edit.title !== this.current.title || this.edit.description !== this.current.description
+        || this.edit.priority !== this.current.priority);
+    },
+  },
+  methods: {
+    fail(e) { this.error = e.message; },
+    say(msg) {
+      this.notice = msg;
+      clearTimeout(this.noticeTimer);
+      this.noticeTimer = setTimeout(() => (this.notice = ""), 2500);
+    },
+    when(iso) { return iso ? new Date(iso).toLocaleString() : ""; },
+    columnCount(s) {
+      const shown = this.byStatus[s].length;
+      if (!this.stats) return shown;
+      return this.filtered || this.total > this.page.limit ? `${shown} shown · ${this.stats[s]} in all` : this.stats[s];
+    },
+
+    async loadProjects() {
+      try { this.projects = await api("GET", "/projects"); } catch (e) { this.fail(e); }
+    },
+    async createProject() {
+      const name = this.newProjectName.trim();
+      if (!name) { this.error = "Enter a project name first."; return; }
+      try {
+        const p = await api("POST", "/projects", { name });
+        this.newProjectName = ""; this.error = "";
+        await this.loadProjects();
+        this.projectId = p.id;
+        await this.openProject();
+        this.say(`Project "${p.name}" created.`);
+      } catch (e) { this.fail(e); }
+    },
+    async renameProject() {
+      const name = prompt("New name for the project", this.project.name);
+      if (name === null || name.trim() === this.project.name) return;
+      try {
+        await api("PUT", `/projects/${this.projectId}`, { name });
+        this.error = "";
+        await this.loadProjects();
+        this.say("Project renamed.");
+      } catch (e) { this.fail(e); }
+    },
+    async deleteProject() {
+      if (!confirm(`Delete the project "${this.project.name}" with its done issues?`)) return;
+      try {
+        await api("DELETE", `/projects/${this.projectId}`);
+        this.error = ""; this.projectId = null; this.issues = []; this.stats = null;
+        await this.loadProjects();
+        this.say("Project deleted.");
+      } catch (e) { this.fail(e); }
+    },
+    async openProject() {
+      this.error = ""; this.page.offset = 0;
+      this.filter = { q: "", status: "", priority: "" };
+      await this.loadIssues();
+    },
+
+    async loadIssues() {
+      if (!this.projectId) return;
+      const q = new URLSearchParams({ limit: this.page.limit, offset: this.page.offset });
+      if (this.filter.status) q.set("status", this.filter.status);
+      if (this.filter.priority) q.set("priority", this.filter.priority);
+      if (this.filter.q.trim()) q.set("q", this.filter.q.trim());
+      try {
+        const [list, stats] = await Promise.all([
+          api("GET", `/projects/${this.projectId}/issues?${q}`),
+          api("GET", `/projects/${this.projectId}/stats`),
+        ]);
+        this.issues = list.items; this.total = list.total; this.stats = stats;
+        if (!list.items.length && this.page.offset > 0) { this.page.offset = 0; await this.loadIssues(); }
+      } catch (e) { this.fail(e); }
+    },
+    search() { clearTimeout(this.searchTimer); this.page.offset = 0; this.loadIssues(); },
+    searchSoon() { clearTimeout(this.searchTimer); this.searchTimer = setTimeout(() => this.search(), 300); },
+    clearFilters() { this.filter = { q: "", status: "", priority: "" }; this.search(); },
+    goPage(dir) { this.page.offset = Math.max(0, this.page.offset + dir * this.page.limit); this.loadIssues(); },
+
+    async createIssue() {
+      if (!this.draft.title.trim()) { this.error = "An issue needs a title."; return; }
+      try {
+        const i = await api("POST", `/projects/${this.projectId}/issues`, this.draft);
+        this.draft = { title: "", description: "", priority: this.draft.priority };
+        this.error = "";
+        await this.loadIssues();
+        this.say(`Issue #${i.id} created.`);
+      } catch (e) { this.fail(e); }
+    },
+    /** Asks the server to move the issue; a refused move shows the server's reason. */
+    async move(issue, status, ev) {
+      if (status === issue.status) return;
+      const inDialog = this.current && this.current.id === issue.id;
+      try {
+        const updated = await api("PATCH", `/issues/${issue.id}/status`, { status });
+        this.error = ""; this.dialogError = "";
+        if (inDialog) this.current = updated;
+        this.say(`#${issue.id} moved to ${LABEL[status]}.`);
+      } catch (e) {
+        if (inDialog) { this.dialogError = e.message; if (ev) ev.target.value = this.current.status; }
+        else this.fail(e);
+      }
+      await this.loadIssues();
+    },
+    drop(status) {
+      const issue = this.dragged;
+      this.dragged = null; this.dropTarget = null;
+      if (issue) this.move(issue, status);
+    },
+
+    async openIssue(issue) {
+      this.dialogError = ""; this.newComment = "";
+      try {
+        const [fresh, comments] = await Promise.all([api("GET", `/issues/${issue.id}`), api("GET", `/issues/${issue.id}/comments`)]);
+        this.current = fresh; this.comments = comments;
+        this.edit = { title: fresh.title, description: fresh.description, priority: fresh.priority };
+        this.$nextTick(() => document.getElementById("edit-title")?.focus());
+      } catch (e) { this.fail(e); await this.loadIssues(); }
+    },
+    closeIssue() { this.current = null; this.comments = []; this.dialogError = ""; },
+    async saveIssue() {
+      try {
+        this.current = await api("PUT", `/issues/${this.current.id}`, this.edit);
+        this.edit = { title: this.current.title, description: this.current.description, priority: this.current.priority };
+        this.dialogError = "";
+        this.say("Issue saved.");
+        await this.loadIssues();
+      } catch (e) { this.dialogError = e.message; }
+    },
+    async deleteIssue() {
+      if (!confirm(`Delete issue #${this.current.id} and its comments?`)) return;
+      try {
+        await api("DELETE", `/issues/${this.current.id}`);
+        this.closeIssue();
+        this.say("Issue deleted.");
+        await this.loadIssues();
+      } catch (e) { this.dialogError = e.message; }
+    },
+    async addComment() {
+      if (!this.newComment.trim()) { this.dialogError = "Write something first."; return; }
+      try {
+        const c = await api("POST", `/issues/${this.current.id}/comments`, { body: this.newComment });
+        this.comments.push(c); this.newComment = ""; this.dialogError = "";
+      } catch (e) { this.dialogError = e.message; }
+    },
+  },
+  async mounted() {
+    document.addEventListener("keydown", e => { if (e.key === "Escape" && this.current) this.closeIssue(); });
+    await this.loadProjects();
+    if (this.projects.length === 1) { this.projectId = this.projects[0].id; await this.openProject(); }
+  },
+}).mount("#app");
+</script>
+</body>
+</html>

@@ -1,0 +1,309 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Issue Tracker</title>
+<script src="/vue.global.prod.js"></script>
+<style>
+  :root { --bg:#f4f5f7; --card:#fff; --line:#e1e4e8; --txt:#24292f; --mut:#6a737d;
+          --open:#0969da; --prog:#9a6700; --done:#1a7f37; }
+  * { box-sizing: border-box; }
+  body { margin:0; font-family: -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+         background:var(--bg); color:var(--txt); }
+  header { background:#24292f; color:#fff; padding:10px 16px; display:flex; gap:12px;
+           align-items:center; flex-wrap:wrap; }
+  header h1 { font-size:17px; margin:0; }
+  header select, header input { padding:5px 8px; border-radius:6px; border:none; }
+  .wrap { padding:16px; max-width:1200px; margin:0 auto; }
+  .bar { display:flex; gap:8px; flex-wrap:wrap; margin-bottom:14px; align-items:center; }
+  .bar input, .bar select { padding:6px 8px; border:1px solid var(--line); border-radius:6px; }
+  .board { display:grid; grid-template-columns:repeat(3,1fr); gap:12px; }
+  .col { background:#eaeef2; border-radius:8px; padding:8px; min-height:220px; }
+  .col h2 { font-size:13px; text-transform:uppercase; letter-spacing:.04em; margin:2px 4px 8px;
+            display:flex; justify-content:space-between; }
+  .col h2 .count { background:#fff; border-radius:10px; padding:0 8px; color:var(--mut); }
+  .card { background:var(--card); border:1px solid var(--line); border-radius:6px;
+          padding:8px 10px; margin-bottom:8px; cursor:pointer; }
+  .card:hover { border-color:#8895a7; }
+  .card .title { font-weight:600; font-size:14px; }
+  .card .meta { display:flex; gap:6px; margin-top:6px; align-items:center; flex-wrap:wrap; }
+  .badge { font-size:11px; padding:1px 7px; border-radius:10px; border:1px solid; }
+  .p-low { color:#1a7f37; border-color:#1a7f37; }
+  .p-medium { color:#9a6700; border-color:#9a6700; }
+  .p-high { color:#cf222e; border-color:#cf222e; }
+  .id { color:var(--mut); font-size:11px; }
+  .err { background:#ffebe9; border:1px solid #cf222e; color:#82071e; border-radius:6px;
+         padding:8px 10px; margin-bottom:12px; white-space:pre-wrap; }
+  .modal { position:fixed; inset:0; background:rgba(0,0,0,.4); display:flex;
+           align-items:center; justify-content:center; }
+  .modal .box { background:#fff; border-radius:10px; padding:18px; width:min(560px,92vw);
+                max-height:88vh; overflow:auto; }
+  .modal h3 { margin-top:0; }
+  .modal label { display:block; font-size:13px; color:var(--mut); margin:10px 0 3px; }
+  .modal input, .modal textarea, .modal select { width:100%; padding:7px 9px;
+           border:1px solid var(--line); border-radius:6px; font:inherit; }
+  .row { display:flex; gap:8px; justify-content:flex-end; margin-top:14px; }
+  button { padding:7px 12px; border-radius:6px; border:1px solid var(--line);
+           background:#f6f8fa; cursor:pointer; font:inherit; }
+  button.primary { background:#2da44e; border-color:#2da44e; color:#fff; }
+  button.danger { color:#cf222e; }
+  .newissue { width:100%; margin-top:4px; border-style:dashed; background:transparent;
+              color:var(--mut); cursor:pointer; text-align:left; padding:8px; border-radius:6px;
+              border:1px dashed #b6c0ca; }
+  .comment { border-top:1px solid var(--line); padding:8px 2px; }
+  .comment .who { font-size:11px; color:var(--mut); }
+  .empty { color:var(--mut); font-size:13px; padding:4px; }
+  .statline { font-size:13px; color:var(--mut); }
+</style>
+</head>
+<body>
+<header>
+  <h1>Issue Tracker</h1>
+  <select v-model="projectId" @change="loadAll" v-if="projects.length">
+    <option v-for="p in projects" :key="p.id" :value="p.id">{{ p.name }}</option>
+  </select>
+  <input v-model="newProject" placeholder="new project name">
+  <button class="primary" @click="createProject">Create project</button>
+  <button v-if="projectId" @click="renameProject" title="Rename">Rename…</button>
+  <button v-if="projectId" class="danger" @click="deleteProject">Delete project</button>
+</header>
+
+<div class="wrap">
+  <div class="err" v-if="error">{{ error }}</div>
+
+  <div class="bar" v-if="projectId">
+    <input v-model="filterQ" placeholder="search title or description…" @input="loadIssues">
+    <select v-model="filterStatus" @change="loadIssues">
+      <option value="">all statuses</option>
+      <option value="open">open</option>
+      <option value="in_progress">in_progress</option>
+      <option value="done">done</option>
+    </select>
+    <select v-model="filterPriority" @change="loadIssues">
+      <option value="">all priorities</option>
+      <option value="low">low</option>
+      <option value="medium">medium</option>
+      <option value="high">high</option>
+    </select>
+    <span class="statline" v-if="stats">
+      stats: {{ stats.open }} open / {{ stats.in_progress }} in progress / {{ stats.done }} done
+    </span>
+  </div>
+
+  <div class="board" v-if="projectId">
+    <div class="col" v-for="st in ['open','in_progress','done']" :key="st">
+      <h2>{{ st.replace('_',' ') }} <span class="count">{{ byStatus(st).length }}</span></h2>
+      <div v-if="!byStatus(st).length" class="empty">no issues</div>
+      <div class="card" v-for="iss in byStatus(st)" :key="iss.id" @click="openIssue(iss)">
+        <div class="title">{{ iss.title }}</div>
+        <div class="meta">
+          <span class="badge" :class="'p-' + iss.priority">{{ iss.priority }}</span>
+          <span class="id">#{{ iss.id }}</span>
+        </div>
+      </div>
+      <button class="newissue" @click="newIssue(st)">+ new issue in {{ st.replace('_',' ') }}</button>
+    </div>
+  </div>
+  <div v-else class="empty" style="padding:30px">Pick or create a project to start.</div>
+</div>
+
+<!-- new / edit issue -->
+<div class="modal" v-if="issueForm" @click.self="issueForm = null">
+  <div class="box">
+    <h3>{{ issueForm.id ? 'Edit issue #' + issueForm.id : 'New issue' }}</h3>
+    <label>Title *</label>
+    <input v-model="issueForm.title">
+    <label>Description</label>
+    <textarea rows="4" v-model="issueForm.description"></textarea>
+    <label>Priority</label>
+    <select v-model="issueForm.priority">
+      <option value="low">low</option>
+      <option value="medium">medium</option>
+      <option value="high">high</option>
+    </select>
+    <div class="row">
+      <button @click="issueForm = null">Cancel</button>
+      <button class="primary" @click="saveIssue">{{ issueForm.id ? 'Save' : 'Create' }}</button>
+    </div>
+  </div>
+</div>
+
+<!-- issue detail -->
+<div class="modal" v-if="detail" @click.self="closeDetail">
+  <div class="box">
+    <h3>#{{ detail.id }} — {{ detail.title }}</h3>
+    <div class="meta" style="display:flex;gap:6px;margin:8px 0;align-items:center">
+      <span class="badge" :class="'p-' + detail.priority">{{ detail.priority }}</span>
+      <span class="id">status: {{ detail.status }}</span>
+    </div>
+    <p style="white-space:pre-wrap">{{ detail.description || '(no description)' }}</p>
+
+    <label>Move to</label>
+    <div style="display:flex;gap:6px">
+      <button v-for="st in nextStatuses(detail.status)" :key="st" @click="moveIssue(detail, st)">
+        → {{ st.replace('_',' ') }}
+      </button>
+      <span v-if="!nextStatuses(detail.status).length" class="empty" style="align-self:center">
+        no further moves (done is final)</span>
+    </div>
+
+    <label style="margin-top:14px">Comments</label>
+    <div v-if="!comments.length" class="empty">no comments yet</div>
+    <div class="comment" v-for="c in comments" :key="c.id">
+      <div class="who">{{ c.created_at }}</div>
+      <div style="white-space:pre-wrap">{{ c.body }}</div>
+    </div>
+    <label>Add a comment</label>
+    <textarea rows="2" v-model="newComment"></textarea>
+    <div class="row" style="margin-top:8px">
+      <button class="danger" @click="deleteIssue">Delete issue</button>
+      <button @click="closeDetail">Close</button>
+      <button class="primary" @click="addComment">Comment</button>
+    </div>
+  </div>
+</div>
+
+<script>
+const { createApp, ref, computed } = Vue;
+
+createApp({
+  data() {
+    return {
+      projects: [], projectId: null, newProject: '',
+      issues: [], stats: null,
+      filterQ: '', filterStatus: '', filterPriority: '',
+      error: '',
+      issueForm: null,
+      detail: null, comments: [], newComment: ''
+    };
+  },
+  created() { this.loadProjects(); },
+  methods: {
+    async api(path, opts = {}) {
+      const res = await fetch(path, {
+        headers: { 'Content-Type': 'application/json' },
+        ...opts,
+        body: opts.body ? JSON.stringify(opts.body) : undefined
+      });
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok) throw new Error(data.error || ('HTTP ' + res.status));
+      return data;
+    },
+    fail(e) { this.error = e.message || String(e); },
+    async loadProjects() {
+      try {
+        this.projects = await api('/api/projects');
+        if (this.projectId == null && this.projects.length) {
+          this.projectId = this.projects[0].id;
+          await this.loadAll();
+        }
+      } catch (e) { this.fail(e); }
+    },
+    async loadAll() {
+      this.error = '';
+      await Promise.all([this.loadIssues(), this.loadStats()]);
+    },
+    async loadIssues() {
+      if (!this.projectId) return;
+      const p = new URLSearchParams();
+      if (this.filterQ) p.set('q', this.filterQ);
+      if (this.filterStatus) p.set('status', this.filterStatus);
+      if (this.filterPriority) p.set('priority', this.filterPriority);
+      try { this.issues = await api('/api/projects/' + this.projectId + '/issues?' + p); }
+      catch (e) { this.fail(e); }
+    },
+    async loadStats() {
+      if (!this.projectId) return;
+      try { this.stats = await api('/api/projects/' + this.projectId + '/stats'); }
+      catch (e) { this.fail(e); }
+    },
+    byStatus(st) { return this.issues.filter(i => i.status === st); },
+    nextStatuses(st) {
+      if (st === 'open') return ['in_progress'];
+      if (st === 'in_progress') return ['done', 'open'];
+      return [];
+    },
+    async createProject() {
+      if (!this.newProject.trim()) return;
+      try {
+        const p = await api('/api/projects', { method: 'POST', body: { name: this.newProject } });
+        this.projects.push(p); this.projectId = p.id; this.newProject = '';
+        await this.loadAll();
+      } catch (e) { this.fail(e); }
+    },
+    async renameProject() {
+      const name = prompt('New name for this project:');
+      if (!name) return;
+      try {
+        const p = await api('/api/projects/' + this.projectId,
+                            { method: 'PUT', body: { name } });
+        this.projects = this.projects.map(x => x.id === p.id ? p : x);
+      } catch (e) { this.fail(e); }
+    },
+    async deleteProject() {
+      if (!confirm('Delete this project and all its issues?')) return;
+      try {
+        await api('/api/projects/' + this.projectId, { method: 'DELETE' });
+        this.projectId = null; this.issues = []; this.stats = null;
+        await this.loadProjects();
+      } catch (e) { this.fail(e); }
+    },
+    newIssue(st) {
+      this.issueForm = { id: null, title: '', description: '', priority: 'medium' };
+    },
+    async saveIssue() {
+      const f = this.issueForm;
+      try {
+        const body = { title: f.title, description: f.description, priority: f.priority };
+        if (f.id) {
+          await api('/api/issues/' + f.id, { method: 'PUT', body });
+        } else {
+          await api('/api/projects/' + this.projectId + '/issues', { method: 'POST', body });
+        }
+        this.issueForm = null;
+        await this.loadAll();
+      } catch (e) { this.fail(e); }
+    },
+    openIssue(iss) {
+      this.detail = iss; this.newComment = '';
+      this.loadComments();
+    },
+    closeDetail() {
+      this.detail = null; this.comments = [];
+      this.loadIssues();
+    },
+    async loadComments() {
+      try { this.comments = await api('/api/issues/' + this.detail.id + '/comments'); }
+      catch (e) { this.fail(e); }
+    },
+    async moveIssue(iss, st) {
+      try {
+        const updated = await api('/api/issues/' + iss.id + '/status',
+                                  { method: 'PATCH', body: { status: st } });
+        this.detail = updated;
+        await this.loadAll();
+      } catch (e) { this.fail(e); } // shows the server's 409 message
+    },
+    async addComment() {
+      if (!this.newComment.trim()) return;
+      try {
+        await api('/api/issues/' + this.detail.id + '/comments',
+                  { method: 'POST', body: { body: this.newComment } });
+        this.newComment = '';
+        await this.loadComments();
+      } catch (e) { this.fail(e); }
+    },
+    async deleteIssue() {
+      if (!confirm('Delete issue #' + this.detail.id + '?')) return;
+      try {
+        await api('/api/issues/' + this.detail.id, { method: 'DELETE' });
+        this.detail = null;
+        await this.loadAll();
+      } catch (e) { this.fail(e); }
+    }
+  }
+}).mount('body');
+</script>
+</body>
+</html>

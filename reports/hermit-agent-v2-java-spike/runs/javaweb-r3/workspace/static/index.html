@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Todo</title>
+<script src="/vue.global.prod.js"></script>
+<style>
+  :root { color-scheme: light dark; }
+  body { font-family: system-ui, sans-serif; max-width: 480px; margin: 2rem auto; padding: 0 1rem; }
+  h1 { font-size: 1.4rem; }
+  form { display: flex; gap: .5rem; margin-bottom: 1rem; }
+  input[type=text] { flex: 1; padding: .5rem; font-size: 1rem; }
+  button { padding: .5rem .8rem; font-size: 1rem; cursor: pointer; }
+  ul { list-style: none; padding: 0; }
+  li { display: flex; align-items: center; gap: .5rem; padding: .4rem 0; }
+  li span { flex: 1; }
+  li.done span { text-decoration: line-through; opacity: .6; }
+  .del { background: none; border: none; color: #b00; font-size: 1rem; }
+  .count { color: #888; font-size: .9rem; }
+</style>
+</head>
+<body>
+<div id="app">
+  <h1>Todo</h1>
+  <form @submit.prevent="add">
+    <input v-model="newTitle" type="text" placeholder="What needs doing?" required>
+    <button type="submit">Add</button>
+  </form>
+  <p class="count">{{ remaining }} left</p>
+  <ul>
+    <li v-for="t in todos" :key="t.id" :class="{ done: t.done }">
+      <input type="checkbox" :checked="t.done" @change="toggle(t)">
+      <span>{{ t.title }}</span>
+      <button class="del" @click="remove(t)" title="Delete">&times;</button>
+    </li>
+  </ul>
+</div>
+<script>
+const app = Vue.createApp({
+  data() { return { todos: [], newTitle: '' }; },
+  computed: {
+    remaining() { return this.todos.filter(t => !t.done).length; }
+  },
+  mounted() { this.load(); },
+  methods: {
+    async load() {
+      const r = await fetch('/api/todos');
+      this.todos = await r.json();
+    },
+    async add() {
+      const title = this.newTitle.trim();
+      if (!title) return;
+      await fetch('/api/todos', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ title })
+      });
+      this.newTitle = '';
+      await this.load();
+    },
+    async toggle(t) {
+      await fetch('/api/todos/' + t.id, { method: 'PUT' });
+      t.done = !t.done;
+    },
+    async remove(t) {
+      await fetch('/api/todos/' + t.id, { method: 'DELETE' });
+      this.todos = this.todos.filter(x => x.id !== t.id);
+    }
+  }
+});
+app.mount('#app');
+</script>
+</body>
+</html>

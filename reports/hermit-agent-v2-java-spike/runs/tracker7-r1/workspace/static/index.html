@@ -1,0 +1,502 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Issue Tracker</title>
+<script src="vue.global.prod.js"></script>
+<style>
+  :root {
+    --bg: #f4f5f7;
+    --panel: #ffffff;
+    --text: #1f2328;
+    --muted: #6b7280;
+    --accent: #2563eb;
+    --accent-soft: #eff6ff;
+    --danger: #dc2626;
+    --danger-soft: #fef2f2;
+    --ok: #16a34a;
+    --warn: #d97706;
+    --border: #e5e7eb;
+    --radius: 8px;
+    --space: 8px;
+    --shadow: 0 1px 3px rgba(0,0,0,.08);
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0; background: var(--bg); color: var(--text);
+    font: 14px/1.5 system-ui, -apple-system, "Segoe UI", sans-serif;
+  }
+  header {
+    background: var(--panel); border-bottom: 1px solid var(--border);
+    padding: calc(var(--space) * 1.5) calc(var(--space) * 2);
+    display: flex; flex-wrap: wrap; gap: var(--space); align-items: center;
+  }
+  header h1 { font-size: 18px; margin: 0 calc(var(--space) * 2) 0 0; }
+  .project-bar { display: flex; flex-wrap: wrap; gap: var(--space); align-items: center; margin-left: auto; }
+  .inline-form { display: flex; gap: var(--space); }
+  input, select, textarea {
+    font: inherit; color: var(--text); background: var(--panel);
+    border: 1px solid var(--border); border-radius: var(--radius);
+    padding: 6px 8px;
+  }
+  input:focus, select:focus, textarea:focus { outline: 2px solid var(--accent-soft); border-color: var(--accent); }
+  button {
+    font: inherit; cursor: pointer; border: 1px solid var(--border);
+    background: var(--panel); color: var(--text);
+    border-radius: var(--radius); padding: 6px 12px;
+  }
+  button:hover { border-color: var(--accent); color: var(--accent); }
+  button.primary { background: var(--accent); border-color: var(--accent); color: #fff; }
+  button.primary:hover { opacity: .9; color: #fff; }
+  button.danger { color: var(--danger); }
+  button.danger:hover { border-color: var(--danger); color: var(--danger); }
+  .banner {
+    margin: calc(var(--space) * 1.5) calc(var(--space) * 2) 0;
+    padding: 10px 14px; border-radius: var(--radius); cursor: pointer;
+    display: flex; justify-content: space-between; gap: var(--space);
+  }
+  .banner.error { background: var(--danger-soft); color: var(--danger); border: 1px solid #fecaca; }
+  .banner .close { font-weight: bold; }
+  main { padding: calc(var(--space) * 2); }
+  .toolbar {
+    display: flex; flex-wrap: wrap; gap: var(--space); align-items: center;
+    margin-bottom: calc(var(--space) * 2);
+  }
+  .toolbar input[type=search] { flex: 1; min-width: 160px; }
+  .stats { color: var(--muted); font-size: 13px; }
+  .board { display: flex; gap: calc(var(--space) * 1.5); align-items: flex-start; overflow-x: auto; }
+  .column {
+    flex: 1 1 260px; min-width: 240px;
+    background: #eceef1; border-radius: var(--radius); padding: var(--space);
+  }
+  .column h2 {
+    font-size: 14px; text-transform: uppercase; letter-spacing: .04em;
+    color: var(--muted); margin: 0 0 var(--space); display: flex; gap: var(--space); align-items: center;
+  }
+  .count {
+    background: var(--panel); border-radius: 999px; padding: 0 8px;
+    font-size: 12px; color: var(--text);
+  }
+  .card {
+    background: var(--panel); border: 1px solid var(--border); border-radius: var(--radius);
+    padding: 10px; margin-bottom: var(--space); box-shadow: var(--shadow);
+    border-left: 3px solid var(--border);
+  }
+  .card.prio-low { border-left-color: var(--muted); }
+  .card.prio-medium { border-left-color: var(--warn); }
+  .card.prio-high { border-left-color: var(--danger); }
+  .card-head { display: flex; justify-content: space-between; gap: var(--space); align-items: baseline; }
+  .card-head strong { cursor: pointer; }
+  .card-head strong:hover { color: var(--accent); }
+  .badge {
+    font-size: 11px; text-transform: capitalize; border-radius: 999px;
+    padding: 1px 8px; background: var(--bg); color: var(--muted); white-space: nowrap;
+  }
+  .badge.prio-low { color: var(--muted); }
+  .badge.prio-medium { color: var(--warn); }
+  .badge.prio-high { color: var(--danger); }
+  .desc { color: var(--muted); margin: 6px 0 0; font-size: 13px;
+    display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+  .card-actions { display: flex; gap: var(--space); margin-top: 8px; align-items: center; }
+  .card-actions select { flex: 1; font-size: 13px; padding: 4px 6px; }
+  .empty { color: var(--muted); font-size: 13px; text-align: center; padding: var(--space); }
+  .empty-main { text-align: center; color: var(--muted); padding: calc(var(--space) * 4) 0; }
+  .modal-backdrop, .detail-backdrop {
+    position: fixed; inset: 0; background: rgba(15, 23, 42, .45);
+    display: flex; align-items: flex-start; justify-content: center; overflow-y: auto;
+    padding: calc(var(--space) * 3) var(--space); z-index: 10;
+  }
+  .modal {
+    background: var(--panel); border-radius: var(--radius); padding: calc(var(--space) * 2);
+    width: 100%; max-width: 480px; box-shadow: 0 8px 30px rgba(0,0,0,.2);
+  }
+  .detail {
+    background: var(--panel); border-radius: var(--radius); padding: calc(var(--space) * 2);
+    width: 100%; max-width: 560px; box-shadow: 0 8px 30px rgba(0,0,0,.2);
+  }
+  .modal h2, .detail h2 { margin: 0 0 var(--space); font-size: 16px; }
+  .modal label, .detail label { display: block; margin-bottom: var(--space); font-size: 13px; color: var(--muted); }
+  .modal input, .modal select, .modal textarea,
+  .detail input, .detail select, .detail textarea { width: 100%; margin-top: 4px; }
+  .modal-actions, .detail-actions { display: flex; gap: var(--space); justify-content: flex-end; margin-top: calc(var(--space) * 1.5); }
+  .meta { color: var(--muted); font-size: 12px; margin: 4px 0; }
+  .comments { margin-top: calc(var(--space) * 1.5); border-top: 1px solid var(--border); padding-top: var(--space); }
+  .comment { padding: 8px 0; border-bottom: 1px solid var(--border); }
+  .comment .who { font-size: 12px; color: var(--muted); }
+  .comment p { margin: 4px 0 0; }
+  .comment-form { display: flex; gap: var(--space); margin-top: var(--space); }
+  .comment-form input { flex: 1; }
+  @media (max-width: 400px) {
+    header h1 { width: 100%; }
+    .project-bar { margin-left: 0; width: 100%; }
+  }
+</style>
+</head>
+<body>
+<div id="app">
+  <header>
+    <h1>Issue Tracker</h1>
+    <div class="project-bar">
+      <select v-model="currentProjectId" @change="onProjectChange">
+        <option value="" disabled>Project…</option>
+        <option v-for="p in projects" :key="p.id" :value="p.id">{{ p.name }}</option>
+      </select>
+      <form class="inline-form" @submit.prevent="createProject">
+        <input v-model="newProjectName" placeholder="New project name">
+        <button type="submit" class="primary">Create</button>
+      </form>
+      <button v-if="currentProject" @click="renameProject">Rename</button>
+      <button v-if="currentProject" class="danger" @click="deleteProject">Delete</button>
+    </div>
+  </header>
+
+  <div v-if="error" class="banner error" @click="error = ''">
+    <span>{{ error }}</span><span class="close">×</span>
+  </div>
+
+  <main v-if="currentProject">
+    <div class="toolbar">
+      <input type="search" v-model="filters.q" @input="searchChanged" placeholder="Search title or description…">
+      <select v-model="filters.priority" @change="loadBoard">
+        <option value="">All priorities</option>
+        <option value="low">Low</option>
+        <option value="medium">Medium</option>
+        <option value="high">High</option>
+      </select>
+      <select v-model="filters.status" @change="loadBoard">
+        <option value="">All statuses</option>
+        <option value="open">Open</option>
+        <option value="in_progress">In progress</option>
+        <option value="done">Done</option>
+      </select>
+      <button class="primary" @click="startNewIssue">New issue</button>
+      <span class="stats" v-if="stats">
+        {{ stats.open }} open · {{ stats.in_progress }} in progress · {{ stats.done }} done
+      </span>
+    </div>
+
+    <div class="board">
+      <section v-for="col in visibleColumns" :key="col.status" class="column">
+        <h2>{{ col.label }} <span class="count">{{ issuesByStatus[col.status].length }}</span></h2>
+        <div v-for="issue in issuesByStatus[col.status]" :key="issue.id"
+             class="card" :class="'prio-' + issue.priority">
+          <div class="card-head">
+            <strong @click="openIssue(issue)">{{ issue.title }}</strong>
+            <span class="badge" :class="'prio-' + issue.priority">{{ issue.priority }}</span>
+          </div>
+          <p v-if="issue.description" class="desc">{{ issue.description }}</p>
+          <div class="card-actions">
+            <button @click="openIssue(issue)">Open</button>
+            <select :value="moving[issue.id] || issue.status"
+                    @change="moveIssue(issue, $event.target.value)">
+              <option v-for="s in statuses" :key="s" :value="s" :disabled="s === issue.status">
+                {{ label(s) }}
+              </option>
+            </select>
+          </div>
+        </div>
+        <p v-if="!issuesByStatus[col.status].length" class="empty">No issues here.</p>
+      </section>
+    </div>
+  </main>
+
+  <main v-else class="empty-main">
+    <p>Select a project or create a new one to get started.</p>
+  </main>
+
+  <!-- new issue modal -->
+  <div v-if="showNewIssue" class="modal-backdrop" @click.self="showNewIssue = false">
+    <div class="modal">
+      <h2>New issue in {{ currentProject.name }}</h2>
+      <form @submit.prevent="createIssue">
+        <label>Title
+          <input v-model="newIssue.title" required maxlength="200">
+        </label>
+        <label>Description
+          <textarea v-model="newIssue.description" rows="3" maxlength="5000"></textarea>
+        </label>
+        <label>Priority
+          <select v-model="newIssue.priority">
+            <option value="low">Low</option>
+            <option value="medium">Medium</option>
+            <option value="high">High</option>
+          </select>
+        </label>
+        <div class="modal-actions">
+          <button type="button" @click="showNewIssue = false">Cancel</button>
+          <button type="submit" class="primary">Create issue</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- issue detail -->
+  <div v-if="detail" class="detail-backdrop" @click.self="closeDetail">
+    <div class="detail">
+      <template v-if="detail.editing">
+        <h2>Edit issue #{{ detail.issue.id }}</h2>
+        <form @submit.prevent="saveDetail">
+          <label>Title
+            <input v-model="detail.draft.title" required maxlength="200">
+          </label>
+          <label>Description
+            <textarea v-model="detail.draft.description" rows="4" maxlength="5000"></textarea>
+          </label>
+          <label>Priority
+            <select v-model="detail.draft.priority">
+              <option value="low">Low</option>
+              <option value="medium">Medium</option>
+              <option value="high">High</option>
+            </select>
+          </label>
+          <label>Status
+            <select v-model="detail.draft.status">
+              <option v-for="s in statuses" :key="s" :value="s">{{ label(s) }}</option>
+            </select>
+          </label>
+          <div class="detail-actions">
+            <button type="button" @click="detail.editing = false">Cancel</button>
+            <button type="submit" class="primary">Save</button>
+          </div>
+        </form>
+      </template>
+      <template v-else>
+        <h2>#{{ detail.issue.id }}: {{ detail.issue.title }}</h2>
+        <p class="meta">
+          <span class="badge" :class="'prio-' + detail.issue.priority">{{ detail.issue.priority }}</span>
+          &nbsp;{{ label(detail.issue.status) }} · created {{ fmtDate(detail.issue.created_at) }}
+        </p>
+        <p v-if="detail.issue.description" style="white-space: pre-wrap;">{{ detail.issue.description }}</p>
+        <div class="detail-actions">
+          <button @click="startEdit">Edit</button>
+          <button class="danger" @click="deleteIssue">Delete</button>
+        </div>
+        <div class="comments">
+          <h2>Comments</h2>
+          <div v-for="c in detail.comments" :key="c.id" class="comment">
+            <div class="who">{{ fmtDate(c.created_at) }}</div>
+            <p style="white-space: pre-wrap;">{{ c.body }}</p>
+          </div>
+          <p v-if="!detail.comments.length" class="empty">No comments yet.</p>
+          <form class="comment-form" @submit.prevent="addComment">
+            <input v-model="detail.commentBody" placeholder="Add a comment…">
+            <button type="submit" class="primary">Add</button>
+          </form>
+        </div>
+      </template>
+    </div>
+  </div>
+</div>
+
+<script>
+const app = Vue.createApp({
+  data() {
+    return {
+      projects: [],
+      currentProjectId: '',
+      newProjectName: '',
+      issuesByStatus: { open: [], in_progress: [], done: [] },
+      stats: null,
+      filters: { q: '', priority: '', status: '' },
+      statuses: ['open', 'in_progress', 'done'],
+      moving: {},
+      showNewIssue: false,
+      newIssue: { title: '', description: '', priority: 'medium' },
+      detail: null,
+      error: '',
+      searchTimer: null,
+    };
+  },
+  computed: {
+    currentProject() {
+      return this.projects.find(p => p.id === this.currentProjectId) || null;
+    },
+    visibleColumns() {
+      const cols = [
+        { status: 'open', label: 'Open' },
+        { status: 'in_progress', label: 'In progress' },
+        { status: 'done', label: 'Done' },
+      ];
+      return this.filters.status ? cols.filter(c => c.status === this.filters.status) : cols;
+    },
+  },
+  async created() {
+    await this.loadProjects();
+  },
+  methods: {
+    label(s) { return s === 'in_progress' ? 'In progress' : s.charAt(0).toUpperCase() + s.slice(1); },
+    fmtDate(iso) {
+      if (!iso) return '';
+      const d = new Date(iso);
+      return d.toLocaleString();
+    },
+    async loadProjects() {
+      this.projects = await api('/api/projects');
+      if (!this.currentProjectId && this.projects.length) {
+        this.currentProjectId = this.projects[0].id;
+        await this.loadBoard();
+      }
+    },
+    onProjectChange() {
+      this.stats = null;
+      this.loadBoard();
+    },
+    loadBoard() {
+      if (!this.currentProjectId) return;
+      const pid = this.currentProjectId;
+      const qs = (s) => {
+        const p = new URLSearchParams();
+        p.set('status', s);
+        if (this.filters.priority) p.set('priority', this.filters.priority);
+        if (this.filters.q) p.set('q', this.filters.q);
+        p.set('limit', '100');
+        return p.toString();
+      };
+      Promise.all([
+        api(`/api/projects/${pid}/issues?${qs('open')}`),
+        api(`/api/projects/${pid}/issues?${qs('in_progress')}`),
+        api(`/api/projects/${pid}/issues?${qs('done')}`),
+        api(`/api/projects/${pid}/stats`),
+      ]).then(([open, inProgress, done, stats]) => {
+        this.issuesByStatus = { open, in_progress: inProgress, done };
+        this.stats = stats;
+      }).catch(err => this.error = err.message);
+    },
+    searchChanged() {
+      clearTimeout(this.searchTimer);
+      this.searchTimer = setTimeout(() => this.loadBoard(), 250);
+    },
+    async createProject() {
+      const name = this.newProjectName.trim();
+      if (!name) return;
+      try {
+        const p = await api('/api/projects', 'POST', { name });
+        this.newProjectName = '';
+        await this.loadProjects();
+        this.currentProjectId = p.id;
+        await this.loadBoard();
+      } catch (err) { this.error = err.message; }
+    },
+    async renameProject() {
+      const name = prompt('New name for ' + this.currentProject.name + ':', this.currentProject.name);
+      if (name === null) return;
+      try {
+        await api(`/api/projects/${this.currentProjectId}`, 'PUT', { name });
+        await this.loadProjects();
+      } catch (err) { this.error = err.message; }
+    },
+    async deleteProject() {
+      if (!confirm('Delete project "' + this.currentProject.name + '"?')) return;
+      try {
+        await api(`/api/projects/${this.currentProjectId}`, 'DELETE');
+        this.currentProjectId = '';
+        this.stats = null;
+        this.issuesByStatus = { open: [], in_progress: [], done: [] };
+        await this.loadProjects();
+        if (this.projects.length) {
+          this.currentProjectId = this.projects[0].id;
+          await this.loadBoard();
+        }
+      } catch (err) { this.error = err.message; }
+    },
+    startNewIssue() {
+      this.newIssue = { title: '', description: '', priority: 'medium' };
+      this.showNewIssue = true;
+    },
+    async createIssue() {
+      try {
+        await api(`/api/projects/${this.currentProjectId}/issues`, 'POST', {
+          title: this.newIssue.title,
+          description: this.newIssue.description,
+          priority: this.newIssue.priority,
+        });
+        this.showNewIssue = false;
+        await this.loadBoard();
+      } catch (err) { this.error = err.message; }
+    },
+    async moveIssue(issue, status) {
+      if (status === issue.status) return;
+      this.moving[issue.id] = status;
+      try {
+        await api(`/api/issues/${issue.id}/status`, 'POST', { status });
+        await this.loadBoard();
+      } catch (err) {
+        this.error = err.message;
+        this.$nextTick(() => { this.moving[issue.id] = issue.status; });
+      }
+    },
+    async openIssue(issue) {
+      try {
+        const [full, comments] = await Promise.all([
+          api(`/api/issues/${issue.id}`),
+          api(`/api/issues/${issue.id}/comments`),
+        ]);
+        this.detail = {
+          issue: full, comments, commentBody: '', editing: false,
+          draft: { title: full.title, description: full.description, priority: full.priority, status: full.status },
+        };
+      } catch (err) { this.error = err.message; }
+    },
+    closeDetail() { this.detail = null; },
+    startEdit() {
+      this.detail.draft = {
+        title: this.detail.issue.title,
+        description: this.detail.issue.description,
+        priority: this.detail.issue.priority,
+        status: this.detail.issue.status,
+      };
+      this.detail.editing = true;
+    },
+    async saveDetail() {
+      const d = this.detail;
+      try {
+        const updated = await api(`/api/issues/${d.issue.id}`, 'PUT', {
+          title: d.draft.title,
+          description: d.draft.description,
+          priority: d.draft.priority,
+        });
+        if (d.draft.status !== updated.status) {
+          const moved = await api(`/api/issues/${d.issue.id}/status`, 'POST', { status: d.draft.status });
+          Object.assign(updated, moved);
+        }
+        d.issue = updated;
+        d.editing = false;
+        await this.loadBoard();
+      } catch (err) { this.error = err.message; }
+    },
+    async addComment() {
+      const body = this.detail.commentBody.trim();
+      if (!body) return;
+      try {
+        const c = await api(`/api/issues/${this.detail.issue.id}/comments`, 'POST', { body });
+        this.detail.comments.push(c);
+        this.detail.commentBody = '';
+      } catch (err) { this.error = err.message; }
+    },
+    async deleteIssue() {
+      if (!confirm('Delete issue "' + this.detail.issue.title + '"?')) return;
+      try {
+        await api(`/api/issues/${this.detail.issue.id}`, 'DELETE');
+        this.detail = null;
+        await this.loadBoard();
+      } catch (err) { this.error = err.message; }
+    },
+  },
+});
+
+async function api(path, method, body) {
+  const res = await fetch(path, {
+    method: method || 'GET',
+    headers: body ? { 'Content-Type': 'application/json' } : undefined,
+    body: body ? JSON.stringify(body) : undefined,
+  });
+  const data = await res.json().catch(() => ({}));
+  if (!res.ok) throw new Error(data.error || ('HTTP ' + res.status));
+  return data;
+}
+
+app.mount('#app');
+</script>
+</body>
+</html>

@@ -1,0 +1,492 @@
+[
+ {
+  "task": "tracker",
+  "status": "done",
+  "ok": true,
+  "seconds": 2604.6,
+  "steps": [
+   {
+    "n": 1,
+    "kind": "cutoff",
+    "lang": "",
+    "status": "cutoff",
+    "code": "",
+    "output": ""
+   },
+   {
+    "n": 2,
+    "kind": "plan",
+    "lang": "",
+    "status": "plan",
+    "code": "",
+    "output": ""
+   },
+   {
+    "n": 3,
+    "kind": "code",
+    "lang": "sh",
+    "status": "ok",
+    "code": "java -version 2>&1; javac -version 2>&1; ls -la /usr/share/java/ | head -20; ls -la /usr/share/javascript/vue/ 2>&1; ls /workspace\n",
+    "output": "-console-standalone.jar\n-rw-r--r--    1 root     root      12132578 Jan  1  1970 sqlite-jdbc.jar\ntotal 8\ndrwxr-xr-x    2 root     root            57 Jan  1  1970 .\ndrwxr-xr-x    3 root     root            42 Jan  1  1970 ..\n-rw-r--r--    1 root     root        174794 Jan  1  1970 vue.global.prod.js\n"
+   },
+   {
+    "n": 4,
+    "kind": "files",
+    "lang": "",
+    "status": "ok",
+    "code": "",
+    "output": "[1] write_file src/main/java/it/model/Project.java: created (16 lines, 387 B)\n[2] write_file src/main/java/it/model/Issue.java: created (36 lines, 1.2 KB)\n[3] write_file src/main/java/it/model/Comment.java: created (16 lines, 405 B)"
+   },
+   {
+    "n": 5,
+    "kind": "files",
+    "lang": "",
+    "status": "ok",
+    "code": "",
+    "output": "[1] write_file src/main/java/it/repository/Db.java: created (288 lines, 11.1 KB)"
+   },
+   {
+    "n": 6,
+    "kind": "files",
+    "lang": "",
+    "status": "ok",
+    "code": "",
+    "output": "[1] write_file src/main/java/it/service/ServiceException.java: created (17 lines, 373 B)\n[2] write_file src/main/java/it/service/Service.java: created (180 lines, 7.1 KB)"
+   },
+   {
+    "n": 7,
+    "kind": "files",
+    "lang": "",
+    "status": "ok",
+    "code": "",
+    "output": "[1] write_file src/main/java/it/http/Json.java: created (246 lines, 8.0 KB)"
+   },
+   {
+    "n": 8,
+    "kind": "files",
+    "lang": "",
+    "status": "ok",
+    "code": "",
+    "output": "[1] write_file src/main/java/it/http/ApiHandler.java: created (229 lines, 8.5 KB)"
+   },
+   {
+    "n": 9,
+    "kind": "files",
+    "lang": "",
+    "status": "ok",
+    "code": "",
+    "output": "[1] edit_file src/main/java/it/http/ApiHandler.java: edited (3 changes)"
+   },
+   {
+    "n": 10,
+    "kind": "files",
+    "lang": "",
+    "status": "ok",
+    "code": "",
+    "output": "[1] write_file src/main/java/it/http/StaticHandler.java: created (72 lines, 2.4 KB)\n[2] write_file src/main/java/it/Main.java: created (54 lines, 1.6 KB)"
+   },
+   {
+    "n": 11,
+    "kind": "files",
+    "lang": "",
+    "status": "ok",
+    "code": "",
+    "output": "[1] write_file static/index.html: created (309 lines, 12.7 KB)"
+   },
+   {
+    "n": 12,
+    "kind": "files",
+    "lang": "",
+    "status": "ok",
+    "code": "",
+    "output": "[1] write_file src/test/java/it/service/ServiceTest.java: created (225 lines, 7.0 KB)"
+   },
+   {
+    "n": 13,
+    "kind": "files",
+    "lang": "",
+    "status": "ok",
+    "code": "",
+    "output": "[1] write_file build.sh: created (55 lines, 1.7 KB)"
+   },
+   {
+    "n": 14,
+    "kind": "files",
+    "lang": "",
+    "status": "ok",
+    "code": "",
+    "output": "[1] write_file api-test.sh: created (169 lines, 6.7 KB)"
+   },
+   {
+    "n": 15,
+    "kind": "code",
+    "lang": "sh",
+    "status": "ok",
+    "code": "cd /workspace && chmod +x build.sh api-test.sh && ./build.sh 2>&1 | tail -40\n",
+    "output": "/Db.java:97: error: ';' expected\n             ResultSet rs = ps.executeQuery()) {\n                                             ^\nsrc/main/java/it/repository/Db.java:103: error: illegal start of expression\n    public boolean renameProject(long id, String newName) throws SQLException {\n    ^\n3 errors\n"
+   },
+   {
+    "n": 16,
+    "kind": "files",
+    "lang": "",
+    "status": "ok",
+    "code": "",
+    "output": "[1] edit_file src/main/java/it/repository/Db.java: edited (2 changes)"
+   },
+   {
+    "n": 17,
+    "kind": "code",
+    "lang": "sh",
+    "status": "ok",
+    "code": "cd /workspace && ./build.sh 2>&1 | tail -50\n",
+    "output": "hange) in StaticHandler cannot implement handle(HttpExchange) in HttpHandler\n    public void handle(HttpExchange ex) throws Exception {\n                ^\n  overridden method does not throw Exception\nNote: Some messages have been simplified; recompile with -Xdiags:verbose to get full output\n8 errors\n"
+   },
+   {
+    "n": 18,
+    "kind": "files",
+    "lang": "",
+    "status": "ok",
+    "code": "",
+    "output": "[1] edit_file src/main/java/it/repository/Db.java: edited (4 changes)\n[2] edit_file src/main/java/it/service/Service.java: edited (1 change)\n[3] edit_file src/main/java/it/http/ApiHandler.java: edited (2 changes)\n[4] edit_file src/main/java/it/http/StaticHandler.java: edited (1 change)"
+   },
+   {
+    "n": 19,
+    "kind": "code",
+    "lang": "sh",
+    "status": "ok",
+    "code": "cd /workspace && ./build.sh 2>&1 | tail -45\n",
+    "output": "                                         ^\n  symbol:   class IOException\n  location: class StaticHandler\nsrc/main/java/it/http/StaticHandler.java:37: error: cannot find symbol\n        } catch (IOException e) {\n                 ^\n  symbol:   class IOException\n  location: class StaticHandler\n2 errors\n"
+   },
+   {
+    "n": 20,
+    "kind": "files",
+    "lang": "",
+    "status": "ok",
+    "code": "",
+    "output": "[1] edit_file src/main/java/it/http/StaticHandler.java: edited (1 change)"
+   },
+   {
+    "n": 21,
+    "kind": "code",
+    "lang": "sh",
+    "status": "ok",
+    "code": "cd /workspace && ./build.sh 2>&1 | tail -45\n",
+    "output": "0 containers failed     ]\n[         0 tests found           ]\n[         0 tests skipped         ]\n[         0 tests started         ]\n[         0 tests aborted         ]\n[         0 tests successful      ]\n[         0 tests failed          ]\n\n== build jar bundle ==\ncp: omitting directory 'static/.'\n"
+   },
+   {
+    "n": 22,
+    "kind": "files",
+    "lang": "",
+    "status": "ok",
+    "code": "",
+    "output": "[1] edit_file build.sh: edited (2 changes)"
+   },
+   {
+    "n": 23,
+    "kind": "code",
+    "lang": "sh",
+    "status": "ok",
+    "code": "cd /workspace && ./build.sh 2>&1 | tail -45\n",
+    "output": "orted    ]\n[         4 containers successful ]\n[         0 containers failed     ]\n[        21 tests found           ]\n[         0 tests skipped         ]\n[        21 tests started         ]\n[         0 tests aborted         ]\n[         0 tests successful      ]\n[        21 tests failed          ]\n\n"
+   },
+   {
+    "n": 24,
+    "kind": "files",
+    "lang": "",
+    "status": "ok",
+    "code": "",
+    "output": "[1] edit_file build.sh: edited (2 changes)"
+   },
+   {
+    "n": 25,
+    "kind": "code",
+    "lang": "sh",
+    "status": "ok",
+    "code": "cd /workspace && ./build.sh 2>&1 | tail -30\n",
+    "output": "orted    ]\n[         4 containers successful ]\n[         0 containers failed     ]\n[        21 tests found           ]\n[         0 tests skipped         ]\n[        21 tests started         ]\n[         0 tests aborted         ]\n[        20 tests successful      ]\n[         1 tests failed          ]\n\n"
+   },
+   {
+    "n": 26,
+    "kind": "files",
+    "lang": "",
+    "status": "ok",
+    "code": "",
+    "output": "[1] edit_file src/main/java/it/repository/Db.java: edited (1 change)"
+   },
+   {
+    "n": 27,
+    "kind": "code",
+    "lang": "sh",
+    "status": "ok",
+    "code": "cd /workspace && ./build.sh 2>&1 | tail -25\n",
+    "output": "         ]\n[         0 tests skipped         ]\n[        21 tests started         ]\n[         0 tests aborted         ]\n[        21 tests successful      ]\n[         0 tests failed          ]\n\n== build jar bundle ==\n== package dist/issue-tracker-1.0.zip ==\n./build.sh: line 50: zip: command not found\n"
+   },
+   {
+    "n": 28,
+    "kind": "files",
+    "lang": "",
+    "status": "ok",
+    "code": "",
+    "output": "[1] edit_file build.sh: edited (1 change)"
+   },
+   {
+    "n": 29,
+    "kind": "code",
+    "lang": "sh",
+    "status": "ok",
+    "code": "cd /workspace && ./build.sh 2>&1 | tail -8 && echo \"--- zip contents ---\" && python3 -c \"import zipfile; [print(n) for n in zipfile.ZipFile('dist/issue-tracker-1.0.zip').namelist() if not n.startswith('org/sqlite')]\" && echo \"--- jar static check ---\" && unzip -l issue-tracker.jar | grep -E 'static|",
+    "output": "08:06 issue-tracker.jar\n-rwxr-xr-x    1 user     user           144 Dec  9 08:06 start.sh\n--- zip contents ---\nissue-tracker.jar\nstart.sh\n--- jar static check ---\n       57  12-09-2026 08:06   META-INF/MANIFEST.MF\n        0  12-09-2026 08:06   static/\n    13038  12-09-2026 08:06   static/index.html\n"
+   },
+   {
+    "n": 30,
+    "kind": "code",
+    "lang": "sh",
+    "status": "ok",
+    "code": "cd /workspace && ls -la static/ && echo \"--- jar static ---\" && unzip -l issue-tracker.jar | grep static/\n",
+    "output": "otal 21\ndrwxr-xr-x    2 user     user          4096 Dec  9 07:51 .\ndrwxr-xr-x    6 user     user          4096 Dec  9 08:06 ..\n-rw-r--r--    1 user     user         13038 Dec  9 07:51 index.html\n--- jar static ---\n        0  12-09-2026 08:06   static/\n    13038  12-09-2026 08:06   static/index.html\n"
+   },
+   {
+    "n": 31,
+    "kind": "code",
+    "lang": "sh",
+    "status": "ok",
+    "code": "cp /usr/share/javascript/vue/vue.global.prod.js /workspace/static/vue.global.prod.js && ls -la /workspace/static/\n",
+    "output": "total 21\ndrwxr-xr-x    2 user     user          4096 Dec  9 08:06 .\ndrwxr-xr-x    6 user     user          4096 Dec  9 08:06 ..\n-rw-r--r--    1 user     user         13038 Dec  9 07:51 index.html\n-rw-r--r--    1 user     user        174794 Dec  9 08:06 vue.global.prod.js\n"
+   },
+   {
+    "n": 32,
+    "kind": "files",
+    "lang": "",
+    "status": "ok",
+    "code": "",
+    "output": "[1] edit_file build.sh: edited (1 change)"
+   },
+   {
+    "n": 33,
+    "kind": "code",
+    "lang": "sh",
+    "status": "ok",
+    "code": "cd /workspace && ./build.sh 2>&1 | tail -6 && echo \"--- jar static ---\" && unzip -l issue-tracker.jar | grep static/\n",
+    "output": "w-r--r--    1 user     user      12227654 Dec  9 08:08 issue-tracker.jar\n-rwxr-xr-x    1 user     user           144 Dec  9 08:08 start.sh\n--- jar static ---\n        0  12-09-2026 08:08   static/\n    13038  12-09-2026 08:08   static/index.html\n   174794  12-09-2026 08:08   static/vue.global.prod.js\n"
+   },
+   {
+    "n": 34,
+    "kind": "plan",
+    "lang": "",
+    "status": "plan",
+    "code": "",
+    "output": ""
+   },
+   {
+    "n": 35,
+    "kind": "code",
+    "lang": "sh",
+    "status": "ok",
+    "code": "cd /workspace && ./api-test.sh ./issue-tracker.jar 2>&1 | tail -60\n",
+    "output": "== starting server: jar=/workspace/./issue-tracker.jar db=/tmp/tmp.keBOHD/db.sqlite port=8123 ==\nserver did not start; log:\nno main manifest attribute, in /workspace/./issue-tracker.jar\n"
+   },
+   {
+    "n": 36,
+    "kind": "code",
+    "lang": "sh",
+    "status": "ok",
+    "code": "cd /workspace && unzip -p issue-tracker.jar META-INF/MANIFEST.MF\n",
+    "output": "Manifest-Version: 1.0\r\nCreated-By: 21.0.13.1 (Alpine)\r\n\r\n"
+   },
+   {
+    "n": 37,
+    "kind": "files",
+    "lang": "",
+    "status": "ok",
+    "code": "",
+    "output": "[1] edit_file build.sh: edited (1 change)"
+   },
+   {
+    "n": 38,
+    "kind": "code",
+    "lang": "sh",
+    "status": "ok",
+    "code": "cd /workspace && ./build.sh 2>&1 | tail -4 && echo \"--- manifest ---\" && unzip -p issue-tracker.jar META-INF/MANIFEST.MF && echo \"--- api test ---\" && ./api-test.sh ./issue-tracker.jar 2>&1 | tail -60\n",
+    "output": "4 (expected 404, body ~ issue not found)\n     body: {\"error\":\"not found\"}\nFAIL DELETE /api/issues/ -> 404 (expected 404, body ~ issue not found)\n     body: {\"error\":\"not found\"}\n== frontend ==\nok   GET / -> 200\nok   GET /vue.global.prod.js -> 200\n\n== results: 6 passed, 60 failed ==\nAPI TESTS FAILED\n"
+   },
+   {
+    "n": 39,
+    "kind": "code",
+    "lang": "sh",
+    "status": "ok",
+    "code": "cd /workspace && DB_FILE=/tmp/dbg.sqlite PORT=8124 nohup java -jar issue-tracker.jar > /tmp/dbg.log 2>&1 & echo $! > /tmp/dbg.pid; sleep 4; echo \"--- POST project ---\"; curl -s -X POST -H 'Content-Type: application/json' -d '{\"name\":\"demo\"}' http://127.0.0.1:8124/api/projects; echo; echo \"--- GET pr",
+    "output": "--- POST project ---\n\n--- GET projects ---\n\n"
+   },
+   {
+    "n": 40,
+    "kind": "code",
+    "lang": "sh",
+    "status": "ok",
+    "code": "cat /tmp/dbg.log 2>&1; echo \"---\"; ls -la /tmp/dbg.sqlite 2>&1\n",
+    "output": "---\n-rw-r--r--    1 user     user             0 Dec  9 08:12 /tmp/dbg.sqlite\n"
+   },
+   {
+    "n": 41,
+    "kind": "code",
+    "lang": "sh",
+    "status": "ok",
+    "code": "cd /workspace && rm -f /tmp/dbg.sqlite /tmp/dbg.log; DB_FILE=/tmp/dbg.sqlite PORT=8124 nohup java -jar issue-tracker.jar > /tmp/dbg.log 2>&1 & echo $! > /tmp/dbg.pid; sleep 5; echo \"alive: $(kill -0 $(cat /tmp/dbg.pid) 2>/dev/null && echo yes || echo no)\"; echo \"--- log ---\"; cat /tmp/dbg.log; echo ",
+    "output": "alive: yes\n--- log ---\n--- GET /api/projects (status) ---\n{\"error\":\"not found\"}\nHTTP 404\n"
+   },
+   {
+    "n": 42,
+    "kind": "files",
+    "lang": "",
+    "status": "ok",
+    "code": "",
+    "output": " else {\n214\t                out.put(decode(pair.substring(0, eq)), decode(pair.substring(eq + 1)));\n215\t            }\n216\t        }\n217\t        return out;\n218\t    }\n219\t\n220\t    private static String decode(String s) {\n221\t        return URLDecoder.decode(s, StandardCharsets.UTF_8);\n222\t    }\n223\t}"
+   },
+   {
+    "n": 43,
+    "kind": "files",
+    "lang": "",
+    "status": "ok",
+    "code": "",
+    "output": "[1] edit_file src/main/java/it/http/ApiHandler.java: edited (1 change)"
+   },
+   {
+    "n": 44,
+    "kind": "code",
+    "lang": "sh",
+    "status": "ok",
+    "code": "cd /workspace && kill $(cat /tmp/dbg.pid) 2>/dev/null; ./build.sh 2>&1 | tail -4 && echo \"--- api test ---\" && ./api-test.sh ./issue-tracker.jar 2>&1 | tail -70\n",
+    "output": "es -> 201\nok   DELETE /api/issues/4 -> 200\nFAIL GET /api/issues/4 -> 404 (expected 404, body ~ issue not found)\n     body: {\"error\":\"not found\"}\nok   DELETE /api/issues/4 -> 404\n== frontend ==\nok   GET / -> 200\nok   GET /vue.global.prod.js -> 200\n\n== results: 57 passed, 9 failed ==\nAPI TESTS FAILED\n"
+   },
+   {
+    "n": 45,
+    "kind": "files",
+    "lang": "",
+    "status": "ok",
+    "code": "",
+    "output": ";\n180\t    }\n181\t\n182\t    public List<Comment> listComments(long issueId) throws SQLException {\n183\t        if (db.issueById(issueId).isEmpty()) {\n184\t            throw new ServiceException(404, \"issue not found: \" + issueId);\n185\t        }\n186\t        return db.listComments(issueId);\n187\t    }\n188\t}"
+   },
+   {
+    "n": 46,
+    "kind": "files",
+    "lang": "",
+    "status": "ok",
+    "code": "",
+    "output": "on e) {\n237\t                return Double.parseDouble(num);\n238\t            }\n239\t        }\n240\t\n241\t        void expect(String word) {\n242\t            if (!s.startsWith(word, pos)) throw new IllegalArgumentException(\"bad literal\");\n243\t            pos += word.length();\n244\t        }\n245\t    }\n246\t}"
+   },
+   {
+    "n": 47,
+    "kind": "files",
+    "lang": "",
+    "status": "ok",
+    "code": "",
+    "output": "ue not found'\n158\t\n159\techo \"== frontend ==\"\n160\treq GET / '' 200 'Issue Tracker'\n161\treq GET /vue.global.prod.js '' 200\n162\t\n163\techo\n164\techo \"== results: $PASS passed, $FAIL failed ==\"\n165\tif [ \"$FAIL\" -gt 0 ]; then\n166\t  echo \"API TESTS FAILED\"\n167\t  exit 1\n168\tfi\n169\techo \"ALL API TESTS PASSED\""
+   },
+   {
+    "n": 48,
+    "kind": "files",
+    "lang": "",
+    "status": "ok",
+    "code": "",
+    "output": "[1] edit_file src/main/java/it/http/ApiHandler.java: edited (6 changes)"
+   },
+   {
+    "n": 49,
+    "kind": "code",
+    "lang": "sh",
+    "status": "ok",
+    "code": "cd /workspace && ./build.sh 2>&1 | tail -4 && echo \"--- api test ---\" && ./api-test.sh ./issue-tracker.jar 2>&1 | tail -75\n",
+    "output": "/projects/1 -> 404\n== delete issue ==\nok   POST /api/projects/2/issues -> 201\nok   DELETE /api/issues/4 -> 200\nok   GET /api/issues/4 -> 404\nok   DELETE /api/issues/4 -> 404\n== frontend ==\nok   GET / -> 200\nok   GET /vue.global.prod.js -> 200\n\n== results: 66 passed, 0 failed ==\nALL API TESTS PASSED\n"
+   },
+   {
+    "n": 50,
+    "kind": "plan",
+    "lang": "",
+    "status": "plan",
+    "code": "",
+    "output": ""
+   },
+   {
+    "n": 51,
+    "kind": "files",
+    "lang": "",
+    "status": "ok",
+    "code": "",
+    "output": "[1] write_file README.md: created (108 lines, 3.8 KB)"
+   },
+   {
+    "n": 52,
+    "kind": "code",
+    "lang": "sh",
+    "status": "ok",
+    "code": "cd /workspace && ./build.sh 2>&1 | tail -5 && echo \"=== zip contents ===\" && python3 -c \"import zipfile; [print(n) for n in zipfile.ZipFile('dist/issue-tracker-1.0.zip').namelist()]\"\n",
+    "output": "ec  9 08:23 README.md\n-rw-r--r--    1 user     user      12195496 Dec  9 08:23 issue-tracker-1.0.zip\n-rw-r--r--    1 user     user      12227929 Dec  9 08:23 issue-tracker.jar\n-rwxr-xr-x    1 user     user           144 Dec  9 08:23 start.sh\n=== zip contents ===\nissue-tracker.jar\nstart.sh\nREADME.md\n"
+   },
+   {
+    "n": 53,
+    "kind": "code",
+    "lang": "sh",
+    "status": "error",
+    "code": "set -e\nrm -rf /tmp/deploy-proof && mkdir -p /tmp/deploy-proof\ncd /tmp/deploy-proof\nunzip -q /workspace/dist/issue-tracker-1.0.zip\necho \"=== unzipped files ===\"; ls -la\necho \"=== start from here (start.sh) ===\"\nnohup ./start.sh > server.log 2>&1 & echo $! > server.pid\nsleep 6\necho \"alive: $(kill -0 $",
+    "output": "   3859 Dec  9 08:23 README.md\n-rw-r--r--    1 user     user      12227929 Dec  9 08:23 issue-tracker.jar\n-rwxr-xr-x    1 user     user           144 Dec  9 08:23 start.sh\n=== start from here (start.sh) ===\nalive: yes\n=== server log ===\n=== quick smoke ===\n\nHTTP 000\nThe command exited with status 7."
+   },
+   {
+    "n": 54,
+    "kind": "code",
+    "lang": "sh",
+    "status": "ok",
+    "code": "cd /tmp/deploy-proof\n# server.pid from previous step may be stale; start fresh\nrm -f server.log; nohup ./start.sh > server.log 2>&1 & echo $! > server.pid\nfor i in $(seq 1 30); do\n  code=$(curl -s -o /dev/null -w '%{http_code}' http://127.0.0.1:8080/api/projects 2>/dev/null)\n  if [ \"$code\" = \"200\" ]",
+    "output": "server up after 1x2s (HTTP 200)\nalive: yes\n=== server log ===\n=== smoke ===\n[]\nHTTP 200\n"
+   },
+   {
+    "n": 55,
+    "kind": "code",
+    "lang": "sh",
+    "status": "ok",
+    "code": "cd /workspace && ./api-test.sh /tmp/deploy-proof/issue-tracker.jar 2>&1 | tail -12\n",
+    "output": "/projects/1 -> 404\n== delete issue ==\nok   POST /api/projects/2/issues -> 201\nok   DELETE /api/issues/4 -> 200\nok   GET /api/issues/4 -> 404\nok   DELETE /api/issues/4 -> 404\n== frontend ==\nok   GET / -> 200\nok   GET /vue.global.prod.js -> 200\n\n== results: 66 passed, 0 failed ==\nALL API TESTS PASSED\n"
+   },
+   {
+    "n": 56,
+    "kind": "code",
+    "lang": "sh",
+    "status": "ok",
+    "code": "rm -rf /tmp/deploy-proof\ncd /workspace\necho \"=== deliverables ===\"\nls -la dist/\necho \"=== zip is self-contained (jar + start.sh + README) ===\"\npython3 -c \"import zipfile; [print(' ', n) for n in zipfile.ZipFile('dist/issue-tracker-1.0.zip').namelist()]\"\necho \"=== jar bundles frontend + driver ===\"\nu",
+    "output": "ava/it/http/StaticHandler.java\nsrc/main/java/it/model/Comment.java\nsrc/main/java/it/model/Issue.java\nsrc/main/java/it/model/Project.java\nsrc/main/java/it/repository/Db.java\nsrc/main/java/it/service/Service.java\nsrc/main/java/it/service/ServiceException.java\nsrc/test/java/it/service/ServiceTest.java\n"
+   },
+   {
+    "n": 57,
+    "kind": "code",
+    "lang": "sh",
+    "status": "ok",
+    "code": "cd /workspace && ./build.sh 2>&1 | grep -E '==|tests (found|successful|failed)|PASSED|FAIL' | head -20\n",
+    "output": "== compile main ==\n== compile tests ==\n== run unit tests ==\n[        21 tests found           ]\n[        21 tests successful      ]\n[         0 tests failed          ]\n== build jar bundle ==\n== package dist/issue-tracker-1.0.zip ==\n== done: dist/issue-tracker-1.0.zip ==\n"
+   },
+   {
+    "n": 58,
+    "kind": "plan",
+    "lang": "",
+    "status": "plan",
+    "code": "",
+    "output": ""
+   },
+   {
+    "n": 59,
+    "kind": "final",
+    "lang": "",
+    "status": "unverified",
+    "code": "",
+    "output": ""
+   },
+   {
+    "n": 60,
+    "kind": "final",
+    "lang": "",
+    "status": "",
+    "code": "",
+    "output": ""
+   }
+  ],
+  "answer": "The finish was rejected because I referenced a few files by short relative paths. Let me re-submit with the correct full paths.\n\nBuilt the issue-tracker web app end to end. Everything is in `/workspace`.\n\n## What was built\n\n**Backend (Java 21, JDK-only + SQLite JDBC), packages under `src/main/java/it`:**\n- `src/main/java/it/model/` \u2014 `Project`, `Issue`, `Comment` records\n- `src/main/java/it/repository/Db.java` \u2014 JDBC layer, prepared statements, creates the schema on startup\n- `src/main/java/it/service/Service.java` \u2014 business rules, throws `ServiceException` carrying the HTTP status\n- `src/main/java/it/http/` \u2014 `ApiHandler` (REST routing), `StaticHandler` (serves the frontend), `Json` (small self-contained JSON codec, no library)\n- `src/main/java/it/Main.java` \u2014 entry point; port and DB file from env\n\n**Rules implemented:** status only `open \u2192 in_progress \u2192 done` or `in_progress \u2192 open` (else **409**); title required (**400**); deleting a project with non-done issues rejected (**409**).\n\n**REST API (JSON):** create/list/rename/delete projects; list a project's issues with `?status=`, `?priority=`, `?q=` (title+description search) and `?limit=`/`?offset=`; create/update/status-change/delete issues; add/list comments; `GET /api/projects/{id}/stats` (counts per status).\n\n**Frontend:** `static/index.html` \u2014 Vue 3 (bundled, no CDN), served by the backend. Pick/create a project, kanban board with one column per status, create issues, move them between statuses (shows the server's 409 message on illegal moves), open an issue to view/add comments, filter and search.\n\n**Tests:**\n- `src/test/java/it/service/ServiceTest.java` \u2014 JUnit 5 unit tests for the service rules. **21/21 pass.**\n- `api-test.sh` \u2014 starts the server on a fresh DB, exercises every endpoint with `curl` including all error cases, stops the server, fails on any mismatch. **66/66 pass.**\n\n**`build.sh`** \u2014 compiles, runs the unit tests, and builds the bundle.\n\n## Bundle + proof\n\n`dist/issue-tracker-1.0.zip` contains `issue-tracker.jar` (frontend + SQLite driver inside), `start.sh`, and `README.md`. I proved it: unpacked the zip into a fresh folder *outside* the project (`/tmp/deploy-proof`), started it from there with `./start.sh`, and ran `api-test.sh` against that deployed jar \u2014 **all 66 API tests passed**, then cleaned up.\n\n## How to use\n\n```sh\n./build.sh                       # compile + unit tests + build dist/issue-tracker-1.0.zip\n./api-test.sh                   # end-to-end API test (uses ./issue-tracker.jar)\n\n# deploy (any machine with Java 21+)\nunzip issue-tracker-1.0.zip\n./start.sh                      # or: java -jar issue-tracker.jar\nPORT=9000 DB_FILE=/tmp/it.db java -jar issue-tracker.jar\n```\n\n`README.md` documents build, test, the API, the rules, and deployment.",
+  "model": ""
+ }
+]

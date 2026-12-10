@@ -1,0 +1,317 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Issue Tracker</title>
+<script src="/static/vue.global.prod.js"></script>
+<style>
+  :root { --bg:#f4f5f7; --card:#fff; --line:#e2e5ea; --text:#1f2430; --muted:#6b7280;
+          --open:#3b82f6; --prog:#f59e0b; --done:#10b981; --danger:#ef4444; }
+  * { box-sizing: border-box; }
+  body { margin:0; font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
+         background:var(--bg); color:var(--text); }
+  header { background:var(--card); border-bottom:1px solid var(--line); padding:12px 20px;
+           display:flex; align-items:center; gap:16px; flex-wrap:wrap; }
+  header h1 { font-size:18px; margin:0; }
+  select, input, button, textarea { font:inherit; }
+  select, input[type=text], textarea {
+    padding:6px 8px; border:1px solid var(--line); border-radius:6px; background:#fff; }
+  button { padding:6px 12px; border:1px solid var(--line); border-radius:6px;
+           background:#fff; cursor:pointer; }
+  button.primary { background:var(--open); color:#fff; border-color:var(--open); }
+  button.danger { color:var(--danger); }
+  button:hover { filter:brightness(0.96); }
+  .wrap { padding:20px; max-width:1200px; margin:0 auto; }
+  .toolbar { display:flex; gap:10px; flex-wrap:wrap; align-items:center; margin-bottom:16px; }
+  .board { display:grid; grid-template-columns:repeat(3,1fr); gap:14px; }
+  .col { background:var(--card); border:1px solid var(--line); border-radius:10px;
+         padding:10px; min-height:200px; }
+  .col h2 { font-size:14px; margin:0 0 10px; display:flex; justify-content:space-between; }
+  .col .count { color:var(--muted); font-weight:normal; }
+  .card { border:1px solid var(--line); border-left:4px solid var(--muted); border-radius:8px;
+          padding:8px 10px; margin-bottom:8px; background:#fff; cursor:pointer; }
+  .card:hover { box-shadow:0 1px 4px rgba(0,0,0,.08); }
+  .card .title { font-weight:600; font-size:14px; }
+  .card .meta { font-size:12px; color:var(--muted); margin-top:4px; }
+  .card.open { border-left-color:var(--open); }
+  .card.in_progress { border-left-color:var(--prog); }
+  .card.done { border-left-color:var(--done); }
+  .badge { display:inline-block; font-size:11px; padding:1px 6px; border-radius:10px;
+           background:var(--bg); color:var(--muted); }
+  .badge.high { background:#fee2e2; color:#b91c1c; }
+  .badge.medium { background:#fef3c7; color:#92400e; }
+  .badge.low { background:#dcfce7; color:#166534; }
+  .modal { position:fixed; inset:0; background:rgba(0,0,0,.4); display:flex;
+           align-items:center; justify-content:center; }
+  .modal .box { background:#fff; border-radius:10px; width:560px; max-width:92vw;
+                max-height:86vh; overflow:auto; padding:18px; }
+  .modal h3 { margin-top:0; }
+  .row { display:flex; gap:8px; margin-bottom:10px; }
+  .row label { flex:1; }
+  .row input, .row select, .row textarea { width:100%; }
+  .comment { border-bottom:1px solid var(--line); padding:8px 0; font-size:14px; }
+  .comment .who { font-size:12px; color:var(--muted); }
+  .err { color:var(--danger); font-size:13px; min-height:18px; margin:6px 0; }
+  .newissue { margin-top:14px; border-top:1px dashed var(--line); padding-top:12px; }
+  .muted { color:var(--muted); font-size:13px; }
+  .hidden { display:none; }
+</style>
+</head>
+<body>
+<header>
+  <h1>Issue Tracker</h1>
+  <label>Project:
+    <select v-model="projectId" @change="load" v-if="projects.length">
+      <option v-for="p in projects" :key="p.id" :value="p.id">{{ p.name }}</option>
+    </select>
+  </label>
+  <button @click="newProject" :disabled="!projects.length && !newName">+ New project</button>
+  <input v-model="newName" type="text" placeholder="new project name" style="width:170px">
+  <span class="err" v-if="projError">{{ projError }}</span>
+</header>
+
+<div class="wrap" v-if="projectId">
+  <div class="toolbar">
+    <input v-model="q" type="text" placeholder="search title or description" @input="load">
+    <select v-model="statusFilter" @change="load">
+      <option value="">all statuses</option>
+      <option value="open">open</option>
+      <option value="in_progress">in_progress</option>
+      <option value="done">done</option>
+    </select>
+    <select v-model="priorityFilter" @change="load">
+      <option value="">all priorities</option>
+      <option value="low">low</option>
+      <option value="medium">medium</option>
+      <option value="high">high</option>
+    </select>
+    <label>limit <input v-model.number="limit" type="text" style="width:56px" @change="load"></label>
+    <label>offset <input v-model.number="offset" type="text" style="width:56px" @change="load"></label>
+    <span class="muted" v-if="total">({{ total }} matching)</span>
+  </div>
+
+  <div class="board">
+    <div class="col" v-for="st in ['open','in_progress','done']" :key="st">
+      <h2>{{ label(st) }} <span class="count">{{ stats[st] ?? '…' }}</span></h2>
+      <div v-for="i in byStatus[st]" :key="i.id" class="card" :class="i.status"
+           @click="openIssue(i)">
+        <div class="title">{{ i.title }}</div>
+        <div class="meta">
+          <span class="badge" :class="i.priority">{{ i.priority }}</span>
+          <span>#{{ i.id }}</span>
+        </div>
+      </div>
+      <div class="muted" v-if="!byStatus[st].length">no issues</div>
+    </div>
+  </div>
+
+  <div class="newissue">
+    <h3 style="margin:0 0 8px">New issue</h3>
+    <div class="row">
+      <label><input v-model="ni.title" type="text" placeholder="title (required)"></label>
+      <select v-model="ni.priority">
+        <option value="low">low</option>
+        <option value="medium">medium</option>
+        <option value="high">high</option>
+      </select>
+      <button class="primary" @click="createIssue">Add</button>
+    </div>
+    <div class="row">
+      <label><textarea v-model="ni.description" rows="2" placeholder="description"></textarea></label>
+    </div>
+    <div class="err" v-if="issueError">{{ issueError }}</div>
+  </div>
+</div>
+
+<div class="wrap muted" v-else-if="!projects.length">
+  Create a project above to get started.
+</div>
+
+<!-- issue detail modal -->
+<div class="modal" v-if="selected" @click.self="selected=null">
+  <div class="box">
+    <h3>#{{ selected.id }} — {{ selected.title }}</h3>
+    <div class="row">
+      <select v-model="selected.status" @change="moveStatus" style="width:160px">
+        <option value="open">open</option>
+        <option value="in_progress">in_progress</option>
+        <option value="done">done</option>
+      </select>
+      <select v-model="selected.priority" @change="updateIssue" style="width:120px">
+        <option value="low">low</option>
+        <option value="medium">medium</option>
+        <option value="high">high</option>
+      </select>
+      <button class="danger" @click="deleteIssue">Delete</button>
+      <button @click="selected=null">Close</button>
+    </div>
+    <p>{{ selected.description || '<span class=muted>(no description)</span>' }}</p>
+    <h4>Comments</h4>
+    <div v-for="c in comments" :key="c.id" class="comment">
+      <div>{{ c.body }}</div>
+      <div class="who">{{ c.created_at }}</div>
+    </div>
+    <div v-if="!comments.length" class="muted">no comments</div>
+    <div class="row" style="margin-top:10px">
+      <input v-model="newComment" type="text" placeholder="add a comment"
+             @keydown.enter="addComment">
+      <button @click="addComment">Comment</button>
+    </div>
+    <div class="err" v-if="issueError">{{ issueError }}</div>
+  </div>
+</div>
+
+<script>
+const { createApp, ref, computed, reactive, watch } = Vue;
+
+createApp({
+  setup() {
+    const projects = ref([]);
+    const projectId = ref(null);
+    const issues = ref([]);
+    const total = ref(0);
+    const stats = ref({});
+    const q = ref('');
+    const statusFilter = ref('');
+    const priorityFilter = ref('');
+    const limit = ref(50);
+    const offset = ref(0);
+    const selected = ref(null);
+    const comments = ref([]);
+    const newComment = ref('');
+    const newName = ref('');
+    const projError = ref('');
+    const issueError = ref('');
+    const ni = reactive({ title: '', description: '', priority: 'medium' });
+
+    const byStatus = computed(() => {
+      const m = { open: [], in_progress: [], done: [] };
+      for (const i of issues.value) m[i.status].push(i);
+      return m;
+    });
+
+    async function api(path, opts) {
+      const res = await fetch(path, opts);
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok) throw { status: res.status, data };
+      return data;
+    }
+
+    async function loadProjects() {
+      projects.value = (await api('/api/projects')).projects;
+      if (!projectId.value && projects.value.length) projectId.value = projects.value[0].id;
+    }
+
+    async function load() {
+      projError.value = '';
+      issueError.value = '';
+      if (!projectId.value) { issues.value = []; return; }
+      const params = new URLSearchParams();
+      if (statusFilter.value) params.set('status', statusFilter.value);
+      if (priorityFilter.value) params.set('priority', priorityFilter.value);
+      if (q.value) params.set('q', q.value);
+      params.set('limit', limit.value || 50);
+      params.set('offset', offset.value || 0);
+      const data = await api('/api/projects/' + projectId.value + '/issues?' + params);
+      issues.value = data.issues;
+      total.value = data.total;
+      const s = await api('/api/projects/' + projectId.value + '/stats');
+      stats.value = { open: s.open, in_progress: s.in_progress, done: s.done };
+    }
+
+    async function newProject() {
+      projError.value = '';
+      try {
+        const p = await api('/api/projects', { method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ name: newName.value }) });
+        newName.value = '';
+        await loadProjects();
+        projectId.value = p.id;
+        await load();
+      } catch (e) { projError.value = e.data.error; }
+    }
+
+    async function createIssue() {
+      issueError.value = '';
+      try {
+        await api('/api/projects/' + projectId.value + '/issues', { method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(ni) });
+        ni.title = ''; ni.description = '';
+        await load();
+      } catch (e) { issueError.value = e.data.error; }
+    }
+
+    async function openIssue(i) {
+      selected.value = { ...i };
+      comments.value = (await api('/api/issues/' + i.id + '/comments')).comments;
+      newComment.value = '';
+    }
+
+    async function moveStatus() {
+      issueError.value = '';
+      try {
+        const updated = await api('/api/issues/' + selected.value.id + '/status', {
+          method: 'PATCH', headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ status: selected.value.status }) });
+        selected.value = updated;
+        await load();
+      } catch (e) {
+        issueError.value = e.data.error;
+        // revert the dropdown to the server's status
+        const fresh = await api('/api/issues/' + selected.value.id);
+        selected.value.status = fresh.status;
+      }
+    }
+
+    async function updateIssue() {
+      issueError.value = '';
+      try {
+        const updated = await api('/api/issues/' + selected.value.id, { method: 'PUT',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ title: selected.value.title,
+                                 description: selected.value.description,
+                                 priority: selected.value.priority }) });
+        selected.value = updated;
+        await load();
+      } catch (e) { issueError.value = e.data.error; }
+    }
+
+    async function deleteIssue() {
+      issueError.value = '';
+      try {
+        await api('/api/issues/' + selected.value.id, { method: 'DELETE' });
+        selected.value = null;
+        await load();
+      } catch (e) { issueError.value = e.data.error; }
+    }
+
+    async function addComment() {
+      issueError.value = '';
+      if (!newComment.value.trim()) return;
+      try {
+        await api('/api/issues/' + selected.value.id + '/comments', { method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ body: newComment.value }) });
+        newComment.value = '';
+        comments.value = (await api('/api/issues/' + selected.value.id + '/comments')).comments;
+      } catch (e) { issueError.value = e.data.error; }
+    }
+
+    function label(st) { return { open: 'Open', in_progress: 'In progress', done: 'Done' }[st]; }
+
+    watch(projectId, () => { offset.value = 0; load(); });
+
+    loadProjects().then(load);
+
+    return { projects, projectId, issues, total, stats, q, statusFilter, priorityFilter,
+             limit, offset, selected, comments, newComment, newName, projError, issueError,
+             ni, byStatus, load, loadProjects, newProject, createIssue, openIssue,
+             moveStatus, updateIssue, deleteIssue, addComment, label };
+  }
+}).mount('body');
+</script>
+</body>
+</html>

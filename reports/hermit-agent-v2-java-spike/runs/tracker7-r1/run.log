@@ -1,0 +1,217 @@
+== tracker: Build a small issue tracker web app, as a realistic test of Java development.
+Backend: Jav…
+    status running, 0 steps
+    status running, 1 steps
+      step 1 cutoff  cutoff:  -> 
+    status running, 2 steps
+      step 2 plan  plan:  -> 
+    status running, 3 steps
+      step 3 files  ok:  -> [11] write_file src/main/java/issuetracker/service/CommentService.java: created (43 lines, 1.4 KB)
+    status running, 4 steps
+      step 4 files  ok:  -> [7] write_file src/main/java/issuetracker/Main.java: created (81 lines, 3.5 KB)
+    status running, 5 steps
+      step 5 files  ok:  -> [1] write_file src/main/java/issuetracker/Main.java: replaced (74 lines, 3.1 KB)
+    status running, 6 steps
+      step 6 code sh ok: mkdir -p static && cp /usr/share/javascript/vue/vue.global.prod.js static/vue.global.prod.js && ls -la static/ -> -rw-r--r--    1 user     user        174794 Dec  9 16:06 vue.global.prod.js
+    status running, 7 steps
+      step 7 files  ok:  -> [1] write_file static/index.html: created (502 lines, 19.5 KB)
+    status running, 8 steps
+      step 8 files  ok:  -> [3] write_file start.sh: created (6 lines, 227 B)
+    status running, 9 steps
+      step 9 files  ok:  -> [1] edit_file build.sh: edited (1 change)
+    status running, 10 steps
+      step 10 files  ok:  -> [1] edit_file src/test/java/issuetracker/service/ServiceTest.java: edited (1 change)
+    status running, 11 steps
+      step 11 files  ok:  -> [1] write_file api-test.sh: created (165 lines, 10.1 KB)
+    status running, 12 steps
+      step 12 files  ok:  -> [1] edit_file api-test.sh: edited (1 change)
+    status running, 13 steps
+      step 13 files  ok:  -> 70	  fi
+    status running, 14 steps
+      step 14 files  ok:  -> 85	check "duplicate project name"    POST /api/projects '{"name":"Website"}' 409 '.error' 'a project named '"'"'Website'"'"' already exists'
+    status running, 15 steps
+      step 15 files  ok:  -> [1] edit_file api-test.sh: edited (1 change)
+    status running, 16 steps
+    status running, 17 steps
+      step 16 code sh ok: cd /workspace && chmod +x build.sh api-test.sh start.sh && ./build.sh > build.log 2>&1; echo "exit: $?"; tail -50 build.log -> 7 errors
+      step 17 files  error:  -> No file changes were applied, because action 1 failed. Fix it and send all of the changes again.
+    status running, 18 steps
+      step 18 files  ok:  -> 45	    protected static String readBody(HttpExchange exchange) throws IOException {
+    status running, 19 steps
+      step 19 files  error:  -> No file changes were applied, because action 3 failed. Fix it and send all of the changes again.
+    status running, 20 steps
+      step 20 files  ok:  -> 120	                skipWs();
+    status running, 21 steps
+      step 21 files  ok:  -> src/main/java/issuetracker/http/Json.java:185:         void parseNull() {
+    status running, 22 steps
+      step 22 files  ok:  -> 190	        Object parseNumber() {
+    status running, 23 steps
+      step 23 files  ok:  -> [1] edit_file src/main/java/issuetracker/http/Json.java: edited (1 change)
+    status running, 24 steps
+      step 24 files  ok:  -> [2] edit_file src/main/java/issuetracker/http/ApiRouter.java: edited (1 change)
+    status running, 25 steps
+    status running, 26 steps
+      step 25 code sh ok: cd /workspace && ./build.sh > build.log 2>&1; echo "exit: $?"; tail -40 build.log -> 1 error
+      step 26 files  ok:  -> 59	}
+    status running, 27 steps
+      step 27 files  ok:  -> [1] edit_file src/main/java/issuetracker/http/ApiHandler.java: edited (1 change)
+    status running, 28 steps
+    status running, 29 steps
+      step 28 code sh ok: cd /workspace && ./build.sh > build.log 2>&1; echo "exit: $?"; tail -50 build.log -> 1 error
+      step 29 files  ok:  -> [1] write_file src/main/java/issuetracker/http/Query.java: replaced (23 lines, 772 B)
+    status running, 30 steps
+    status running, 31 steps
+      step 30 code sh ok: cd /workspace && ./build.sh > build.log 2>&1; echo "exit: $?"; tail -50 build.log -> 1 error
+      step 31 files  ok:  -> 72	}
+    status running, 32 steps
+      step 32 files  ok:  -> [1] edit_file src/main/java/issuetracker/http/StaticHandler.java: edited (1 change)
+    status running, 33 steps
+      step 33 files  ok:  -> [1] edit_file src/main/java/issuetracker/http/StaticHandler.java: edited (2 changes)
+    status running, 34 steps
+    status running, 35 steps
+      step 34 code sh ok: cd /workspace && ./build.sh > build.log 2>&1; echo "exit: $?"; tail -50 build.log -> ./build.sh: line 49: zip: command not found
+      step 35 files  ok:  -> [1] edit_file build.sh: edited (1 change)
+    status running, 36 steps
+    status running, 37 steps
+      step 36 code sh ok: cd /workspace && ./build.sh > build.log 2>&1; echo "build exit: $?"; tail -5 build.log -> done: dist/issue-tracker-1.0.zip
+    status running, 38 steps
+      step 37 code sh ok: cd /workspace && ./api-test.sh > api-test.log 2>&1; echo "exit: $?"; tail -60 api-test.log -> passed: 26  failed: 44
+      step 38 files  ok:  -> [1] write_file api-test.sh: replaced (167 lines, 10.2 KB)
+    status running, 39 steps
+    status running, 40 steps
+      step 39 code sh ok: cd /workspace && ./api-test.sh > api-test.log 2>&1; echo "exit: $?"; tail -30 api-test.log -> API tests OK
+    status running, 41 steps
+      step 40 code sh ok: cd /workspace && webcheck static/index.html 2>&1 | head -30 -> webcheck: 1 file(s), no problems
+    status running, 42 steps
+      step 41 code sh ok: cd /workspace && rm -f /tmp/uitest.db && PORT=8095 DB_FILE=/tmp/uitest.db nohup java -jar dist/issue-tracker.jar > /tmp/uitest-server.log 2> -> []
+    status running, 43 steps
+      step 42 code sh ok: cd /workspace && check-page http://localhost:8095/ --fill 'input[placeholder="New project name"]' 'Website' --click 'text=Create project' -- -> RESULT: 4 problem(s)
+      step 43 files  ok:  -> static/index.html:284:             <button type="submit" class="primary">Add</button>
+    status running, 44 steps
+    status running, 45 steps
+      step 44 code sh ok: cd /workspace && check-page http://localhost:8095/ --fill 'input[placeholder="New project name"]' 'Website' --click 'button:has-text("Create -> RESULT: 4 problem(s)
+      step 45 files  ok:  -> 232	  </div>
+    status running, 46 steps
+    status running, 47 steps
+      step 46 code sh ok: cd /workspace && check-page http://localhost:8095/ --fill 'input[placeholder="New project name"]' 'Website' --click 'button.primary' --click -> RESULT: 1 problem(s)
+      step 47 files  ok:  -> 218	        </label>
+    status running, 48 steps
+    status running, 49 steps
+      step 48 code sh ok: cd /workspace && check-page http://localhost:8095/ --click 'text=New issue' --fill '.modal input' 'Login bug' --fill '.modal textarea' 'User -> RESULT: 2 problem(s)
+      step 49 files  ok:  -> 290	</div>
+    status running, 50 steps
+      step 50 files  ok:  -> 204	  <main v-else class="empty-main">
+    status running, 51 steps
+    status running, 52 steps
+      step 51 code sh ok: cd /workspace && check-page http://localhost:8095/ \ ->   DONE
+      step 52 files  ok:  -> static/index.html:480:         await api(`/api/issues/${this.detail.issue.id}`, 'DELETE');
+    status running, 53 steps
+      step 53 files  ok:  -> 460	          const moved = await api(`/api/issues/${d.issue.id}/status`, 'POST', { status: d.draft.status });
+    status running, 54 steps
+    status running, 55 steps
+      step 54 code sh ok: cd /workspace && kill $(cat /tmp/uitest.pid) 2>/dev/null; sleep 1; rm -f /tmp/uitest.db /tmp/uitest.db-* -> {"error":"internal error: java.lang.RuntimeException: org.sqlite.SQLiteException: [SQLITE_ERROR] SQL error or missing database (no such table: projects)"}
+    status running, 56 steps
+      step 55 code sh ok: cd /workspace && kill $(cat /tmp/uitest.pid) 2>/dev/null; sleep 2 -> {"error":"internal error: java.lang.RuntimeException: org.sqlite.SQLiteException: [SQLITE_ERROR] SQL error or missing database (no such table: projects)"}
+      step 56 code sh ok: cd /workspace && echo "=== server log ==="; cat /tmp/uitest-server.log; echo "=== db files ==="; ls -la /tmp/uitest.db* 2>&1 -> -rw-r--r--    1 user     user         24576 Dec  9 16:25 /tmp/uitest.db
+    status running, 57 steps
+    status running, 58 steps
+      step 57 code sh ok: cd /workspace -> port 8095 free
+      step 58 code sh ok: cd /workspace ->   910 java             java -jar dist/issue-tracker.jar
+    status running, 59 steps
+    status running, 60 steps
+      step 59 code sh ok: cd /workspace -> []
+    status running, 61 steps
+      step 60 code sh ok: cd /workspace && check-page http://localhost:8095/ \ -> RESULT: ok
+    status running, 62 steps
+      step 61 code sh ok: cd /workspace && check-page http://localhost:8095/ \ -> Page text after the actions:
+    status running, 63 steps
+      step 62 code sh ok: cd /workspace && check-page http://localhost:8095/ \ ->   Delete
+      step 63 files  ok:  -> 502	</html>
+    status running, 64 steps
+      step 64 files  ok:  -> static/index.html:418:     async moveIssue(issue, status) {
+    status running, 65 steps
+    status running, 66 steps
+      step 65 code sh ok: cd /workspace && check-page http://localhost:8095/ \ ->   Issue Tracker
+    status running, 67 steps
+      step 66 code sh ok: cd /workspace && check-page http://localhost:8095/ 2>&1 | sed -n '/Page text after loading/,$p' | head -40 -> RESULT: ok
+    status running, 68 steps
+      step 67 code sh ok: cd /workspace && check-page http://localhost:8095/ \ ->   Login bug
+    status running, 69 steps
+      step 68 code sh ok: cd /workspace && check-page http://localhost:8095/ \ -> RESULT: ok
+    status running, 70 steps
+      step 69 code sh ok: cd /workspace && check-page http://localhost:8095/ \ -> RESULT: 1 problem(s)
+      step 70 files  ok:  -> 175	        {{ stats.open }} open · {{ stats.in_progress }} in progress · {{ stats.done }} done
+    status running, 71 steps
+    status running, 72 steps
+      step 71 code sh ok: cd /workspace && check-page http://localhost:8095/ \ -> RESULT: ok
+    status running, 73 steps
+      step 72 code sh ok: cd /workspace && check-page http://localhost:8095/ --select 'select' '1' 2>&1 | head -20 ->   New issue
+    status running, 74 steps
+      step 73 code sh ok: cd /workspace && check-page http://localhost:8095/ \ ->   Open
+      step 74 files  ok:  -> static/index.html:482:         await this.loadBoard();
+    status running, 75 steps
+    status running, 76 steps
+      step 75 code sh ok: cd /workspace && kill $(cat /tmp/uitest.pid) 2>/dev/null; sleep 1; rm -f /tmp/uitest.db /tmp/uitest.db-wal /tmp/uitest.db-shm /tmp/uitest.pi -> cleaned
+      step 76 files  ok:  -> [1] write_file ui-test.sh: created (73 lines, 2.3 KB)
+    status running, 77 steps
+    status running, 78 steps
+      step 77 code sh ok: cd /workspace && chmod +x ui-test.sh && ./ui-test.sh; echo "exit=$?" -> exit=1
+      step 78 files  error:  -> No file changes were applied, because action 1 failed. Fix it and send all of the changes again.
+    status running, 79 steps
+      step 79 files  ok:  -> [1] edit_file ui-test.sh: edited (1 change)
+    status running, 80 steps
+    status running, 81 steps
+      step 80 code sh ok: cd /workspace && rm -f issue-tracker.db issue-tracker.db-shm issue-tracker.db-wal && ./ui-test.sh; echo "exit=$?" -> exit=0
+      step 81 files  ok:  -> [1] write_file README.md: created (125 lines, 4.2 KB)
+    status running, 82 steps
+      step 82 files  ok:  -> 40	FAIL=0
+    status running, 83 steps
+    status running, 84 steps
+      step 83 code sh ok: cd /workspace && rm -rf /tmp/prove-bundle && mkdir -p /tmp/prove-bundle && cd /tmp/prove-bundle && unzip -q /workspace/dist/issue-tracker-1. -> -rwxr-xr-x    1 user     user           227 Dec  9 16:30 start.sh
+    status running, 85 steps
+      step 84 code sh ok: cd /tmp/prove-bundle && DB_FILE=/tmp/prove-bundle/prove.db PORT=8099 nohup java -jar issue-tracker.jar > server.log 2>&1 & echo $! > server. -> [] <- server up
+    status running, 86 steps
+      step 85 code sh ok: cd /workspace && ./api-test.sh http://localhost:8099 > /tmp/prove-bundle/api-test.log 2>&1; echo "exit=$?"; tail -8 /tmp/prove-bundle/api-te -> passed: 70  failed: 2
+      step 86 code sh ok: cd /tmp/prove-bundle && unzip -l issue-tracker.jar | grep -E "static|index|vue" ; echo "---"; unzip -l /workspace/dist/issue-tracker.jar | g -> -rw-r--r--    1 user     user      12240201 Dec  9 16:20 /workspace/dist/issue-tracker.jar
+    status running, 87 steps
+      step 87 files  ok:  -> 73	}
+    status running, 88 steps
+      step 88 files  ok:  -> 74	}
+    status running, 89 steps
+      step 89 files  ok:  -> 58	echo "done: $DIST/issue-tracker-$VERSION.zip"
+    status running, 90 steps
+      step 90 files  ok:  -> [1] edit_file src/main/java/issuetracker/Main.java: edited (1 change)
+    status running, 91 steps
+    status running, 92 steps
+      step 91 code sh ok: cd /tmp/prove-bundle && kill $(cat server.pid) 2>/dev/null; cd /workspace && ./build.sh > build.log 2>&1; echo "build exit=$?"; tail -3 buil -> 1 error
+      step 92 files  ok:  -> [1] edit_file src/main/java/issuetracker/Main.java: edited (1 change)
+    status running, 93 steps
+      step 93 code sh ok: ls /tmp/prove-bundle/; curl -s --max-time 2 http://localhost:8099/api/projects >/dev/null 2>&1 && echo "8099 still up" || echo "8099 down" -> 8099 still up
+    status running, 94 steps
+      step 94 code sh error: for p in /proc/[0-9]*/cmdline; do if tr '\0' ' ' < "$p" 2>/dev/null | grep -q "issue-tracker.jar"; then pid=$(basename $(dirname $p)); echo  -> The command exited with status -15.
+    status running, 95 steps
+      step 95 code sh ok: curl -s --max-time 2 http://localhost:8099/api/projects >/dev/null 2>&1 && echo "8099 still up" || echo "8099 down" -> 8099 down
+    status running, 96 steps
+    status running, 97 steps
+      step 96 code sh ok: cd /workspace && rm -f server.pid && ./build.sh > build.log 2>&1; echo "build exit=$?"; tail -4 build.log -> done: dist/issue-tracker-1.0.zip
+    status running, 98 steps
+      step 97 code sh ok: rm -rf /tmp/prove-bundle && mkdir -p /tmp/prove-bundle && cd /tmp/prove-bundle && unzip -q /workspace/dist/issue-tracker-1.0.zip && DB_FILE= -> [] <- server up
+    status running, 99 steps
+      step 98 code sh ok: cd /workspace && ./api-test.sh http://localhost:8099 > /tmp/prove-bundle/api-test.log 2>&1; echo "exit=$?"; tail -6 /tmp/prove-bundle/api-te -> API tests OK
+    status running, 100 steps
+      step 99 code sh ok: check-page http://localhost:8099/ 2>&1 | head -20 -> RESULT: ok
+    status running, 101 steps
+      step 100 code sh ok: kill $(cat /tmp/prove.pid) 2>/dev/null; sleep 1; cd /workspace && ./build.sh > build.log 2>&1 && echo "BUILD OK" && ./api-test.sh > api-test -> UI tests OK
+      step 101 code sh ok: rm -rf /tmp/prove-bundle /tmp/prove.pid /tmp/ui-test.db*; for port in 8091 8095 8097 8099; do curl -s --max-time 1 http://localhost:$port/ap -> -rwxr-xr-x    1 user     user           227 Dec  9 16:38 start.sh
+    status running, 102 steps
+    status running, 103 steps
+      step 102 code sh ok: pat="issue-tracker""-jar"; for p in /proc/[0-9]*/cmdline; do pid=$(basename $(dirname $p)); if tr '\0' ' ' < "$p" 2>/dev/null | grep -q "$pa -> 8099 STILL UP
+      step 103 code sh ok: for p in /proc/[0-9]*/cmdline; do pid=$(basename $(dirname $p)); cmd=$(tr '\0' ' ' < "$p" 2>/dev/null); case "$cmd" in *java*) echo "$pid: $ -> 3005: /bin/bash -c for p in /proc/[0-9]*/cmdline; do pid=$(basename $(dirname $p)); cmd=$(tr '\0' ' ' < "$p" 2>/dev/null); case "$cmd" in *java*) echo "$pid: $c
+    status running, 104 steps
+    status running, 105 steps
+      step 104 code sh ok: kill 2023; sleep 1; curl -s --max-time 1 http://localhost:8099/api/projects >/dev/null 2>&1 && echo "8099 STILL UP" || echo "8099 down" -> 8099 down
+      step 105 plan  plan:  -> 
+    status done, 106 steps
+  -> done, 106 steps (53 shell), 2339.9 s, check PASS
+
+1/1 tasks passed; screenshots and results.json in ~/ws/hermit-agent-lab/2026-12-08-java-spike/results/tracker7-r1

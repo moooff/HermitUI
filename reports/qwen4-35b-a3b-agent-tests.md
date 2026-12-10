@@ -53,7 +53,7 @@ On these tasks more reasoning only costs tokens. Low is the right setting.
 
 The task asks for a full web app: Java 21 (JDK and the SQLite JDBC driver only, no frameworks), a layered package structure, status rules enforced by the server (409 for a forbidden move), a REST API with filters and paging, a Vue 3 page that shows the server's errors, JUnit tests, a curl-based API test script, a build script, and a deployable zip that must be proven by unpacking it in a fresh folder. The full text is in [qwen4-35b-a3b/java-tracker-task.txt](qwen4-35b-a3b/java-tracker-task.txt).
 
-It ran in a lab build of hermit-agent-v2, which is not in the repo. That build adds OpenJDK 21, the SQLite JDBC driver, JUnit and Vue to the Linux layer, plus two lab tools: `webcheck` (a JavaScript syntax and undefined-name checker) and `check-page` (loads a page in the browser around the tab and runs clicks and form fills against it). Limits: 150 steps at first, Continue pressed up to 250, 300 s per step, 16384 tokens per reply.
+It ran in a lab build of hermit-agent-v2, kept as a patch in [hermit-agent-v2-java-spike/](hermit-agent-v2-java-spike/). That build adds OpenJDK 21, the SQLite JDBC driver, JUnit and Vue to the Linux layer, plus two lab tools: `webcheck` (a JavaScript syntax and undefined-name checker) and `check-page` (loads a page in the browser around the tab and runs clicks and form fills against it). Limits: 150 steps at first, Continue pressed up to 250, 300 s per step, 16384 tokens per reply.
 
 Each result was checked outside the agent. I downloaded the zip, started it on the host with Java 25, ran the agent's own API test against it, and clicked through the page with a separate Playwright script that the model never saw.
 
@@ -142,7 +142,7 @@ The reasoning effort was sent as `reasoning_effort` in each request: `low` for r
 - Run Qwen3.8-27B at xhigh on the long task, for a fair high-effort comparison.
 - Reword the `savefig` line in hermit-agent's system prompt so it can't be copied as an example, and rerun the chart task.
 
-The runs, logs, generated code and the lab build are in the local lab (`~/ws/hermit-agent-lab/2026-12-08-java-spike/`, `2026-12-10-qwen4-suite/`), not in the repo.
+The Java spike (the lab build as a patch, the harness, every run's generated code, logs and the lab notes) is in [hermit-agent-v2-java-spike/](hermit-agent-v2-java-spike/). The reference-suite runs' logs stayed in the local lab.
 
 ## Sources
 
