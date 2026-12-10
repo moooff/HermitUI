@@ -1,0 +1,327 @@
+[
+  {
+    "type": "function",
+    "function": {
+      "name": "run_python",
+      "description": "Run Python code in the persistent interpreter, with /workspace as the working directory. Variables persist between calls. You get stdout, stderr, errors and the list of changed files back. Print short summaries, not whole files.",
+      "parameters": {
+        "type": "object",
+        "properties": {
+          "code": {
+            "type": "string",
+            "description": "The Python code to run"
+          }
+        },
+        "required": [
+          "code"
+        ]
+      }
+    }
+  },
+  {
+    "type": "function",
+    "function": {
+      "name": "run_shell",
+      "description": "Run a bash command or script on the Linux system, with /workspace as the working directory: shell tools, git, sqlite3, jq, make, tcc (a C compiler), pip. Each call starts a new shell. You get the output (stdout and stderr), the exit status and the list of changed files back.",
+      "parameters": {
+        "type": "object",
+        "properties": {
+          "command": {
+            "type": "string",
+            "description": "The bash command or script to run, e.g. \"tcc -run hello.c\" or \"git log --oneline | head\""
+          }
+        },
+        "required": [
+          "command"
+        ]
+      }
+    }
+  },
+  {
+    "type": "function",
+    "function": {
+      "name": "read_file",
+      "description": "Show a text file from /workspace with line numbers, at most 400 lines per call. The line numbers are not part of the file.",
+      "parameters": {
+        "type": "object",
+        "properties": {
+          "path": {
+            "type": "string",
+            "description": "Path relative to /workspace, e.g. \"data/report.md\""
+          },
+          "start_line": {
+            "type": "integer",
+            "minimum": 1,
+            "description": "First line to show (default 1)"
+          },
+          "end_line": {
+            "type": "integer",
+            "minimum": 1,
+            "description": "Last line to show"
+          }
+        },
+        "required": [
+          "path"
+        ]
+      }
+    }
+  },
+  {
+    "type": "function",
+    "function": {
+      "name": "search_files",
+      "description": "Search the text files in /workspace for a regular expression; the matching lines come back as path:line: text, at most 100. Without pattern, list the files instead (with sizes). Binary files are skipped.",
+      "parameters": {
+        "type": "object",
+        "properties": {
+          "pattern": {
+            "type": "string",
+            "description": "Regular expression to search for, e.g. \"def load\" or \"TODO|FIXME\". Leave it out to list files"
+          },
+          "path": {
+            "type": "string",
+            "description": "Folder or file to search in, relative to /workspace (default: all of /workspace)"
+          },
+          "glob": {
+            "type": "string",
+            "description": "Only files matching this pattern: without \"/\" it matches file names in every folder (\"*.py\"), with \"/\" whole paths (\"src/**/*.md\")"
+          },
+          "ignore_case": {
+            "type": "boolean",
+            "description": "Ignore upper and lower case (default false)"
+          }
+        },
+        "required": []
+      }
+    }
+  },
+  {
+    "type": "function",
+    "function": {
+      "name": "write_file",
+      "description": "Create a text file in /workspace, or replace all of its content. Folders are created as needed.",
+      "parameters": {
+        "type": "object",
+        "properties": {
+          "path": {
+            "type": "string",
+            "description": "Path relative to /workspace, e.g. \"data/report.md\""
+          },
+          "content": {
+            "type": "string",
+            "description": "The complete content of the file"
+          }
+        },
+        "required": [
+          "path",
+          "content"
+        ]
+      }
+    }
+  },
+  {
+    "type": "function",
+    "function": {
+      "name": "edit_file",
+      "description": "Replace text in an existing text file. Each old_text must match the file exactly, indentation included, and occur exactly once: include surrounding lines to make it unique. Edits apply in order, each to the result of the ones before. An empty new_text deletes the text.",
+      "parameters": {
+        "type": "object",
+        "properties": {
+          "path": {
+            "type": "string",
+            "description": "Path relative to /workspace, e.g. \"data/report.md\""
+          },
+          "edits": {
+            "type": "array",
+            "minItems": 1,
+            "items": {
+              "type": "object",
+              "properties": {
+                "old_text": {
+                  "type": "string"
+                },
+                "new_text": {
+                  "type": "string"
+                }
+              },
+              "required": [
+                "old_text",
+                "new_text"
+              ]
+            }
+          }
+        },
+        "required": [
+          "path",
+          "edits"
+        ]
+      }
+    }
+  },
+  {
+    "type": "function",
+    "function": {
+      "name": "delete_file",
+      "description": "Delete a file, or a folder with everything in it.",
+      "parameters": {
+        "type": "object",
+        "properties": {
+          "path": {
+            "type": "string",
+            "description": "Path relative to /workspace, e.g. \"data/report.md\""
+          }
+        },
+        "required": [
+          "path"
+        ]
+      }
+    }
+  },
+  {
+    "type": "function",
+    "function": {
+      "name": "move_file",
+      "description": "Move or rename a file or a folder (binary files too). Nothing may exist at new_path yet: to replace a file, delete it first, in the same reply.",
+      "parameters": {
+        "type": "object",
+        "properties": {
+          "path": {
+            "type": "string",
+            "description": "Path relative to /workspace, e.g. \"data/report.md\""
+          },
+          "new_path": {
+            "type": "string",
+            "description": "The new path, relative to /workspace"
+          }
+        },
+        "required": [
+          "path",
+          "new_path"
+        ]
+      }
+    }
+  },
+  {
+    "type": "function",
+    "function": {
+      "name": "ask_llm",
+      "description": "Send one request to a fresh instance of the language model and get its answer back. It sees only the prompt and the files you attach: not this conversation, not the task, and it has no tools. For work on text: summarise, translate or extract from long documents without reading them yourself, or get a second opinion. Send only what the request needs. Use run_python for anything code can compute.",
+      "parameters": {
+        "type": "object",
+        "properties": {
+          "prompt": {
+            "type": "string",
+            "description": "The complete request, with everything the model needs to know"
+          },
+          "files": {
+            "type": "array",
+            "maxItems": 20,
+            "items": {
+              "type": "string"
+            },
+            "description": "Optional: text files in /workspace to attach. A path sends the whole file; a path with a line range sends only those lines: \"report.txt:120-180\", \"report.txt:120\" (one line), \"report.txt:400-\" (to the end)"
+          },
+          "effort": {
+            "type": "string",
+            "enum": [
+              "off",
+              "low",
+              "medium",
+              "high"
+            ],
+            "description": "Optional: how much the model reasons before it answers. \"off\" for extracting, translating or summarising, \"high\" for a judgement or a second opinion. Left out: the session's level, which is also the most it gets"
+          }
+        },
+        "required": [
+          "prompt"
+        ]
+      }
+    }
+  },
+  {
+    "type": "function",
+    "function": {
+      "name": "update_plan",
+      "description": "Keep a short plan of the task, which the user sees above the steps. Send the whole list each time, with each step's status: at the start of a task of more than three or four steps, and again when a step is done or the plan changes. It can go along with any other call in the same reply and runs nothing by itself.",
+      "parameters": {
+        "type": "object",
+        "properties": {
+          "plan": {
+            "type": "array",
+            "minItems": 1,
+            "maxItems": 12,
+            "items": {
+              "type": "object",
+              "properties": {
+                "step": {
+                  "type": "string",
+                  "description": "One short line"
+                },
+                "status": {
+                  "type": "string",
+                  "enum": [
+                    "pending",
+                    "in_progress",
+                    "completed"
+                  ]
+                }
+              },
+              "required": [
+                "step",
+                "status"
+              ]
+            }
+          }
+        },
+        "required": [
+          "plan"
+        ]
+      }
+    }
+  },
+  {
+    "type": "function",
+    "function": {
+      "name": "ask_user",
+      "description": "Ask the user a question when you cannot continue without their input. The task pauses until they answer.",
+      "parameters": {
+        "type": "object",
+        "properties": {
+          "question": {
+            "type": "string"
+          },
+          "options": {
+            "type": "array",
+            "maxItems": 6,
+            "items": {
+              "type": "string"
+            },
+            "description": "Optional: up to 6 short answers the user can pick with one click; they can still answer in their own words"
+          }
+        },
+        "required": [
+          "question"
+        ]
+      }
+    }
+  },
+  {
+    "type": "function",
+    "function": {
+      "name": "finish",
+      "description": "End the task with your final answer for the user, once the task is complete. Mention the files you created.",
+      "parameters": {
+        "type": "object",
+        "properties": {
+          "answer": {
+            "type": "string",
+            "description": "The final answer, in Markdown"
+          }
+        },
+        "required": [
+          "answer"
+        ]
+      }
+    }
+  }
+]
