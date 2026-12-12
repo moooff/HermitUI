@@ -60,12 +60,12 @@ ONLY = sys.argv[sys.argv.index("--only") + 1] if "--only" in sys.argv else None
 
 # ---- unkernel: the npm release this app was last tested with. Bump on purpose, then
 # rerun tests/e2e_v2.py and compare its timings with the README's.
-UNKERNEL = "0.3.0-261130-3ef745b"
+UNKERNEL = "0.3.0-261211-8c60aa6"
 UNKERNEL_NPM = f"https://registry.npmjs.org/unkernel/-/unkernel-{UNKERNEL}.tgz"
-UNKERNEL_INTEGRITY = "sha512-ukgZqrvkXCq6Z1vEx1c6lbxme8D87pvbTHEXZ9eAPqklg2GkoA6joi2IBydoV/2Z4MgYwPIJV8uOQY3FwDLIPA=="
+UNKERNEL_INTEGRITY = "sha512-jT9F0JIsmmdXmi2217tgIWDaE5HtquEUkrlj8mhFLBdKhTqlXebkZUqVgoavG6YUThvKMOQB9dnZreEOrpn+8g=="
 ALPINE_IMAGE = f"https://github.com/pithings/unkernel/releases/download/v{UNKERNEL}/alpine.erofs"
-ALPINE_IMAGE_SHA256 = "b7f5c84d35dbcb999a8b59e57928fc3411e5f153d7cbf8422dd8efee60da15af"
-UNKERNEL_SOURCE = "https://github.com/pithings/unkernel/tree/3ef745b"
+ALPINE_IMAGE_SHA256 = "562fe5903b78ff621cb06ba89c16a07a62eb951fbbad3a2873975a09541c28bc"
+UNKERNEL_SOURCE = "https://github.com/pithings/unkernel/tree/8c60aa6"
 
 # ---- wllama (llama.cpp compiled to WebAssembly) for the in-tab model build (DESIGN.md
 # §11). The version lives in src/script.js (WLLAMA_CDN_BASE, used by the unbuilt source);

@@ -17,7 +17,7 @@ The agent's code runs on a Linux kernel compiled to WebAssembly ([unkernel](http
 | Timeout | the worker is killed, variables lost | SIGINT: KeyboardInterrupt, variables kept |
 | Speed | near native for Python | plain Python ~10x slower, big imports take seconds |
 | Browsers | Chromium, Firefox | Chromium (JSPI); Firefox behind a pref |
-| One file | 0.4 MB (+38 MB offline) | 49.9 MB (core, terminal included), 96.4 MB with the scientific stack |
+| One file | 0.4 MB (+38 MB offline) | 50.1 MB (core, terminal included), 96.6 MB with the scientific stack |
 | A shell for the user | none | a terminal into the same system (EXTRAS.md) |
 
 ## 2. The single file
@@ -34,7 +34,7 @@ Two things had to be solved for `file://` (from the spike): Chromium starts no m
 
 `hermitWorkerMain` (src/worker.js) keeps v1's protocol: `{ id, op, … }` in, `{ id, ok, result }` out, `{ id, live }` for output while a step runs (and for boot stages).
 
-**Boot** (`boot`): the worker inflates the three images itself (`DecompressionStream`), so the main thread stays free, then `createKernel` with the kernel, the base as the root disk, our layer as a second read-only disk, 1024 MiB of memory, two MemoryFs mounts and the PyPI routes (§5). A setup script, run once as root, mounts the layer (erofs) and lays each of its top folders (`usr`, `etc`, `bin`) over the base's with overlayfs, with a tmpfs on top. Then the driver starts. Measured from `file://` in Chromium (tests/e2e_v2.py): page to idle 1.9 s; of the boot's 1.4 to 1.5 s, 0.13 to 0.2 s inflating, 0.35 s kernel and setup, 0.9 s starting Python (unkernel 0.3.0, 2026-12-02). The kernel's console is kept (400 lines) for the Linux panel.
+**Boot** (`boot`): the worker inflates the three images itself (`DecompressionStream`), so the main thread stays free, then `createKernel` with the kernel, the base as the root disk, our layer as a second read-only disk, 1024 MiB of memory, two MemoryFs mounts and the PyPI routes (§5). A setup script, run once as root, mounts the layer (erofs) and lays each of its top folders (`usr`, `etc`, `bin`) over the base's with overlayfs, with a tmpfs on top. Then the driver starts. Measured from `file://` in Chromium (tests/e2e_v2.py): page to idle 1.9 s; of the boot's 1.4 to 1.6 s, 0.14 to 0.24 s inflating, 0.3 s kernel and setup, 1.0 s starting Python (unkernel 0.3.0-261211, Linux 7.3.8, 2026-12-12). The kernel's console is kept (400 lines) for the Linux panel.
 
 **Mounts:** `/workspace` is a MemoryFs, a file tree in the worker's memory that the guest mounts over 9p; files the page writes belong to uid 1000, the guest's `user`, so the agent can change them. `/opt/hermit` is a read-only MemoryFs with the driver and the matplotlib backend: the agent can't change the harness.
 
@@ -67,9 +67,9 @@ v1's tools plus `run_shell` (`{ command }`), which runs alone like `run_python`.
 
 | Build | Contents | Layer | File |
 |---|---|---|---|
-| `hermit-agent-v2.html` (committed, < 70 MB; 49.9 MB with the terminal library) | Python 3.14, pip, bash, git, sqlite3, jq, make, tcc + musl headers, lua, openpyxl, xlsxwriter, python-docx, python-pptx, lxml, Pillow, markdown, markdownify, bs4, jinja2, pyyaml, qrcode, tabulate, xmltodict | 25.4 MiB | 49.1 MB |
-| `hermit-agent-v2-sci.html` (release download) | the same plus numpy, pandas, matplotlib, seaborn (without scipy and statsmodels) | 59.1 MiB | 95.6 MB |
-| `hermit-agent-v2-wllama.html` (committed, no size limit) | the core build plus the in-tab model engine (§11) | 25.4 MiB | 52.4 MB |
+| `hermit-agent-v2.html` (committed, < 70 MB; 50.1 MB with the terminal library) | Python 3.14, pip, bash, git, sqlite3, jq, make, tcc + musl headers, lua, openpyxl, xlsxwriter, python-docx, python-pptx, lxml, Pillow, markdown, markdownify, bs4, jinja2, pyyaml, qrcode, tabulate, xmltodict | 25.4 MiB | 50.1 MB |
+| `hermit-agent-v2-sci.html` (release download) | the same plus numpy, pandas, matplotlib, seaborn (without scipy and statsmodels) | 59.1 MiB | 96.6 MB |
+| `hermit-agent-v2-wllama.html` (committed, no size limit) | the core build plus the in-tab model engine (§11) | 25.4 MiB | 53.4 MB |
 
 The kernel (4.4 MB gzip) and the base (3.9 MB) are the same in both. GNU coreutils, grep, sed, gawk, findutils and diffutils were left out for the budget: busybox has them all. The sci build opens in about 2.4 s; a first step that imports pandas and matplotlib and draws a chart takes about 15 s, later ones far less.
 
@@ -94,7 +94,7 @@ Open: Firefox once a release has JSPI on by default (retest speed); memory and s
 
 ## 11. The model in this tab (wllama build)
 
-`dist/hermit-agent-v2-wllama.html` (committed, 53.2 MB; no size limit for this build, the owner's call) is the core build plus [wllama](https://github.com/ngxson/wllama) 3.6.1, llama.cpp compiled to WebAssembly, so a GGUF runs in the same tab as Linux and no request leaves it. It is made from the same `src/`: the code sits between `@wllama:start`/`@wllama:end` markers (HTML, CSS and JS comment forms, as in the root app), which `build.py` strips from the other builds, so the core file carries none of it (still 49.15 MB).
+`dist/hermit-agent-v2-wllama.html` (committed, 53.4 MB; no size limit for this build, the owner's call) is the core build plus [wllama](https://github.com/ngxson/wllama) 3.6.1, llama.cpp compiled to WebAssembly, so a GGUF runs in the same tab as Linux and no request leaves it. It is made from the same `src/`: the code sits between `@wllama:start`/`@wllama:end` markers (HTML, CSS and JS comment forms, as in the root app), which `build.py` strips from the other builds, so the core file carries none of it (still 49.15 MB).
 
 - **Engine:** `build.py` takes `esm/index.js` and `esm/wasm/wllama.wasm` from the npm tarball of the version `WLLAMA_CDN_BASE` (src/script.js) names, checked against `WLLAMA_INTEGRITY`, and inlines them gzip + base64 as `window.__WLLAMA_INLINE__`. The page inflates them on the first load: the module as a blob URL, the wasm as a `data:` URL (wllama's worker can't load a blob URL from a `file://` page). As in the root app, `Worker` is patched during a load to start wllama's module worker as a classic one.
 - **Settings:** "Model runs" picks the endpoint or this tab. In this tab: a .gguf from the file picker, or a URL (`hf:user/repo/file.gguf`, a Hugging Face `/blob/` link, a direct link) downloaded into memory (`MemBlob`, never browser storage; never wllama's `loadModelFromUrl`, which writes to OPFS), the context size (default 16384, halved on a failed allocation down to 4096, the root app's `getLoadedContextInfo().success === false` check) and WebGPU.
