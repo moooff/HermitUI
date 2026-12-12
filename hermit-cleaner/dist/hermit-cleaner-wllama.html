@@ -831,7 +831,7 @@ body.is-running .options {
 // counting, so keep literal braces out of their regexes, strings and comments); the
 // DOM wiring is at the bottom.
 
-const APP_VERSION = "0.4.10";
+const APP_VERSION = "0.4.11";
 
 // ========== Stage 1: character cleanup ==========
 
@@ -2005,6 +2005,11 @@ const WHOLE_EXAMPLES = {
 // greeting or a line or two is better served by Reword.
 const WHOLE_MIN_LETTERS = 40;
 
+// Room for a reasoning trace on a server, on top of a thinking pass's answer bound. A large
+// model's trace stayed under it; a small model may think until any limit, and without one
+// such a pass runs until the context is full.
+const WHOLE_THINK_TOKENS = 8000;
+
 // The passes, with the temperature each samples at and whether the model's answer is
 // notes (a list) or the new text. The rewrite runs warm; checks and fixes cold, so they
 // change only what they are asked to.
@@ -2768,7 +2773,9 @@ function acceptWholeRewrite(orig, prev, reply, lang, pass, letter) {
 
 // Run the passes of WHOLE_PASSES on `text` (in language `lang`; `o` holds tone, extra
 // and details). `chat(passId, messages, maxTokens, think)` returns the model's reply;
-// `think` ("low") asks for a short reasoning trace (English text with Plainer on). Only
+// `think` ("low") asks for a short reasoning trace (English text with Plainer on). A
+// thinking pass that comes back with no answer ran out of tokens while thinking: it is
+// asked again without, and so is every pass after it (`info.thinkCut` names it). Only
 // the body of a letter goes to the model (splitLetterFrame). Each text reply is checked by
 // acceptWholeRewrite: a refused pass leaves the text as it was before it, a refused
 // rewrite gets one second try (and, when both copied the text, a draft written from
@@ -2778,7 +2785,7 @@ function acceptWholeRewrite(orig, prev, reply, lang, pass, letter) {
 // `body` and `info` for the report.
 async function wholeRewrite(text, lang, o, chat) {
     o = o || {};
-    const info = { free: !!o.free, cut: [], passes: [], errors: [], remaining: [], missing: [], fixed: false, failed: null, stopped: false, error: null, letter: false, change: 0, before: 0, after: 0, spotsFound: 0, spotsLeft: 0, flagged: 0, kind: null };
+    const info = { free: !!o.free, cut: [], passes: [], errors: [], remaining: [], missing: [], fixed: false, failed: null, stopped: false, error: null, letter: false, change: 0, before: 0, after: 0, spotsFound: 0, spotsLeft: 0, flagged: 0, kind: null, thinkCut: null };
     const frame = splitLetterFrame(text);
     const orig = frame.body;
     info.letter = frame.letter;
@@ -2786,6 +2793,17 @@ async function wholeRewrite(text, lang, o, chat) {
     if ((orig.match(/\p{L}/gu) || []).length < WHOLE_MIN_LETTERS) { info.failed = "the text is too short to rewrite as a whole"; return { frame, body: orig, info }; }
     let cur = orig;
     const notesTokens = 700, textTokens = Math.min(4096, 128 + Math.ceil(orig.length * 0.9));
+    // The English passes of Plainer were worked out on a rewrite written with thinking.
+    let think = o.plain && lang === "en" ? "low" : undefined;
+    const ask = async (id, messages, thinks) => {
+        if (thinks && think) {
+            const reply = await chat(id, messages, textTokens, think);
+            if (stripThinking(String(reply || ""))) return reply;
+            think = undefined;
+            info.thinkCut = id;
+        }
+        return chat(id, messages, textTokens);
+    };
     const use = (id, reply) => {
         // A letter's frame is put back afterwards: one the model wrote anyway goes.
         if (frame.letter) reply = splitLetterFrame(stripThinking(String(reply || "")).trim()).body;
@@ -2797,15 +2815,15 @@ async function wholeRewrite(text, lang, o, chat) {
     // An editing pass on the current text (`build(cur)` makes its messages). A reply
     // refused for a row of sentences opening alike gets one second try with a note
     // naming it: the pass itself is wanted (German Plainer carries most of its effect).
-    const edit = async (id, build, think) => {
-        let v = use(id, await chat(id, build(cur), textTokens, think));
+    const edit = async (id, build, thinks) => {
+        let v = use(id, await ask(id, build(cur), thinks));
         if (!v.ok && (v.run || v.split)) {
             info.passes.pop();
             const note = v.split ? "Deine erste Antwort hat S\u00e4tze geteilt. Teile keinen Satz; \u00e4ndere nur die W\u00f6rter."
                 : lang === "de" ? `Deine erste Antwort hatte mehrere S\u00e4tze hintereinander, die mit "${v.run}" beginnen. Stell sie um oder verbinde zwei davon, damit keine zwei S\u00e4tze hintereinander gleich anfangen.`
                 : `Your first answer had several sentences in a row starting with "${v.run}". Reword or join them so that no two sentences in a row start the same way.`;
             const m = build(cur);
-            v = use(id, await chat(id, [{ ...m[0], content: m[0].content + "\n" + note }, ...m.slice(1)], textTokens, think));
+            v = use(id, await ask(id, [{ ...m[0], content: m[0].content + "\n" + note }, ...m.slice(1)], thinks));
         }
         return v;
     };
@@ -2814,19 +2832,17 @@ async function wholeRewrite(text, lang, o, chat) {
         const critique = stripThinking(await chat("critique", buildCritiqueMessages(orig), notesTokens));
         const plan = o.free ? stripThinking(await chat("plan", buildPlanMessages(orig, lang, critique, frame.letter), notesTokens)) : "";
         const ro = { ...o, critique, plan, letter: frame.letter };
-        // The English passes of Plainer were worked out on a rewrite written with thinking.
-        const think = o.plain && lang === "en" ? "low" : undefined;
-        let v = use("rewrite", await chat("rewrite", buildWholeRewriteMessages(orig, lang, ro), textTokens, think));
+        let v = use("rewrite", await ask("rewrite", buildWholeRewriteMessages(orig, lang, ro), true));
         if (!v.ok) {
             const retry = v.address ? `Your first answer changed how the reader is addressed. The text says "${v.address}"; keep exactly that form.`
                 : /barely changed/.test(v.reason) ? "Your first answer copied most of the text word for word. Write every sentence anew, in your own words: copy no sentence of the text."
                 : `Your first answer was refused (${v.reason}). Avoid that this time.`;
             info.passes.pop();
-            v = use("rewrite", await chat("retry", buildWholeRewriteMessages(orig, lang, { ...ro, retry }), textTokens, think));
+            v = use("rewrite", await ask("retry", buildWholeRewriteMessages(orig, lang, { ...ro, retry }), true));
             if (!v.ok && /barely changed/.test(v.reason)) {
                 const outline = stripThinking(await chat("outline", buildOutlineMessages(orig, lang), textTokens)).trim();
                 info.passes.pop();
-                v = use("rewrite", await chat("draft", buildWholeRewriteMessages(outline || orig, lang, { ...ro, fromNotes: !!outline }), textTokens, think));
+                v = use("rewrite", await ask("draft", buildWholeRewriteMessages(outline || orig, lang, { ...ro, fromNotes: !!outline }), true));
             }
             if (!v.ok) { info.failed = v.reason; return { frame, body: orig, info }; }
         }
@@ -2883,7 +2899,7 @@ async function wholeRewrite(text, lang, o, chat) {
                 // The kind is read from the original: the rewrite may have cut what shows it.
                 const kind = parseTextKind(await chat("kind", buildTextKindMessages(orig), 16));
                 info.kind = kind ? TEXT_KINDS[kind].id : null;
-                for (const p of WHOLE_PLAIN_EN) await edit(p.id, t => buildOneRuleMessages(t, p.id === "speaker" && kind ? speakerRule(kind) : p.rule), think);
+                for (const p of WHOLE_PLAIN_EN) await edit(p.id, t => buildOneRuleMessages(t, p.id === "speaker" && kind ? speakerRule(kind) : p.rule), true);
             }
             const errs = found().filter(e => !/^- the number /.test(e)).concat(await factCheck("facts")).slice(0, 12);
             if (errs.length) {
@@ -2917,10 +2933,12 @@ async function wholeRewrite(text, lang, o, chat) {
 
 // The chat request body for one pass, as buildRewriteBody makes it for a passage.
 // `think` ("low") turns thinking on at that effort; the trace comes back apart from the
-// reply or is stripped.
-function buildChatBody(model, messages, temperature, noKwargs, think) {
+// reply or is stripped. Only a thinking pass is bounded (`maxTokens` for the answer plus
+// WHOLE_THINK_TOKENS), so a long text's answer is never cut off on a server.
+function buildChatBody(model, messages, temperature, noKwargs, think, maxTokens) {
     const body = { model: model || "local-model", messages: withNoHiddenMarks(messages), temperature, stream: false };
     if (!noKwargs) body.chat_template_kwargs = think ? { enable_thinking: true, reasoning_effort: think } : { enable_thinking: false };
+    if (think && maxTokens) body.max_tokens = maxTokens + WHOLE_THINK_TOKENS;
     return body;
 }
 
@@ -3864,13 +3882,14 @@ if (typeof document !== "undefined") {
         return apiChat(noKwargs => buildRewriteBody(MODEL_NAME, passage, noKwargs, lang, context, ropts), signal);
     }
 
-    // One pass of Rewrite whole text. `maxTokens` bounds the reply in the browser only.
-    // `think` is for a server only: the model in the tab always answers without thinking.
+    // One pass of Rewrite whole text. `maxTokens` bounds the reply in the browser, and on a
+    // server only a thinking pass (buildChatBody). `think` is for a server only: the model in
+    // the tab always answers without thinking.
     async function chatOnce(messages, temperature, maxTokens, signal, think) {
         // @wllama:start
         if (backendMode === "wllama") return wllamaChat(withNoHiddenMarks(messages), temperature, maxTokens, signal);
         // @wllama:end
-        return apiChat(noKwargs => buildChatBody(MODEL_NAME, messages, temperature, noKwargs, think), signal);
+        return apiChat(noKwargs => buildChatBody(MODEL_NAME, messages, temperature, noKwargs, think, maxTokens), signal);
     }
 
     // POST the body `makeBody(noKwargs)` to the chat endpoint and return the reply text.
@@ -4187,6 +4206,7 @@ if (typeof document !== "undefined") {
             else {
                 add("h4", `${title}: ${Math.round(w.change * 100)} % of the words changed, ${w.before.toLocaleString()} → ${w.after.toLocaleString()} characters`);
                 if (w.letter) add("p", "The greeting and the sign-off were kept as they were.", "report-note");
+                if (w.thinkCut) add("p", `The model thought until the token limit while ${(WHOLE_PASSES.find(p => p.id === w.thinkCut) || { label: w.thinkCut }).label}, so that step and every one after it ran without thinking.`, "report-note");
                 const passText = { rewrite: "the rewrite", sentences: "fixing the flagged sentences", spots: "fixing contrasts and stock phrases", fix: "correcting the fact-check errors" };
                 if (w.flagged) add("p", `The sentence review flagged ${w.flagged} sentence${w.flagged === 1 ? "" : "s"}.`, "report-note");
                 if (w.cut && w.cut.length) add("p", `Cut ${w.cut.length} filler sentence${w.cut.length === 1 ? "" : "s"} that added no fact.`, "report-note");

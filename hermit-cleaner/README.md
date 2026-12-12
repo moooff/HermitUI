@@ -2,7 +2,7 @@
 
 *Cleans up text another model wrote: hidden characters out, plain typography, some sentences reworded by your own model, and a few natural typos.*
 
-> **Status: v0.4.10.** One self-contained HTML file in two versions:
+> **Status: v0.4.11.** One self-contained HTML file in two versions:
 > [`dist/hermit-cleaner-standalone.html`](dist/hermit-cleaner-standalone.html) (≈ 380 KB)
 > rewords through a model server, and
 > [`dist/hermit-cleaner-wllama.html`](dist/hermit-cleaner-wllama.html) (≈ 3.6 MB) can also

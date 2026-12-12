@@ -4,7 +4,7 @@ import m from "./extract.mjs";
 import { check, section, report } from "./check.mjs";
 
 const { splitLetterFrame, greetingCase, buildCritiqueMessages, buildWholeRewriteMessages, buildSentenceFixMessages, wholeSpotNotes,
-    buildFactCheckMessages, factCheckErrors, buildFactFixMessages, acceptWholeRewrite, wholeRewrite, buildChatBody, missingNumbers, addedNumbers, numberWords, repeatedSentences, buildProofreadMessages, buildProofFindMessages, applyProofFixes, isFactError, copiedSentences, cutFillerSentences, buildPlainRuleMessages, buildSplitMessages, acceptSplit, buildOneRuleMessages, WHOLE_PLAIN_EN, WHOLE_PASSES,
+    buildFactCheckMessages, factCheckErrors, buildFactFixMessages, acceptWholeRewrite, wholeRewrite, buildChatBody, missingNumbers, addedNumbers, numberWords, repeatedSentences, buildProofreadMessages, buildProofFindMessages, applyProofFixes, isFactError, copiedSentences, cutFillerSentences, buildPlainRuleMessages, buildSplitMessages, acceptSplit, buildOneRuleMessages, WHOLE_PLAIN_EN, WHOLE_PASSES, WHOLE_THINK_TOKENS,
     buildSentenceReviewMessages, buildTextKindMessages, parseTextKind, speakerRule, sameOpenerRun, longSentences } = m;
 
 const BODY_EN = "The Q3 budget review is next Thursday. I will send a full overview of the key figures by Tuesday.\n\n"
@@ -74,6 +74,8 @@ section("prompts");
     check("chat body without kwargs", !("chat_template_kwargs" in buildChatBody("m", [], 0.2, true)) && !("chat_template_kwargs" in buildChatBody("m", [], 0.2, true, "low")));
     const thinking = buildChatBody("m", [], 0.5, false, "low").chat_template_kwargs;
     check("chat body with thinking: on, at the effort asked for", thinking.enable_thinking === true && thinking.reasoning_effort === "low");
+    check("chat body: only a thinking pass is bounded, with room for the trace", buildChatBody("m", [], 0.5, false, "low", 900).max_tokens === 900 + WHOLE_THINK_TOKENS
+        && !("max_tokens" in buildChatBody("m", [], 0.5, false, undefined, 900)) && buildChatBody("m", [], 0.5, true, "low", 900).max_tokens === 900 + WHOLE_THINK_TOKENS);
     check("passes: spots come last", WHOLE_PASSES.map(p => p.id).join() === "critique,plan,rewrite,retry,outline,draft,review,sentences,facts,fix,recheck,spots,slop,words,split,splitcheck,openers,kind,verdicts,objections,everyday,speaker,alternatives,proof");
     check("passes: every English Plainer pass has a pass entry", WHOLE_PLAIN_EN.every(p => WHOLE_PASSES.some(q => q.id === p.id)) && WHOLE_PLAIN_EN.length === 5);
 }
@@ -417,6 +419,20 @@ section("wholeRewrite");
         && r.body === "You get the main numbers by Tuesday, before the Q3 review next Thursday. The Berlin trip ran about 4,500 euros over what we planned.", [s.calls.map(c => c.id), r.body]);
     check("plain en: each pass gets the text the one before left", s.calls.find(c => c.id === "objections").messages[1].content.startsWith("You get the key figures"));
     check("plain en: the rewrite and the five passes think, the checks don't", s.calls.filter(c => c.think === "low").map(c => c.id).join() === "rewrite,verdicts,objections,everyday,speaker,alternatives", s.calls.filter(c => c.think).map(c => c.id));
+    // A trace cut off at the token limit leaves no answer: that pass is asked again
+    // without thinking, and the passes after it don't think either.
+    const cutOff = answer => c => c[c.length - 1].think ? "<think>Let me weigh each sentence" : answer(c);
+    s = scriptEn({ objections: cutOff(step("key figures", "main numbers")) });
+    r = await wholeRewrite(LETTER_EN, "en", { plain: true }, s.chat);
+    check("plain en: a cut-off trace is asked again without thinking, and so is every pass after it", s.calls.filter(c => c.think === "low").map(c => c.id).join() === "rewrite,verdicts,objections"
+        && s.calls.filter(c => c.id === "objections").map(c => !!c.think).join() === "true,false" && r.info.thinkCut === "objections"
+        && r.body.includes("main numbers") && !r.info.passes.some(p => !p.ok), [s.calls.filter(c => c.think).map(c => c.id), r.info.passes]);
+    s = scriptEn({ rewrite: cutOff(() => REWRITE) });
+    r = await wholeRewrite(LETTER_EN, "en", { plain: true }, s.chat);
+    check("plain en: a cut-off rewrite is no refusal, and nothing thinks after it", s.calls.filter(c => c.think).length === 1 && r.info.thinkCut === "rewrite" && !s.calls.some(c => c.id === "retry") && !r.info.failed, s.calls.map(c => c.id + (c.think ? "*" : "")));
+    s = scriptEn();
+    r = await wholeRewrite(LETTER_EN, "en", { plain: true }, s.chat);
+    check("plain en: no cut-off, nothing noted", r.info.thinkCut === null);
     s = scriptEn({ verdicts: "x" });
     r = await wholeRewrite(LETTER_EN, "en", { plain: true }, s.chat);
     check("plain en: a refused pass leaves the text for the next", r.info.passes.some(p => p.id === "verdicts" && !p.ok) && s.calls.find(c => c.id === "objections").messages[1].content === SPOTS);
